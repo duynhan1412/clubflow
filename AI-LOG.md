@@ -388,6 +388,20 @@ Changed: C3 now permits the next publication after the current intake closes if 
 
 Checks: Node assertions verified all 44 HTTP pairs and the new publication, date boundary, retained assignment, unknown room, refusal and repair examples. The official checker recognized 44 examples for 13 of 29 indexed endpoints and verified 0 HTTP responses. The mock runner, C2 sign-in example and Demo accounts table are still absent, and unauthenticated localhost requests returned EACCES. `git diff --check` passed. No commit or push was made.
 
+#### 2026-11-29 - reviewing and revising Nhân's C1/C3/C4/C8/C9 contracts (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), with two read-only reviewer subagents for `03-interview-setup.md` and `05-schedules.md`.
+
+Asked for: a screenshot of Nhân's message asking Dũng to check the docs on `pa3/api-contracts-nhan`, then `oke sửa theo ý bạn đi` (apply the review's suggestions).
+
+Kept: All 13 contracted endpoints, response schemas, error codes, the deterministic generation rule, the seed's dates, people, applications and draft blockers, Nhân's C1/C3 handler logic, and the multi-campaign publication rules in 02.
+
+Changed: On branch `pa3/contract-fixes-dung` (from `pa3/mock-c1-c3`), moved interviewer qualifications and availability from the global `store.interviewers` into `campaign.interviewers`, because a C4 PUT to `contract-draft` with `interviewers: []` would otherwise wipe fall-2026's qualifications before 05 runs; new campaigns start with `interviewers: []`. Stored schedule rows now keep only the assignment, and 05 derives status and reason on every read with defined Unassigned reasons, so A04's reason cannot go stale after a C4 change. Set 05 summaries to 6 total/6 reviewed applications to match the rejected submission README requires from 04. Removed 03's rule that interviewer availability must lie inside the window (narrowing the window in C8 would have refused saved availability), recorded the interview-date lock as a product-owner decision with a new 409 example, and stated that the C3 form sets the date through C4. Removed 03's second-campaign PATCH/publish/public reads, which made `GET /api/campaigns` return the test campaign for the rest of the checker run, and 05's fall-2026 closing-date reopen; added a 403, a `schedule: null` read, a `SCHEDULE_NOT_FOUND` export and a campaign-wide confirm refusal on `contract-draft` instead. Removed repeated Save, Confirmed-read and locked-write examples, unified the confirmation message and bodyless POSTs with C3 publish, dropped unreachable duplicate-row rules, pinned the mock `confirmedAt` to `MOCK_DATE` and passed `mode` to handlers for empty-mode counts. Each change is dated under `## Changes` and marked as pending Nhân's agreement. 03 went from 894 to 636 lines and 05 from 2381 to 1791.
+
+Rejected: Removing the multi-campaign publication rules from 02 and the C1/C3 handler (Nhân's recorded 2026-11-28 decision), adding new lock fields to the setup schema, allowing interview-date changes after applications exist (applicants' availability refers to that date), and committing or pushing without being asked.
+
+Checks: An in-process replay of the edited 02 examples against `mock/routes/campaigns.mjs` with the edited seed returned the documented status and JSON field names for all 10 pairs; 03's overlapping-period publication refusal also replayed after simulating its C4 setup write. All 38 remaining HTTP pairs parse and pair, every error body has exactly the four shared fields, and all 13 contracted method/path pairs still have an example. The C4/C8/C9 handlers, runner, session contract and official checker do not exist yet, so 03/05 behaviour was checked by hand only. Nhân's local Vietnamese reference copies are not in the repository and were not updated.
+
 ### Vietnamese reference translations
 
 #### 2026-11-27 - providing separate Vietnamese copies of the C1/C3/C4 contracts

@@ -80,6 +80,12 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > tên nhánh là pa3/mock-c1-c3, push từ nhánh contracts-nhan, push lên
 
+### 2026-11-29 · Tạ Đức Dũng · Contract review and revision
+
+> (screenshot of Nhân's chat message, no typed text) "m coi thu doc tren api-contracts xem ok chua / h t cut tay r / mai moi reset / tuan nay dl nhieu vl"
+
+> oke sửa theo ý bạn đi
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
