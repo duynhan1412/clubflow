@@ -117,19 +117,33 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > kiểm tra 03-interview-setup.md, có những điểm nào cần thống nhất
 
-> kiểm tra 05-schedule.md
+> kiểm tra 05-schedule.md và cập nhật theo đề xuất
 
-> chốt cho tôi
+### 2026-11-29 · Trịnh Duy Nhân · C4 interview setup mock
 
-### 2026-11-29 · AI log consolidation
+> Triển khai mock C4 Interview Setup cho ClubFlow PA#3 theo AGENTS.md và docs/api/03-interview-setup.md. Dùng Node built-ins và cách đăng ký route hiện có để thêm GET/PUT/api/executive/campaigns/:campaignId/interview-setup.\
+>
+> Lưu cấu hình theo từng campaign. Kiểm tra quyền Executive, dữ liệu đầu vào, khóa sau Confirmed và bốn MOCK_MODE theo contract. PUT bị từ chối phải giữ nguyên dữ liệu. Tạo slot khi chưa có đơn. Khi đã có đơn, giữ nguyên slot và từ chối đổi ngày phỏng vấn. Đồng bộ cấu hình với lịch Draft, giữ các assignment và kiểm tra lại bằng logic C8 nếu đã có.\
+>
+> Xác minh luồng C3 tạo Draft → C4 lưu ngày → C3 publish. Nếu chưa có mock runner, kiểm tra trực tiếp handler với seed và báo phần còn chờ HTTP hoặc C8.\
+>
+> Giữ các thay đổi hiện có. Không commit hoặc push.
 
-> gộp các LOG lại, sắp xếp lại theo trình tự thời gian
+### 2026-11-29 · Trịnh Duy Nhân · C8/C9 schedule mock
 
-> nên chia nhánh và push như thế nào, cùng với pull request cho phần docs này
+> Hoàn tất mock C3/C4 đang sửa và triển khai mock C8/C9. Dùng seed để kiểm tra sinh và sửa lịch, phát hiện xung đột, điều kiện xác nhận và khóa ghi sau xác nhận. Kiểm tra trực tiếp handler bằng Node nếu chưa có runner. Giữ các thay đổi hiện có. Không commit hoặc push.
 
-> vậy nội dung từ nhánh nhan thì sao
+### 2026-11-29 · Trịnh Duy Nhân · C4 and C8/C9 pre-push review
 
-> vậy chạy push và pr theo đề xuất
+> kiểm tra nội dung C4, C8/C9 có thể push lên chưa
+
+### 2026-11-29 · Trịnh Duy Nhân · C4 branch push
+
+> push C4 lên nhánh pa3/nhan-mock trước
+
+### 2026-11-29 · Trịnh Duy Nhân · C9 duplicate stored rows
+
+> Sửa lỗi C9 trong schedule.mjs theo 05-schedule.md. Kiểm tra `storedSchedule.rows` trước khi gộp theo `applicationId`: mỗi đơn Shortlisted phải có đúng một dòng. Nếu A01 có hai dòng, GET phải trả `canConfirm: false` và thêm A01 vào `blockingApplicationIds`; POST confirm phải trả `409 SCHEDULE_CONFIRMATION_BLOCKED` với `error.applicationIds: ["A01"]` và giữ nguyên Draft. Dùng chung logic kiểm tra cho GET và confirm. Kiểm thử trực tiếp bằng seed: thêm dòng trùng, xác minh bị chặn, rồi sửa qua C8 PUT và xác nhận thành công. Giữ nguyên contract và các thay đổi hiện có. Không commit, push hoặc mở PR.
 
 ## Handoff for future implementation prompts
 

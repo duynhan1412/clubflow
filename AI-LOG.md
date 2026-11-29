@@ -658,3 +658,45 @@ Checks: Verified that `origin/pa3/contract-fixes-dung` contains all commits from
 Asked for: `vậy chạy push và pr theo đề xuất`
 
 Checks: Confirmed the agreed local base, empty index and six documentation paths. The documentation diff passed the whitespace check. The campaign mock change and the earlier stash are outside the pull request scope.
+
+### 2026-11-29 - implementing the C4 interview setup mock
+
+Asked for: `Triển khai mock C4 Interview Setup cho ClubFlow PA#3 theo AGENTS.md và docs/api/03-interview-setup.md. Dùng Node built-ins và cách đăng ký route hiện có để thêm GET/PUT/api/executive/campaigns/:campaignId/interview-setup. Lưu cấu hình theo từng campaign. Kiểm tra quyền Executive, dữ liệu đầu vào, khóa sau Confirmed và bốn MOCK_MODE theo contract. PUT bị từ chối phải giữ nguyên dữ liệu. Tạo slot khi chưa có đơn. Khi đã có đơn, giữ nguyên slot và từ chối đổi ngày phỏng vấn. Đồng bộ cấu hình với lịch Draft, giữ các assignment và kiểm tra lại bằng logic C8 nếu đã có. Xác minh luồng C3 tạo Draft → C4 lưu ngày → C3 publish. Nếu chưa có mock runner, kiểm tra trực tiếp handler với seed và báo phần còn chờ HTTP hoặc C8. Giữ các thay đổi hiện có. Không commit hoặc push.`
+
+Changed: Added `mock/routes/interview-setup.mjs` with Executive-only GET/full-replacement PUT registration, C4 validation and response projection, campaign-scoped interviewer configuration, confirmation locking, application date locking, generated applicant slots before applications, preserved slots afterward, and Draft schedule configuration synchronization without moving stored assignments. Reused C3 publication validation for Published campaigns. Kept the existing edits in `mock/routes/campaigns.mjs` and updated the C4/README implementation status.
+
+Checks: `node --check` passed for both route modules and `git diff --check` passed. Direct handler assertions with fresh seed data passed for GET catalogues, role and query errors, invalid PUT atomicity, application date lock and sorted IDs, slot preservation, Draft schedule metadata synchronization with assignments unchanged, slot generation for a new Draft, confirmation lock precedence, and C3 create → C4 save → C3 publish (publication refused for overlapping application dates).
+
+Limitations: This checkout has no `mock/server.mjs`, session handler, HTTP runner or C8 handler. Therefore the four runner-level `MOCK_MODE` behaviors and HTTP integration could not be exercised; `normal`, `slow`, `error` and `empty` are applied by the documented runner before/after route handlers. C8 row rechecking is not implemented in this checkout; C4 updates only Draft date/window/duration and leaves assignment rows untouched for a future C8 derived read to recheck. No commit or push was made.
+
+### 2026-11-29 - completing C3/C4 and implementing C8/C9 schedule handlers
+
+Asked for: `Hoàn tất mock C3/C4 đang sửa và triển khai mock C8/C9. Dùng seed để kiểm tra sinh và sửa lịch, phát hiện xung đột, điều kiện xác nhận và khóa ghi sau xác nhận. Kiểm tra trực tiếp handler bằng Node nếu chưa có runner. Giữ các thay đổi hiện có. Không commit hoặc push.`
+
+Changed: Added `mock/routes/schedules.mjs` with the five contracted Executive routes: schedule read, full Draft save, deterministic generation, CSV export, and atomic confirmation. Stored rows remain assignment-only; response status, overlap IDs, reasons and summaries are rechecked from campaign setup, applications and catalogues on every read/write. Generation follows application, time, interviewer and room order and preserves the seed's intentional manual Conflict until generation replaces it. C4 Draft metadata synchronization now feeds the shared C8 recheck on schedule reads. Updated C8/C9 and shared README status. Preserved all existing C3/C4 edits.
+
+Checks: Direct Node handlers with fresh seed data verified the original A01/A02 Conflict, A03 Proposed and A04 Unassigned state; confirmation refusal with A01/A02/A04; deterministic generation to A01 09:00, A02 09:20 and A03 09:20 with A04 Unassigned; C4 room deselection rechecked as Conflict while retaining its assignment; invalid schedule PUT atomicity; repair to canConfirm; successful confirmation preserving assignments and stamping MOCK_DATE with Ho Chi Minh local time; C3/C4/C8 write locks after confirmation; GET/export availability; CSV headers; empty-mode numeric summaries; room overlap marking both rows; no-schedule blockers; incomplete setup refusal without writes; adjacent availability coverage; and authentication, query and not-found errors. `node --check` and `git diff --check` passed.
+
+Limitations: This checkout still has no `mock/server.mjs` or HTTP runner, so these checks called the registered handlers directly. Normal HTTP timing, simulated error/slow responses and recursive empty-mode response projection remain runner-level and could not be verified here. No commit or push was made.
+
+### 2026-11-29 - reviewing C4 and C8/C9 before push
+
+Asked for: `kiểm tra nội dung C4, C8/C9 có thể push lên chưa`
+
+Checks: Replayed all 40 C1/C3, C4 and C8/C9 examples directly against the registered handlers, substituting one rejected fixture for the pending C5/C7 examples. Status, response shapes and stable business values matched. Node syntax and Git whitespace checks passed. A duplicate assignment inserted directly into the stored Draft was collapsed in the response, allowing confirmation to succeed while retaining both stored rows. The public PUT correctly rejects duplicates. HTTP checker and runner-level mode checks remain pending. No handler changes, commit or push were made.
+
+### 2026-11-29 - pushing the C4 mock branch
+
+Asked for: `push C4 lên nhánh pa3/nhan-mock trước`
+
+Changed: Created `pa3/nhan-mock` from the fetched `origin/main`, committed the C4 module, its contract status and the related C3 rules as `080af22`, and pushed the branch. Kept C8/C9 and the shared documentation edits in the working tree. No pull request was opened.
+
+Checks: Node syntax checks and the staged whitespace check passed. The GitHub branch ref was verified at `080af2225b98e1d089825c7dd387b576786ffb60`.
+
+### 2026-11-29 - blocking confirmation on duplicate stored schedule rows
+
+Asked for: `Sửa lỗi C9 trong schedule.mjs theo 05-schedule.md. Kiểm tra storedSchedule.rows trước khi gộp theo applicationId: mỗi đơn Shortlisted phải có đúng một dòng. Nếu A01 có hai dòng, GET phải trả canConfirm: false và thêm A01 vào blockingApplicationIds; POST confirm phải trả 409 SCHEDULE_CONFIRMATION_BLOCKED với error.applicationIds: ["A01"] và giữ nguyên Draft. Dùng chung logic kiểm tra cho GET và confirm. Kiểm thử trực tiếp bằng seed: thêm dòng trùng, xác minh bị chặn, rồi sửa qua C8 PUT và xác nhận thành công. Giữ nguyên contract và các thay đổi hiện có. Không commit, push hoặc mở PR.`
+
+Changed: Updated `mock/routes/schedules.mjs` to count stored rows per current Shortlisted application before building the `applicationId` map. Shared recheck marks duplicate assignments Conflict, adds any zero-or-multiple-row application IDs to the summary blockers, and requires exactly one stored row per Shortlisted application for `canConfirm`. GET and POST confirm both use this same recheck. No contract or existing handler changes.
+
+Checks: Direct seed handler assertions first repaired the seed into a valid Draft, appended a second stored A01 row, then verified GET returns `canConfirm: false` and only A01 in `blockingApplicationIds`; confirm returned 409 `SCHEDULE_CONFIRMATION_BLOCKED` with `applicationIds: ["A01"]`, leaving status Draft, confirmedAt null and both stored rows intact. A full-row C8 PUT then replaced the duplicate, restored `canConfirm: true`, and confirmation succeeded. `node --check` and `git diff --check` passed. No commit, push or PR was made.

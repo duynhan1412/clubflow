@@ -1,6 +1,6 @@
 # Interview schedules — C8 and C9
 
-Owner: Trịnh Duy Nhân. Status: initial resource contract, written before mock handlers and React consumers. No implementation is claimed. This contract adopts the five existing schedule routes in [README](README.md#endpoint-table-and-contract-status) and the persisted campaign setup from [C4](03-interview-setup.md). All five routes require an Executive Bearer token. Applicant and Interviewer views use their own scoped endpoints after confirmation, never these Executive routes.
+Owner: Trịnh Duy Nhân. Status: contract and direct-call C8/C9 handlers are implemented; runner integration and UI are pending. This contract adopts the five existing schedule routes in [README](README.md#endpoint-table-and-contract-status) and the persisted campaign setup from [C4](03-interview-setup.md). All five routes require an Executive Bearer token. Applicant and Interviewer views use their own scoped endpoints after confirmation, never these Executive routes.
 
 ## Endpoint overview and common inputs
 
@@ -1867,3 +1867,4 @@ Content-Type: application/json
 | 2026-11-28 | Allowed Draft saves to retain a known catalogue room after deselection. Added examples for saving another assignment, rejecting an unknown room, blocking confirmation, and repairing the schedule. |
 | 2026-11-29 | Set summaries to 6 total and 6 reviewed applications because 04 adds one rejected submission. Stored rows keep only the assignment and derive status/reason on every read, with defined Unassigned reasons, so A04's reason cannot go stale after C4 changes. Unified bodyless POSTs with C3 publish, dropped unreachable duplicate-row rules and pinned the mock confirmedAt to MOCK_DATE. Replaced the fall-2026 closing-date reopen with campaign-wide and missing-schedule examples on contract-draft, added a 403 example and removed repeated Save, Confirmed-read and locked-write bodies. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
 | 2026-11-29 | Required a Published campaign for C9 confirmation and added examples for an unpublished campaign before and after saving a Draft schedule. Added occupied applicant/interviewer reasons for Unassigned rows. Kept confirmedAt on the effective mock date and clarified that the interview date imposes no confirmation deadline. |
+| 2026-11-29 | Updated implementation status after adding the direct-call C8/C9 route module. The API contract is unchanged; runner integration remains pending. |

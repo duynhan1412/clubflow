@@ -1,6 +1,6 @@
 # ClubFlow PA#3 API conventions
 
-Status: shared conventions aligned with the official PA#3 rubric and checker. C1/C3, C4 and C8/C9 have initial resource contracts; other endpoint rows remain proposals pending their owners' resource contracts. C1/C3 has a feature module ready for runner registration.
+Status: shared conventions aligned with the official PA#3 rubric and checker. C1/C3, C4 and C8/C9 have initial resource contracts; other endpoint rows remain proposals pending their owners' resource contracts. C1/C3, C4 and C8/C9 feature modules are ready for runner registration; the shared runner is pending.
 
 ## Shared implementation decisions
 
@@ -172,3 +172,4 @@ The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for 
 | 2026-11-29 | Review by Tạ Đức Dũng, pending Nhân's agreement. Moved interviewer qualifications and availability into `campaign.interviewers` so a C4 write to one campaign cannot change another, and pinned the stored schedule row shape with derived status/reason. Passed `mode` to handlers for empty-mode counts. Recorded the interview-date product-owner decision. Kept contract-draft as a Draft so the public collection stays on fall-2026, and fixed the application count that 04 leaves for 05. |
 | 2026-11-29 | Required a Published campaign for schedule confirmation. Documented the campaignStatus error and the cross-resource checker scenario for an unpublished campaign with a saved Draft schedule. |
 | 2026-11-29 | Recorded the C3/C4 decision to remove interviewer assignments in C4 before removing or changing a referenced position ID in C3. |
+| 2026-11-29 | Marked direct-call C8/C9 handlers complete; the shared HTTP runner remains pending. |
