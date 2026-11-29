@@ -86,6 +86,51 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > oke sửa theo ý bạn đi
 
+### 2026-11-29 · Trịnh Duy Nhân · Contract branch review
+
+> switch và pull từ nhánh pa3/contract-fixes-dung, kiểm tra contract, đánh giá chi tiết, giải thích các đánh giá
+
+> phân tích kĩ phạm vi classroom checker
+
+> tiến độ task hiện tại
+
+> những tài liệu đã chỉnh sửa, commit của nhánh này
+
+### 2026-11-29 · API README walkthrough
+
+> phân tích, giải thích của README api
+
+> phân biệt mock mode, có mode nào bị dư thừa
+> giải thích các access của endpoint
+> giải thích vai trò các C, sự liên kết của các C
+
+> kiểm tra nội dung 02.campaign.md:
+>
+> - &#x20;phần Response Schemas, Write fields and lifecycle
+> - phần executable examples là các mẫu json trả về hợp lệ cho từng endpoints phải không
+
+> nội dung 02-campaign.md đã hoàn chỉnh chưa
+
+> làm rõ hơn nội dung cần chốt giữa C3 và C4
+
+> gỡ trong C4 trước
+
+> kiểm tra 03-interview-setup.md, có những điểm nào cần thống nhất
+
+> kiểm tra 05-schedule.md
+
+> chốt cho tôi
+
+### 2026-11-29 · AI log consolidation
+
+> gộp các LOG lại, sắp xếp lại theo trình tự thời gian
+
+> nên chia nhánh và push như thế nào, cùng với pull request cho phần docs này
+
+> vậy nội dung từ nhánh nhan thì sao
+
+> vậy chạy push và pr theo đề xuất
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
