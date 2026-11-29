@@ -57,7 +57,7 @@ No account credentials, student contact details, CV content, statements, screeni
 | proposed, conflict, unassigned | Non-negative row counts after rechecking. For an ordinary valid Draft these sum to shortlistedApplications. Missing assignments count as Unassigned. |
 | applicationsClosed | Boolean; current campaign-local date is strictly after closesOn. The closing day is included. False if closesOn is absent/invalid. |
 | allApplicationsReviewed | Boolean; no application remains Submitted or otherwise unreviewed. |
-| canConfirm | Boolean; true only for a saved Draft with valid setup and every confirmation gate satisfied. Always false when Confirmed or schedule is null. |
+| canConfirm | Boolean; true only for a Published campaign with a saved Draft schedule and every confirmation gate satisfied. Always false when the schedule is Confirmed or null. |
 | blockingApplicationIds | Unique ascending IDs for unreviewed applications and Shortlisted applications with missing or invalid assignments. Campaign-wide blockers alone add no IDs. |
 
 Summary is computed from the current campaign, applications, configuration and schedule, not stored UI counts. No saved schedule means schedule: null, proposed/conflict 0, unassigned equal to shortlistedApplications, and canConfirm false. Newly Shortlisted applications without a stored row appear as Unassigned in a Draft read; rows for applications no longer Shortlisted are omitted from the current Draft view and removed on the next PUT/generate. Reads do not create a stored schedule. Confirmation never trusts a displayed count or client-provided status. Confirmed snapshots cannot be reconciled by later screening edits because screening writes are locked.
@@ -85,7 +85,17 @@ Configure date, window and common duration through C4 PUT interview-setup before
 
 PUT/generate require a real interviewDate after closesOn when closesOn is set, a valid same-day window long enough for the common duration, and duration 15/20/30. Missing/invalid date/window/duration returns 409 INTERVIEW_SETUP_INCOMPLETE with fieldErrors naming the C4 fields. Empty interviewer/room selections are not setup errors: generation returns Unassigned rows with concrete reasons. Changing the interview date after applications exist remains forbidden by C4.
 
-For every assigned row check: current Shortlisted status, date/window, exactly durationMinutes, interviewer qualification for the position, full Applicant availability, full Interviewer availability, room selection for this campaign, full room availability and no Applicant/Interviewer/room overlap. Merge adjacent availability ranges before checking full containment. An interval [start,end) overlaps another only when start < other.end and other.start < end; adjacent interviews do not overlap. Check all existing assigned intervals, even if another validity check already fails. Mark every participant in each overlap Conflict; conflictingApplicationIds excludes self, is unique and sorted, and reason identifies applicant/interviewer/room overlaps separately. A non-overlapping invalid assignment is still Conflict with its specific reason. Fully null rows are Unassigned, never an automatic rejection. Their reason is the first failure the generation rule below would hit for that application against the other saved rows: no qualified interviewer; no time shared by the applicant and a qualified interviewer (name both ranges); no selected room free at a shared time; or, when a valid placement exists, that the row has not been assigned yet.
+For every assigned row check: current Shortlisted status, date/window, exactly durationMinutes, interviewer qualification for the position, full Applicant availability, full Interviewer availability, room selection for this campaign, full room availability and no Applicant/Interviewer/room overlap. Merge adjacent availability ranges before checking full containment. An interval [start,end) overlaps another only when start < other.end and other.start < end; adjacent interviews do not overlap. Check all existing assigned intervals, even if another validity check already fails. Mark every participant in each overlap Conflict; conflictingApplicationIds excludes self, is unique and sorted, and reason identifies applicant/interviewer/room overlaps separately. A non-overlapping invalid assignment is still Conflict with its specific reason.
+
+Fully null rows are Unassigned and keep their screening status. In every returned Draft, use the first applicable reason below against the other assigned rows in that Draft. The generation loop itself tests placements against earlier assignments as described below.
+
+1. No interviewer is qualified for the position.
+2. No duration-aligned candidate time falls within both the applicant's and a qualified interviewer's declared availability. Describe the applicant's and qualified interviewers' availability.
+3. Every candidate time/interviewer pair that passes step 2 has an applicant or interviewer overlap. Name which applicant or interviewer is booked and list the blocking application IDs in ascending order without duplicates.
+4. At least one applicant/interviewer combination is free, but no selected room is both available and free at any of those times. State the room constraint.
+5. A valid placement exists. State that the row has yet to be assigned.
+
+Unassigned rows have no assigned interval, so their conflictingApplicationIds stays empty. Booking details for step 3 belong in reason. For example, if A01 occupies the applicant's only candidate time for A02, the reason names the applicant and cites A01.
 
 Generation replaces the entire saved Draft; it does not edit screening status, application availability or setup. Process Shortlisted applications by ascending application ID. For each, enumerate start times from window.start in common-duration increments, ignoring a trailing interval shorter than duration, then qualified interviewers by ascending ID, then selected rooms by ascending ID. Take the first combination satisfying all checks against earlier placements, or emit an Unassigned row with a concrete failure reason (for example no qualified interviewer, no shared availability or no free selected room). This makes the generation sequence explicit. PA#3 may serve prepared responses only if they demonstrate the same valid states; PA#4 implements the rule. Generation must not manufacture the seed's manual-edit conflict.
 
@@ -95,9 +105,9 @@ The seed Draft is a snapshot after A02 was manually moved onto A01. It is not th
 
 POST confirm has no client-supplied confirmation flags or rows. It rechecks the current persisted configuration, all current applications and the stored Draft atomically at confirmation time. A previously saved summary is not authorization to confirm.
 
-All of these conditions must hold: applications are closed; every application is reviewed; valid interview setup exists; a saved Draft exists; each current Shortlisted application has exactly one complete valid assignment; there is no Conflict or Unassigned row. An empty Shortlisted set does not itself add a new gate, but every other condition still applies. Missing assignments block the affected application. Unreviewed applications are also included in blockers. Respond 409 SCHEDULE_CONFIRMATION_BLOCKED with the shared envelope, all distinct affected applicationIds in ascending order, and fieldErrors for campaign-wide issues: closesOn (applications still open/missing close date), applications (reviews incomplete), interviewDate/interviewWindow/durationMinutes (setup invalid), or schedule (no saved Draft). Use multiple fields when multiple campaign-wide gates fail. Row-level reasons remain in GET schedule; do not add extra fields to the shared error object. When only a campaign-wide condition blocks confirmation, applicationIds is []. A failure writes nothing.
+All of these conditions must hold: the campaign is Published; applications are closed; every application is reviewed; valid interview setup exists; a saved Draft schedule exists; each current Shortlisted application has exactly one complete valid assignment; there is no Conflict or Unassigned row. A Draft campaign may save, generate and export its Draft schedule before publication. An empty Shortlisted set does not itself add a new gate, but every other condition still applies. Missing assignments block the affected application. Unreviewed applications are also included in blockers. Respond 409 SCHEDULE_CONFIRMATION_BLOCKED with the shared envelope, all distinct affected applicationIds in ascending order, and fieldErrors for campaign-wide issues: campaignStatus (campaign is not Published), closesOn (applications still open/missing close date), applications (reviews incomplete), interviewDate/interviewWindow/durationMinutes (setup invalid), or schedule (no saved Draft). Use multiple fields when multiple campaign-wide gates fail. Row-level reasons remain in GET schedule; do not add extra fields to the shared error object. When only campaign-wide conditions block confirmation, applicationIds is []. A failure writes nothing.
 
-Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh, so the timestamp never falls after the interview date; the example time is illustrative (normal checker mode reports value differences as notes). The application-close gate uses the existing MOCK_DATE default 2026-11-06 in PA#3 and Asia/Ho_Chi_Minh. No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses its server clock for both.
+Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the effective MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh. The application-close gate uses the same local date, which defaults to 2026-11-06. The interview date does not impose a confirmation deadline. The example time is illustrative (normal checker mode reports value differences as notes). No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses its server clock for both the closing gate and the confirmation timestamp.
 
 After confirmation, PUT schedule, generate and repeat confirm return 409 CAMPAIGN_LOCKED without modification. C3 campaign edits/publish, C4 setup and application/screening writes are also locked; their handlers must enforce the same campaign state. GET schedule and CSV export remain available. A retry after an uncertain successful confirm should GET the schedule to discover its Confirmed state. C6 joins own confirmed rows into interview { date, start, end, roomName }; C10 exposes only the caller's assigned confirmed rows/CVs. Confirmation itself neither creates assessments nor publishes Pass/Fail or notifications; those follow their own C10/C11 operations.
 
@@ -230,7 +240,7 @@ Content-Type: application/json
         "interviewerId": null,
         "roomId": null,
         "conflictingApplicationIds": [],
-        "reason": "The applicant is free from 10:00 to 11:00, after the qualified interviewer’s availability ends.",
+        "reason": "The applicant is available from 10:00 to 11:00. The qualified interviewer is available from 09:00 to 10:00.",
         "applicantId": "applicant-3",
         "applicantName": "Lê Hoàng Phúc",
         "positionId": "pos-content",
@@ -491,7 +501,7 @@ Content-Type: application/json
         "interviewerId": null,
         "roomId": null,
         "conflictingApplicationIds": [],
-        "reason": "The applicant is free from 10:00 to 11:00, after the qualified interviewer’s availability ends.",
+        "reason": "The applicant is available from 10:00 to 11:00. The qualified interviewer is available from 09:00 to 10:00.",
         "applicantId": "applicant-3",
         "applicantName": "Lê Hoàng Phúc",
         "positionId": "pos-content",
@@ -644,7 +654,7 @@ Content-Type: application/json
         "interviewerId": null,
         "roomId": null,
         "conflictingApplicationIds": [],
-        "reason": "The applicant is free from 10:00 to 11:00, after the qualified interviewer’s availability ends.",
+        "reason": "The applicant is available from 10:00 to 11:00. The qualified interviewer is available from 09:00 to 10:00.",
         "applicantId": "applicant-3",
         "applicantName": "Lê Hoàng Phúc",
         "positionId": "pos-content",
@@ -1758,7 +1768,7 @@ Content-Type: application/json
 }
 ```
 
-Confirmation is refused by a campaign-wide condition only, so applicationIds is empty:
+Confirmation is refused because the campaign is unpublished and has no saved schedule. Both blockers apply to the campaign as a whole:
 
 ```http
 POST /api/executive/campaigns/contract-draft/schedule/confirm HTTP/1.1
@@ -1775,7 +1785,74 @@ Content-Type: application/json
     "code": "SCHEDULE_CONFIRMATION_BLOCKED",
     "message": "Resolve the highlighted conditions before confirming.",
     "fieldErrors": {
+      "campaignStatus": "Publish the campaign before confirming its schedule.",
       "schedule": "Save or generate a draft schedule first."
+    },
+    "applicationIds": []
+  }
+}
+```
+
+### Unpublished campaign with a saved schedule
+
+Generation can save a Draft schedule with no rows because the campaign has no Shortlisted applications:
+
+```http
+POST /api/executive/campaigns/contract-draft/schedule/generate HTTP/1.1
+Authorization: Bearer {{token:exec}}
+
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "schedule": {
+    "campaignId": "contract-draft",
+    "date": "2026-11-10",
+    "window": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "status": "Draft",
+    "confirmedAt": null,
+    "rows": []
+  },
+  "summary": {
+    "totalApplications": 0,
+    "reviewedApplications": 0,
+    "shortlistedApplications": 0,
+    "proposed": 0,
+    "conflict": 0,
+    "unassigned": 0,
+    "applicationsClosed": true,
+    "allApplicationsReviewed": true,
+    "canConfirm": false,
+    "blockingApplicationIds": []
+  }
+}
+```
+
+The saved schedule satisfies every gate except publication:
+
+```http
+POST /api/executive/campaigns/contract-draft/schedule/confirm HTTP/1.1
+Authorization: Bearer {{token:exec}}
+
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "SCHEDULE_CONFIRMATION_BLOCKED",
+    "message": "Resolve the highlighted conditions before confirming.",
+    "fieldErrors": {
+      "campaignStatus": "Publish the campaign before confirming its schedule."
     },
     "applicationIds": []
   }
@@ -1789,3 +1866,4 @@ Content-Type: application/json
 | 2026-11-27 | Defined C8/C9 reads, complete Draft saves, deterministic generation, CSV export, derived summaries, validation, atomic confirmation gates and cross-resource locks before handlers/UI. Added ordered seed-based refusal/repair/confirmation examples and documented C4 configuration ownership, missing-schedule behavior and scoped confirmed-read dependencies. |
 | 2026-11-28 | Allowed Draft saves to retain a known catalogue room after deselection. Added examples for saving another assignment, rejecting an unknown room, blocking confirmation, and repairing the schedule. |
 | 2026-11-29 | Set summaries to 6 total and 6 reviewed applications because 04 adds one rejected submission. Stored rows keep only the assignment and derive status/reason on every read, with defined Unassigned reasons, so A04's reason cannot go stale after C4 changes. Unified bodyless POSTs with C3 publish, dropped unreachable duplicate-row rules and pinned the mock confirmedAt to MOCK_DATE. Replaced the fall-2026 closing-date reopen with campaign-wide and missing-schedule examples on contract-draft, added a 403 example and removed repeated Save, Confirmed-read and locked-write bodies. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
+| 2026-11-29 | Required a Published campaign for C9 confirmation and added examples for an unpublished campaign before and after saving a Draft schedule. Added occupied applicant/interviewer reasons for Unassigned rows. Kept confirmedAt on the effective mock date and clarified that the interview date imposes no confirmation deadline. |
