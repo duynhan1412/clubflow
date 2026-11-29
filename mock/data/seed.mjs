@@ -24,6 +24,12 @@ const campaign = {
     { id: 'slot-6', ...timeRange('10:40', '11:00') },
   ],
   roomIds: ['room-1', 'room-2', 'room-3'],
+  // Campaign-scoped interviewer assignments and availability (C4). store.interviewers is only the name catalogue.
+  interviewers: [
+    { id: 'interviewer-1', positionIds: ['pos-content'], availability: [timeRange('09:00', '10:00')] },
+    { id: 'interviewer-2', positionIds: ['pos-communications'], availability: [fullWindow()] },
+    { id: 'interviewer-3', positionIds: ['pos-design'], availability: [fullWindow()] },
+  ],
   departments: [
     {
       id: 'content',
@@ -69,9 +75,9 @@ const applicants = [
 ];
 
 const interviewers = [
-  { id: 'interviewer-1', name: 'Đặng Thu Hà', positionIds: ['pos-content'], availability: [timeRange('09:00', '10:00')] },
-  { id: 'interviewer-2', name: 'Võ Quốc Khánh', positionIds: ['pos-communications'], availability: [fullWindow()] },
-  { id: 'interviewer-3', name: 'Bùi Mai Linh', positionIds: ['pos-design'], availability: [fullWindow()] },
+  { id: 'interviewer-1', name: 'Đặng Thu Hà' },
+  { id: 'interviewer-2', name: 'Võ Quốc Khánh' },
+  { id: 'interviewer-3', name: 'Bùi Mai Linh' },
 ];
 
 const rooms = [1, 2, 3].map(number => ({
@@ -146,7 +152,9 @@ const applications = [
   },
 ].map(application => ({ campaignId: campaign.id, ...application }));
 
-// This snapshot follows a manual edit that moved A02 onto A01's slot.
+// Stored rows keep only the assignment; status, conflicts and reason are derived on every read and write
+// (05-schedules.md). This snapshot follows a manual edit that moved A02 onto A01's slot, so the derived view
+// is A01/A02 Conflict, A03 Proposed and A04 Unassigned.
 const schedule = {
   campaignId: campaign.id,
   date: campaign.interviewDate,
@@ -155,10 +163,10 @@ const schedule = {
   status: 'Draft',
   confirmedAt: null,
   rows: [
-    { applicationId: 'A01', status: 'Conflict', time: timeRange('09:00', '09:20'), interviewerId: 'interviewer-1', roomId: 'room-1', conflictingApplicationIds: ['A02'], reason: 'Applicant overlaps with A02.' },
-    { applicationId: 'A02', status: 'Conflict', time: timeRange('09:00', '09:20'), interviewerId: 'interviewer-2', roomId: 'room-2', conflictingApplicationIds: ['A01'], reason: 'Applicant overlaps with A01.' },
-    { applicationId: 'A03', status: 'Proposed', time: timeRange('09:20', '09:40'), interviewerId: 'interviewer-3', roomId: 'room-3', conflictingApplicationIds: [], reason: null },
-    { applicationId: 'A04', status: 'Unassigned', time: null, interviewerId: null, roomId: null, conflictingApplicationIds: [], reason: 'The applicant is free from 10:00 to 11:00, after the qualified interviewer’s availability ends.' },
+    { applicationId: 'A01', time: timeRange('09:00', '09:20'), interviewerId: 'interviewer-1', roomId: 'room-1' },
+    { applicationId: 'A02', time: timeRange('09:00', '09:20'), interviewerId: 'interviewer-2', roomId: 'room-2' },
+    { applicationId: 'A03', time: timeRange('09:20', '09:40'), interviewerId: 'interviewer-3', roomId: 'room-3' },
+    { applicationId: 'A04', time: null, interviewerId: null, roomId: null },
   ],
 };
 

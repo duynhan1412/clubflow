@@ -277,7 +277,7 @@ function createCampaign({ store, query, body }) {
     name: '', hostClub: '', description: '', instructions: '', opensOn: null, closesOn: null, departments: [],
     ...structuredClone(body),
     status: 'Draft', timeZone, interviewDate: null, interviewWindow: null,
-    durationMinutes: 20, roomIds: [], availabilitySlots: [],
+    durationMinutes: 20, roomIds: [], availabilitySlots: [], interviewers: [],
   };
   store.campaigns.push(campaign);
   return executiveResponse(campaign, 201);
