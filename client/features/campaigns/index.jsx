@@ -596,6 +596,7 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
   const isDirty = JSON.stringify(campaignFormSnapshot(form)) !== JSON.stringify(baselineForm);
   const blocker = useBlocker(isDirty);
   useBeforeUnloadWarning(isDirty);
+  const interviewSetupPath = currentId ? getInterviewSetupPath?.(currentId, form.interviewDate) : null;
 
   useEffect(() => {
     if (!campaignId) {
@@ -777,7 +778,7 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
               {previewOpen ? 'Ẩn bản xem trước' : 'Xem trước chiến dịch'} <span aria-hidden="true">↗</span>
             </button>
             {previewOpen ? <PreviewCampaign form={form} /> : null}
-            {currentId && getInterviewSetupPath?.(currentId) ? <a className="cf-next-card" href={getInterviewSetupPath(currentId)}><span className="cf-eyebrow">THIẾT LẬP RIÊNG</span><strong>Thiết lập phỏng vấn</strong><span>Chọn ngày, khung giờ, người phỏng vấn và phòng.</span></a> : null}
+            {interviewSetupPath ? <a className="cf-next-card" href={interviewSetupPath}><span className="cf-eyebrow">THIẾT LẬP RIÊNG</span><strong>Thiết lập phỏng vấn</strong><span>Chọn ngày, khung giờ, người phỏng vấn và phòng.</span></a> : null}
           </aside>
         </div>
         <UnsavedChangesPrompt blocker={blocker} />
@@ -798,17 +799,21 @@ function AvailabilityEditor({ interviewer, interviewerIndex, onChange, errors })
         {interviewer.positionIds.length === 0 ? <p className="cf-muted">Chưa chọn vị trí.</p> : null}
         <div className="cf-checkbox-list">
         {interviewer._positions.map((position, positionIndex) => {
-            const checked = interviewer.positionIds.includes(position.id);
-            const positionPath = `interviewers.${interviewerIndex}.positionIds.${positionIndex}`;
+            const selectedPositionIndex = interviewer.positionIds.indexOf(position.id);
+            const checked = selectedPositionIndex >= 0;
+            const positionPath = checked
+              ? `interviewers.${interviewerIndex}.positionIds.${selectedPositionIndex}`
+              : `interviewers.${interviewerIndex}.positionChoices.${positionIndex}`;
             const positionsErrorId = `interviewer-${interviewerIndex}-positions-error`;
             const positionError = errors[positionPath];
+            const positionErrorId = `interviewer-${interviewerIndex}-position-${selectedPositionIndex}-error`;
             return (
               <label className="cf-checkbox-option" key={position.id}>
-                <input type="checkbox" data-field-path={`interviewers.${interviewerIndex}.positionIds.${positionIndex}`} checked={checked} onChange={(event) => {
+                <input type="checkbox" data-field-path={positionPath} checked={checked} onChange={(event) => {
                   const nextIds = event.target.checked ? [...interviewer.positionIds, position.id] : interviewer.positionIds.filter((id) => id !== position.id);
                   onChange({ ...interviewer, positionIds: nextIds });
-                }} aria-invalid={positionError || errors[`interviewers.${interviewerIndex}.positionIds`] || errors.interviewers ? 'true' : undefined} aria-describedby={[positionError ? `interviewer-${interviewerIndex}-position-${positionIndex}-error` : null, errors[`interviewers.${interviewerIndex}.positionIds`] ? positionsErrorId : null, errors.interviewers ? 'interviewers-error' : null].filter(Boolean).join(' ') || undefined} />
-                <span>{position.title}{positionError ? <span className="cf-field-error" id={`interviewer-${interviewerIndex}-position-${positionIndex}-error`}> — {positionError}</span> : null}</span>
+                }} aria-invalid={positionError || errors[`interviewers.${interviewerIndex}.positionIds`] || errors.interviewers ? 'true' : undefined} aria-describedby={[positionError ? positionErrorId : null, errors[`interviewers.${interviewerIndex}.positionIds`] ? positionsErrorId : null, errors.interviewers ? 'interviewers-error' : null].filter(Boolean).join(' ') || undefined} />
+                <span>{position.title}{positionError ? <span className="cf-field-error" id={positionErrorId}> — {positionError}</span> : null}</span>
               </label>
             );
           })}
@@ -867,7 +872,7 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
         const interviewSetup = response.interviewSetup;
         const displaySetup = {
           ...interviewSetup,
-          interviewDate: interviewSetup.interviewDate || initialInterviewDate,
+          interviewDate: initialInterviewDate || interviewSetup.interviewDate || '',
         };
         setSetup(displaySetup);
         setBaselineSetup(interviewSetupSnapshot(interviewSetup));
@@ -883,10 +888,14 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
   }, [api, campaignId, initialInterviewDate, attempt]);
 
   function updateSetup(field, value) {
+    setErrors({});
+    setMessage(null);
     setSetup((current) => ({ ...current, [field]: value }));
   }
 
   function updateInterviewer(index, interviewer) {
+    setErrors({});
+    setMessage(null);
     setSetup((current) => ({ ...current, interviewers: current.interviewers.map((item, itemIndex) => itemIndex === index ? interviewer : item) }));
   }
 
@@ -985,11 +994,14 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
           {rooms.length ? (
             <div className="cf-room-list">
               {rooms.map((room, roomIndex) => {
-                const checked = setup.roomIds.includes(room.id);
-                const roomError = errors[`roomIds.${roomIndex}`];
+                const selectedRoomIndex = setup.roomIds.indexOf(room.id);
+                const checked = selectedRoomIndex >= 0;
+                const roomError = selectedRoomIndex >= 0 ? errors[`roomIds.${selectedRoomIndex}`] : undefined;
+                const roomErrorId = `room-${roomIndex}-error`;
+                const roomFieldPath = selectedRoomIndex >= 0 ? `roomIds.${selectedRoomIndex}` : `roomIds.choices.${roomIndex}`;
                 return <label className={`cf-room-card${checked ? ' is-selected' : ''}`} key={room.id}>
-                  <input type="checkbox" data-field-path={`roomIds.${roomIndex}`} checked={checked} aria-invalid={roomError || errors.roomIds ? 'true' : undefined} aria-describedby={[roomError ? `room-${roomIndex}-error` : null, errors.roomIds ? 'setup-room-ids-error' : null].filter(Boolean).join(' ') || undefined} onChange={(event) => updateSetup('roomIds', event.target.checked ? [...setup.roomIds, room.id] : setup.roomIds.filter((id) => id !== room.id))} />
-                  <span className="cf-room-copy"><strong>{room.name}</strong><span>{room.availability?.length ? room.availability.map((range) => `${range.start}–${range.end}`).join(', ') : 'Chưa khai báo thời gian sẵn sàng'}</span>{roomError ? <span className="cf-field-error" id={`room-${roomIndex}-error`}>{roomError}</span> : null}</span>
+                  <input type="checkbox" data-field-path={roomFieldPath} checked={checked} aria-invalid={roomError || errors.roomIds ? 'true' : undefined} aria-describedby={[roomError ? roomErrorId : null, errors.roomIds ? 'setup-room-ids-error' : null].filter(Boolean).join(' ') || undefined} onChange={(event) => updateSetup('roomIds', event.target.checked ? [...setup.roomIds, room.id] : setup.roomIds.filter((id) => id !== room.id))} />
+                  <span className="cf-room-copy"><strong>{room.name}</strong><span>{room.availability?.length ? room.availability.map((range) => `${range.start}–${range.end}`).join(', ') : 'Chưa khai báo thời gian sẵn sàng'}</span>{roomError ? <span className="cf-field-error" id={roomErrorId}>{roomError}</span> : null}</span>
                 </label>;
               })}
             </div>

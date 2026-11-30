@@ -16,10 +16,12 @@ other frontend contributor.
 
 `campaignUiRoutes` exports route builders. Supply a path prop only when that
 destination is registered in the host router; missing review, schedule,
-campaign, and interview-setup paths are displayed as non-links. The interview
-setup screen can receive an `interviewDate` query parameter as
-`initialInterviewDate` when the host intentionally forwards a date. It persists
-the date together with the full interview configuration. The host router must
+campaign, and interview-setup paths are displayed as non-links. C3 calls
+`getInterviewSetupPath(campaignId, interviewDate)` so the host can forward the
+form's current date in the setup route; `campaignUiRoutes.interviewSetup` adds
+that query parameter. Pass the parsed value as C4's `initialInterviewDate`.
+That date is shown ahead of the previously saved date and is persisted only
+when the complete interview configuration is saved. The host router must
 protect Executive routes through C2. Mount these screens inside a React Router
 data router (`createBrowserRouter` and `RouterProvider`), because the unsaved
 changes prompt uses `useBlocker`; leaving the browser page also uses the native
