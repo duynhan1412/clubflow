@@ -13,6 +13,7 @@ export const campaignUiRoutes = {
     const path = `/executive/campaigns/${encodeURIComponent(id)}/interview-setup`;
     return interviewDate ? `${path}?interviewDate=${encodeURIComponent(interviewDate)}` : path;
   },
+  schedule: (id) => `/executive/campaigns/${encodeURIComponent(id)}/schedule`,
 };
 
 async function requestApi(api, path, options = {}) {
@@ -1035,6 +1036,7 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
         {message ? <p ref={messageRef} tabIndex={-1} className={`cf-notice ${message.kind === 'success' ? 'cf-notice-success' : message.kind === 'warning' ? 'cf-notice-warning' : 'cf-notice-error'}`} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</p> : null}
         <div className="cf-action-row">
           {campaignPath ? <a className="cf-button cf-button-secondary" href={campaignPath}>Quay lại chiến dịch</a> : <span className="cf-muted">Mã chiến dịch: {campaignId}</span>}
+          <a className="cf-button cf-button-secondary" href={campaignUiRoutes.schedule(campaignId)}>Mở lịch phỏng vấn</a>
           <button className="cf-button cf-button-primary" type="submit" disabled={busy || scheduleConfirmed}>{busy ? 'Đang lưu…' : 'Lưu thiết lập'}</button>
         </div>
       </section>
