@@ -1,0 +1,38 @@
+/* Executive home: current campaign and its task links. */
+
+.exec-campaign__heading {
+  display: grid;
+  gap: var(--cf-space-1);
+}
+
+.exec-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--cf-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.exec-task {
+  display: grid;
+  gap: var(--cf-space-1);
+  height: 100%;
+  min-height: var(--cf-tap);
+  padding: var(--cf-space-3) var(--cf-space-4);
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-alt);
+  color: var(--cf-text);
+  text-decoration: none;
+}
+
+.exec-task strong {
+  color: var(--cf-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.exec-task:hover {
+  border-color: var(--cf-primary);
+  background: var(--cf-primary-soft);
+}

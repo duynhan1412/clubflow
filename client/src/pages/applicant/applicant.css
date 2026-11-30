@@ -1,0 +1,72 @@
+/* Applicant pages: C5 apply, C6 list/detail, C11 notifications. */
+
+.applicant-card {
+  display: grid;
+  gap: var(--cf-space-3);
+}
+
+.applicant-card__heading {
+  display: grid;
+  gap: var(--cf-space-1);
+}
+
+.applicant-card > .app-button {
+  justify-self: start;
+}
+
+.applicant-text-block {
+  display: grid;
+  gap: var(--cf-space-1);
+}
+
+.applicant-prewrap {
+  white-space: pre-wrap;
+}
+
+.notification-card {
+  display: grid;
+  gap: var(--cf-space-2);
+}
+
+.apply-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--cf-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.apply-slots .app-check {
+  width: 100%;
+  padding: var(--cf-space-1) var(--cf-space-3);
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+}
+
+.apply-slots .app-check:has(input:checked) {
+  border-color: var(--cf-primary);
+  background: var(--cf-primary-soft);
+}
+
+.apply-outcome--success {
+  border: 2px solid var(--cf-success);
+  background: var(--cf-success-soft);
+}
+
+.apply-outcome--info {
+  border: 2px solid var(--cf-primary);
+  background: var(--cf-primary-soft);
+}
+
+@media (min-width: 48rem) {
+  .applicant-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
+  .applicant-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
