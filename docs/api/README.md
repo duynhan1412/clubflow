@@ -1,6 +1,6 @@
 # ClubFlow PA#3 API conventions
 
-Status: shared conventions aligned with the official PA#3 rubric and checker. C1/C3, C4 and C8/C9 have initial resource contracts; other endpoint rows remain proposals pending their owners' resource contracts. C1/C3 has a feature module ready for runner registration.
+Status: shared conventions aligned with the official PA#3 rubric and checker. Every endpoint row has an initial resource contract (01–08). C1/C3, C4 and C8/C9 feature modules are ready for runner registration; the shared runner and the C2/C5–C7/C10/C11 handlers follow these contracts.
 
 ## Shared implementation decisions
 
@@ -10,8 +10,8 @@ Use these defaults when drafting the resource contracts. Nhân maintains the end
 
 - Each feature module exposes a `registerRoutes(register)` function. The runner calls it at startup and supplies `register(method, path, handler)`. Register the full `/api` path with the same parameter names used in the contract.
 - Register C1/C3 through [`mock/routes/campaigns.mjs`](../../mock/routes/campaigns.mjs). Pass `body: undefined` for requests without a body. The runner owns malformed JSON handling and the four mock modes.
-- The runner creates one shared store. It matches routes, parses the incoming request, resolves a Bearer token to a user, applies mock mode behavior and logs the response. It passes `{ store, user, params, query, body, mode }` to the handler, where `mode` is the active `MOCK_MODE`. Use `user: null` for an unauthenticated request. Handlers enforce the route's required role, record ownership and assignment rules. The runner empties response arrays in `empty` mode; a handler that returns count fields reads `mode` to report zero for the emptied lists.
-- A handler can be async and returns `{ status, body, headers }`. Omit `headers` for JSON and omit `body` for a bodyless response such as `204`. For CSV return a string with `Content-Type: text/csv; charset=utf-8`. For PDF return a Node `Buffer` with `Content-Type: application/pdf`. The runner serializes JSON and sends the CSV string or PDF bytes directly. The applications contract specifies the multipart upload fields.
+- The runner creates one shared store. It matches routes, parses the incoming request, resolves a Bearer token to a user, applies mock mode behavior and logs the response. It passes `{ store, user, params, query, body, mode, headers }` to the handler, where `mode` is the active `MOCK_MODE` and `headers` are Node's lower-cased request headers. Use `user: null` for an unauthenticated request. Handlers enforce the route's required role, record ownership and assignment rules. The runner empties response arrays in `empty` mode; a handler that returns count fields reads `mode` to report zero for the emptied lists.
+- A handler can be async and returns `{ status, body, headers }`. Omit `headers` for JSON and omit `body` for a bodyless response such as `204`. For CSV return a string with `Content-Type: text/csv; charset=utf-8`. For PDF return a Node `Buffer` with `Content-Type: application/pdf`. The runner serializes JSON and sends the CSV string or PDF bytes directly. For `multipart/form-data` the runner passes `body` as `{ fields, files }`: `fields` maps each text field name to an array of string values in request order, and `files` maps each file field name to `{ filename, contentType, data: Buffer }`. The applications contract specifies the upload fields.
 
 ## Requests and authorization
 
@@ -58,33 +58,33 @@ Each row is one full method and path. The status column distinguishes initial do
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/campaigns` | Public | `02-campaigns.md` | C1 | Initial contract |
 | GET | `/api/campaigns/:campaignId` | Public | `02-campaigns.md` | C1 | Initial contract |
-| POST | `/api/session` | Public | `01-session.md` | C2 | Proposed |
-| GET | `/api/session` | Signed in | `01-session.md` | C2 | Proposed |
-| DELETE | `/api/session` | Signed in | `01-session.md` | C2 | Proposed |
+| POST | `/api/session` | Public | `01-session.md` | C2 | Initial contract |
+| GET | `/api/session` | Signed in | `01-session.md` | C2 | Initial contract |
+| DELETE | `/api/session` | Signed in | `01-session.md` | C2 | Initial contract |
 | POST | `/api/executive/campaigns` | Executive | `02-campaigns.md` | C3 | Initial contract |
 | GET | `/api/executive/campaigns/:campaignId` | Executive | `02-campaigns.md` | C3 | Initial contract |
 | PATCH | `/api/executive/campaigns/:campaignId` | Executive | `02-campaigns.md` | C3 | Initial contract |
 | POST | `/api/executive/campaigns/:campaignId/publish` | Executive | `02-campaigns.md` | C3 | Initial contract |
 | GET | `/api/executive/campaigns/:campaignId/interview-setup` | Executive | `03-interview-setup.md` | C4 | Initial contract |
 | PUT | `/api/executive/campaigns/:campaignId/interview-setup` | Executive | `03-interview-setup.md` | C4 | Initial contract |
-| POST | `/api/campaigns/:campaignId/applications` | Applicant | `04-applications.md` | C5 | Proposed |
-| GET | `/api/me/applications` | Applicant, own records | `04-applications.md` | C6 | Proposed |
-| GET | `/api/me/applications/:applicationId` | Applicant, own record | `04-applications.md` | C6 | Proposed |
-| GET | `/api/executive/campaigns/:campaignId/applications` | Executive | `04-applications.md` | C7 | Proposed |
-| GET | `/api/executive/campaigns/:campaignId/applications/export` | Executive | `04-applications.md` | C7 | Proposed |
-| GET | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Proposed |
-| PATCH | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Proposed |
+| POST | `/api/campaigns/:campaignId/applications` | Applicant | `04-applications.md` | C5 | Initial contract |
+| GET | `/api/me/applications` | Applicant, own records | `04-applications.md` | C6 | Initial contract |
+| GET | `/api/me/applications/:applicationId` | Applicant, own record | `04-applications.md` | C6 | Initial contract |
+| GET | `/api/executive/campaigns/:campaignId/applications` | Executive | `04-applications.md` | C7 | Initial contract |
+| GET | `/api/executive/campaigns/:campaignId/applications/export` | Executive | `04-applications.md` | C7 | Initial contract |
+| GET | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Initial contract |
+| PATCH | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Initial contract |
 | GET | `/api/executive/campaigns/:campaignId/schedule` | Executive | `05-schedules.md` | C8 | Initial contract |
 | PUT | `/api/executive/campaigns/:campaignId/schedule` | Executive | `05-schedules.md` | C8 | Initial contract |
 | POST | `/api/executive/campaigns/:campaignId/schedule/generate` | Executive | `05-schedules.md` | C8 | Initial contract |
 | GET | `/api/executive/campaigns/:campaignId/schedule/export` | Executive | `05-schedules.md` | C8 | Initial contract |
 | POST | `/api/executive/campaigns/:campaignId/schedule/confirm` | Executive | `05-schedules.md` | C9 | Initial contract |
-| GET | `/api/me/interviews` | Interviewer, assigned confirmed interviews | `06-interviews.md` | C10 | Proposed |
-| PUT | `/api/me/interviews/:applicationId/assessment` | Interviewer, assigned confirmed interview | `06-interviews.md` | C10 | Proposed |
-| GET | `/api/applications/:applicationId/cv` | Executive or assigned Interviewer after confirmation | `04-applications.md` | C7/C10 | Proposed |
-| PUT | `/api/executive/applications/:applicationId/result` | Executive | `07-results.md` | C11 | Proposed |
-| POST | `/api/executive/campaigns/:campaignId/results/publish` | Executive | `07-results.md` | C11 | Proposed |
-| GET | `/api/me/notifications` | Applicant, own notifications | `08-notifications.md` | C11 | Proposed |
+| GET | `/api/me/interviews` | Interviewer, assigned confirmed interviews | `06-interviews.md` | C10 | Initial contract |
+| PUT | `/api/me/interviews/:applicationId/assessment` | Interviewer, assigned confirmed interview | `06-interviews.md` | C10 | Initial contract |
+| GET | `/api/applications/:applicationId/cv` | Executive or assigned Interviewer after confirmation | `04-applications.md` | C7/C10 | Initial contract |
+| PUT | `/api/executive/applications/:applicationId/result` | Executive | `07-results.md` | C11 | Initial contract |
+| POST | `/api/executive/campaigns/:campaignId/results/publish` | Executive | `07-results.md` | C11 | Initial contract |
+| GET | `/api/me/notifications` | Applicant, own notifications | `08-notifications.md` | C11 | Initial contract |
 
 The C3 UI can preview current form values without a separate endpoint. The C7 contract must cover filters, statistics, pagination and export.
 
@@ -172,3 +172,5 @@ The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for 
 | 2026-11-29 | Review by Tạ Đức Dũng, pending Nhân's agreement. Moved interviewer qualifications and availability into `campaign.interviewers` so a C4 write to one campaign cannot change another, and pinned the stored schedule row shape with derived status/reason. Passed `mode` to handlers for empty-mode counts. Recorded the interview-date product-owner decision. Kept contract-draft as a Draft so the public collection stays on fall-2026, and fixed the application count that 04 leaves for 05. |
 | 2026-11-29 | Required a Published campaign for schedule confirmation. Documented the campaignStatus error and the cross-resource checker scenario for an unpublished campaign with a saved Draft schedule. |
 | 2026-11-29 | Recorded the C3/C4 decision to remove interviewer assignments in C4 before removing or changing a referenced position ID in C3. |
+| 2026-11-29 | Marked direct-call C8/C9 handlers complete; the shared HTTP runner remains pending. |
+| 2026-11-30 | Added the C2, C5–C7, C10 and C11 resource contracts (01, 04, 06, 07, 08) and marked every route as an initial contract. Added request `headers` and the multipart `{ fields, files }` body to the handler context for C5 uploads and the mock-only date header. |

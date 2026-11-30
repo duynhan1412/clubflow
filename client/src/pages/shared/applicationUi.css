@@ -1,0 +1,40 @@
+/* Shared pieces for review, results and interviewer pages. Mobile first. */
+
+.cv-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cf-space-2) var(--cf-space-3);
+}
+
+.cv-open__file {
+  color: var(--cf-muted);
+  overflow-wrap: anywhere;
+}
+
+.cv-open__status,
+.cv-open__error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.cv-open__status:empty {
+  display: none;
+}
+
+.cv-open__error {
+  color: var(--cf-danger);
+  font-weight: 600;
+}
+
+.assessment-view dd {
+  overflow-wrap: anywhere;
+}
+
+.assessment-view__wide {
+  grid-column: 1 / -1;
+}
+
+.assessment-view__comments {
+  white-space: pre-line;
+}

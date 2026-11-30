@@ -1,0 +1,145 @@
+/* C10 Interviewer home. Mobile first; breakpoints 48rem and 80rem. */
+
+.interviewer-page {
+  display: grid;
+  gap: var(--cf-space-5);
+}
+
+.interviewer-page__lead {
+  margin: 0;
+  color: var(--cf-muted);
+}
+
+.interviewer-day {
+  display: grid;
+  gap: var(--cf-space-4);
+}
+
+.interviewer-list {
+  display: grid;
+  gap: var(--cf-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.interview-card {
+  display: grid;
+  gap: var(--cf-space-4);
+}
+
+.interview-card p {
+  margin: 0;
+}
+
+.interview-card__head {
+  display: grid;
+  gap: var(--cf-space-1);
+}
+
+.interview-card__head h3,
+.interview-card .app-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.interview-card__time {
+  color: var(--cf-primary-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.interview-card__assessment {
+  display: grid;
+  gap: var(--cf-space-3);
+  min-width: 0;
+  padding-top: var(--cf-space-4);
+  border-top: 1px solid var(--cf-line);
+}
+
+.interview-card__assessment h4:focus-visible,
+.interview-card__notice:focus-visible,
+.assessment-form__alert:focus-visible {
+  outline: 3px solid var(--cf-focus);
+  outline-offset: 2px;
+}
+
+.interview-card__success,
+.interview-card__notice {
+  padding: var(--cf-space-3) var(--cf-space-4);
+  border-radius: var(--cf-radius);
+}
+
+.interview-card__success {
+  background: var(--cf-success-soft);
+  color: var(--cf-success);
+}
+
+.interview-card__notice {
+  background: var(--cf-warning-soft);
+  color: var(--cf-warning);
+}
+
+.assessment-form {
+  display: grid;
+  gap: var(--cf-space-4);
+}
+
+.assessment-form > .app-button {
+  justify-self: start;
+}
+
+.assessment-form__rating {
+  display: grid;
+  gap: var(--cf-space-2);
+  min-width: 0;
+  padding: var(--cf-space-3) var(--cf-space-4);
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-radius);
+}
+
+.assessment-form__rating legend {
+  padding: 0 var(--cf-space-1);
+  font-weight: 700;
+}
+
+.assessment-form__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2) var(--cf-space-4);
+}
+
+.assessment-form__option {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  min-width: var(--cf-tap);
+  min-height: var(--cf-tap);
+}
+
+.assessment-form__option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.assessment-form__option label {
+  font-weight: 600;
+}
+
+.assessment-form p {
+  margin: 0;
+}
+
+.assessment-form__status {
+  color: var(--cf-muted);
+}
+
+.assessment-form__status:empty {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .interviewer-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

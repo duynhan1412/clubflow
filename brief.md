@@ -117,19 +117,58 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > kiểm tra 03-interview-setup.md, có những điểm nào cần thống nhất
 
-> kiểm tra 05-schedule.md
+> kiểm tra 05-schedule.md và cập nhật theo đề xuất
 
-> chốt cho tôi
+### 2026-11-29 · Trịnh Duy Nhân · C4 interview setup mock
 
-### 2026-11-29 · AI log consolidation
+> Triển khai mock C4 Interview Setup cho ClubFlow PA#3 theo AGENTS.md và docs/api/03-interview-setup.md. Dùng Node built-ins và cách đăng ký route hiện có để thêm GET/PUT/api/executive/campaigns/:campaignId/interview-setup.\
+>
+> Lưu cấu hình theo từng campaign. Kiểm tra quyền Executive, dữ liệu đầu vào, khóa sau Confirmed và bốn MOCK_MODE theo contract. PUT bị từ chối phải giữ nguyên dữ liệu. Tạo slot khi chưa có đơn. Khi đã có đơn, giữ nguyên slot và từ chối đổi ngày phỏng vấn. Đồng bộ cấu hình với lịch Draft, giữ các assignment và kiểm tra lại bằng logic C8 nếu đã có.\
+>
+> Xác minh luồng C3 tạo Draft → C4 lưu ngày → C3 publish. Nếu chưa có mock runner, kiểm tra trực tiếp handler với seed và báo phần còn chờ HTTP hoặc C8.\
+>
+> Giữ các thay đổi hiện có. Không commit hoặc push.
 
-> gộp các LOG lại, sắp xếp lại theo trình tự thời gian
+### 2026-11-29 · Trịnh Duy Nhân · C8/C9 schedule mock
 
-> nên chia nhánh và push như thế nào, cùng với pull request cho phần docs này
+> Hoàn tất mock C3/C4 đang sửa và triển khai mock C8/C9. Dùng seed để kiểm tra sinh và sửa lịch, phát hiện xung đột, điều kiện xác nhận và khóa ghi sau xác nhận. Kiểm tra trực tiếp handler bằng Node nếu chưa có runner. Giữ các thay đổi hiện có. Không commit hoặc push.
 
-> vậy nội dung từ nhánh nhan thì sao
+### 2026-11-29 · Trịnh Duy Nhân · C4 and C8/C9 pre-push review
 
-> vậy chạy push và pr theo đề xuất
+> kiểm tra nội dung C4, C8/C9 có thể push lên chưa
+
+### 2026-11-29 · Trịnh Duy Nhân · C4 branch push
+
+> push C4 lên nhánh pa3/nhan-mock trước
+
+### 2026-11-29 · Trịnh Duy Nhân · C9 duplicate stored rows
+
+> Sửa lỗi C9 trong schedule.mjs theo 05-schedule.md. Kiểm tra `storedSchedule.rows` trước khi gộp theo `applicationId`: mỗi đơn Shortlisted phải có đúng một dòng. Nếu A01 có hai dòng, GET phải trả `canConfirm: false` và thêm A01 vào `blockingApplicationIds`; POST confirm phải trả `409 SCHEDULE_CONFIRMATION_BLOCKED` với `error.applicationIds: ["A01"]` và giữ nguyên Draft. Dùng chung logic kiểm tra cho GET và confirm. Kiểm thử trực tiếp bằng seed: thêm dòng trùng, xác minh bị chặn, rồi sửa qua C8 PUT và xác nhận thành công. Giữ nguyên contract và các thay đổi hiện có. Không commit, push hoặc mở PR.
+
+### 2026-11-29 · C1/C3/C4 React UI
+
+> Triển khai UI C1/C3/C4 trong `client/` theo `AGENTS.md`, dùng prototype PA#2 làm tham chiếu giao diện và `docs/api/02-campaigns.md`, `docs/api/03-interview-setup.md` làm nguồn contract.
+
+### 2026-11-29 · C1/C3/C4 prototype comparison and safeguards
+
+> Sửa và đối chiếu prototype PA#2 tại index.html, schedule.html và styles.css.
+>
+> - Ngăn mất dữ liệu chưa lưu khi chuyển C3 ↔ C4 hoặc rời trang. Theo dõi thay đổi và cho người dùng chọn ở lại hoặc bỏ thay đổi.
+> - Hiển thị trạng thái chỉ đọc sau khi lịch Confirmed; khóa các thao tác chỉnh sửa, thêm/xóa, lưu và công bố. Chỉ dùng thông tin từ endpoint đã được tài liệu hóa. Nếu contract chưa cung cấp trạng thái cần thiết, báo rõ phần bị chặn; không suy đoán từ status Published và không tự sửa contract/mock.
+> - Khôi phục sidebar C3 theo hành trình PA#2: Tạo chiến dịch → Duyệt đơn ứng tuyển → Xếp lịch phỏng vấn. Giữ lối vào C4 riêng, không tạo link giả khi route chưa có. Đặt khối kiểm tra/công bố trong cột editor ở desktop như prototype.
+> - Bổ sung chỉ tiêu, mô tả và yêu cầu cho từng vị trí trong preview; lấy từ form hiện tại, không gọi thêm API.
+> - Khi validation thất bại, đưa focus tới trường lỗi đầu tiên và giữ liên kết aria giữa trường với thông báo lỗi, kể cả các dòng động.
+> - Thay các câu dành cho người dùng có thuật ngữ “API”, “C4”, “PUT” bằng hướng dẫn nghiệp vụ dễ hiểu.
+>
+> Giữ nguyên các thay đổi hiện có. Không sửa docs/api/, mock/ hoặc các file dùng chung thuộc Dũng. Không thêm dependency, commit hoặc push.
+
+### 2026-11-30 · C1/C3/C4 route date and field-error mapping
+
+> **[P2] C3 mất ngày đã nhập khi sang C4:** tạo mới chỉ lưu nội dung; link thiết lập không truyền `interviewDate`, nên phải chọn lại ngày.
+>
+> **[P2] C4 ghép lỗi API sai checkbox:** dùng index danh mục thay vì index mảng đã chọn; có thể đánh dấu nhầm phòng hoặc vị trí.
+>
+> Điều chỉnh nhận xét trước: link `href` bỏ qua hộp thoại React Router, nhưng **vẫn có cảnh báo `beforeunload`**; chưa đủ cơ sở coi đây là lỗi mất dữ liệu.
 
 ## Handoff for future implementation prompts
 
@@ -172,3 +211,42 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 2. Start the mock in `normal`, `slow`, `error` and `empty` via `MOCK_MODE`. Check loading, visible errors, Retry after restart, empty list messages and zero counts. Use the request log to check repeated requests and compare the frontend's request paths with the contract.
 3. Open and reload every browser route listed in `FRONTEND.md` directly on the production preview. Check 360, 768 and 1280 px with no page overflow or clipping. Check long Vietnamese names, 44 px standalone controls at 360 px, visible keyboard focus, meaningful landmarks, one logical `h1`, ordered headings, labelled inputs and links versus buttons. Validate the rendered HTML of the main screens in the W3C checker.
 4. Run the Classroom contract checker against a fresh normal-mode mock. Build a fresh `client/dist/` and check the preview with external network access off. Record actual results and remaining gaps in `AI-LOG.md`, `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md`.
+### 2026-11-29 - C1/C3/C4 UI review request
+
+> kiểm tra UI C1/C3/C4 theo prototype PA2
+
+### 2026-11-30 · C8/C9 schedule UI
+
+> Triển khai UI C8/C9 của Nhân trong `client/` theo `AGENTS.md` và `docs/api/05-schedules.md`. Dùng `schedule.html` của PA#2 làm tham chiếu giao diện. Hoàn thành màn hình lịch nháp và luồng xác nhận, tích hợp với C4 và nền React/API client của Dũng.
+>
+> Nếu nền chung chưa sẵn sàng, làm trước các component thuộc phạm vi Nhân và ghi rõ điểm tích hợp còn chờ. Giữ nguyên contract, mock và các file Dũng sở hữu. Khi chạy được app, kiểm tra luồng sửa lịch → bị chặn xác nhận → sửa lỗi → xác nhận thành công → chỉ đọc. Báo rõ phần đã xác minh. Không commit, push hoặc mở PR.
+
+### 2026-11-30 · C8/C9 review follow-up
+
+> **[P2] Ẩn lỗi chi tiết API:** chỉ render lỗi `rows.<index>.*`, bỏ qua `rows`, `interviewDate`, `schedule`… Người dùng có thể không biết nguyên nhân lưu/xác nhận thất bại.
+>
+> **[P2] “Gán khung giờ” lưu luôn các đơn khác:** sửa A01 rồi gán A04 sẽ gửi toàn bộ bản nháp, lưu cả A01 dù chưa bấm “Lưu thay đổi”.
+>
+> **[P2] Tạo lại ghi đè lịch đã chỉnh:** thao tác thay toàn bộ lịch đã lưu ngay, thiếu cảnh báo hoặc xác nhận thay thế.
+>
+> **Chưa xác minh trên trình duyệt:** checkout thiếu nền Vite/router/package và mock runner, nên chưa kiểm tra được 360/768/1280 px hay luồng xác nhận thực tế.
+
+### 2026-11-30 - C8/C9 UI review request
+
+> kiểm tra UI C8/C9
+
+### 2026-11-30 - C8/C9 UI re-review request
+
+> kiểm tra lại
+
+### 2026-11-30 · Tạ Đức Dũng · Remaining C2/C5–C7/C10/C11 work and integration
+
+> (screenshot of Nhân's chat message, no typed text) "t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"
+
+> (answers to the assistant's form) scope: do all of Dũng's remaining work, integrate Nhân's modules, plus a short PR #3 review; commits: commit in contract → mock → UI order on `pa3/dung-frontend` and push, no merge; contract checker path: not available.
+
+### 2026-11-30 · Tạ Đức Dũng · Submission readiness and Nhân's remaining tasks
+
+> đủ để nộp bài chưa
+
+> nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi

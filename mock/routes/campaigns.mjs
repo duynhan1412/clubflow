@@ -109,7 +109,7 @@ function validateWrite(body, creating = false) {
   if (Object.keys(errors).length) return invalid(errors);
 }
 
-function validatePublication(campaign) {
+export function validatePublication(campaign) {
   const errors = {};
   for (const field of textFields) {
     if (!campaign[field].trim()) errors[field] = 'Enter a value.';
@@ -173,6 +173,15 @@ function findRemovedReferences(store, campaign) {
   if (applicationIds.length) {
     const message = 'Keep positions that already have applications.';
     return error(409, 'REFERENCED_DATA_LOCKED', message, { departments: message }, applicationIds);
+  }
+
+  const assignedPositionIds = (campaign.interviewers ?? []).flatMap(interviewer => interviewer.positionIds);
+  const blockedPositionIds = [...new Set(assignedPositionIds.filter(id => !positionIds.has(id)))].sort();
+  if (blockedPositionIds.length) {
+    const message = 'Remove the interviewer assignments in Interview Setup before removing these positions.';
+    return error(409, 'REFERENCED_DATA_LOCKED', message, {
+      departments: `${message} Position IDs: ${blockedPositionIds.join(', ')}.`,
+    });
   }
 }
 
@@ -288,10 +297,11 @@ function saveCampaign({ store, query, body }, campaign) {
   if (refusal) return refusal;
   if (!Object.keys(body).length) return executiveResponse(campaign);
   const next = { ...campaign, ...body };
-  if (campaign.status === 'Published') {
-    const blocked = validatePublication(next) ?? findRemovedReferences(store, next) ?? findPublicationConflict(store, next, false);
-    if (blocked) return blocked;
-  }
+  const published = campaign.status === 'Published';
+  const blocked = (published && validatePublication(next))
+    || (Object.hasOwn(body, 'departments') && findRemovedReferences(store, next))
+    || (published && findPublicationConflict(store, next, false));
+  if (blocked) return blocked;
 
   Object.assign(campaign, structuredClone(body));
   return executiveResponse(campaign);

@@ -93,7 +93,7 @@ Rejected: Marking the current conflicting draft Confirmed or adding a second tim
 
 Tool: Codex (file editing, static checks, attempted local browser capture).
 
-Asked for: create `index.html`.
+Asked for: Create the public campaign prototype in `index.html`.
 
 Kept: The three-screen order, one-campaign timeline (20 October to 5 November 2026; interviews on 10 November 2026), static HTML/CSS constraints, required-field guidance, and a relative link toward application review.
 
@@ -107,7 +107,7 @@ Checks: Confirmed one H1, seven visible labels for seven form controls, and the 
 
 Tool: Codex.
 
-Asked for: `tạo schedule.html` (create `schedule.html`).
+Asked for: Create the interview scheduling prototype in `schedule.html`.
 
 Kept: The same campaign, club, dates, positions, application IDs, and shortlisted applicants shown on the first two screens. A05 remains Rejected and is absent from scheduling.
 
@@ -147,7 +147,7 @@ Checks: The current repository has separate local commits for the brief, `index.
 ### 2026-11-09 — setting up the repository (Tạ Đức Dũng — 24127347)
 
 Tool: Claude Code (Claude Opus 5.5).
-Asked for: `setup cho toi` — connect a local folder to the empty `duynhan1412/clubflow` repository.
+Asked for: Connect the local project folder to the empty ClubFlow repository.
 Kept: The clone and the `README.md` commit `b91bc8f`, which Nhân later merged into his history.
 Changed: When Nhân's history arrived with `AGENTS.md`, the assistant dropped its own `CLAUDE.md` rules-file commit (kept only on the local branch `backup/dung-claude-md`) so the team has one rules file. Set the repository's `user.name` to Tạ Đức Dũng; the README commit still shows the machine's global name "Junta".
 Rejected: The assistant's plan to rewrite the first commit with `git push --force` so that it holds the rules file; the force push was blocked and the team history was kept as it is.
@@ -156,7 +156,7 @@ Checks: `git log --all --graph` after `git fetch` showed both histories joined a
 ### 2026-11-09 — planning Dũng's part
 
 Tool: Claude Code (`/ak:brainstorm`).
-Asked for: `brainstorm đề bài này cho tôi`, with the assignment, rubric and team task screenshots.
+Asked for: Brainstorm Dũng’s implementation using the assignment, rubric and team task screenshots.
 Kept: Static HTML with plain CSS custom properties; `<details>` for each application's CV and motivation so they open without JavaScript; a GET form for search/filter/sort documented as not wired; list and detail stacked on a phone and side by side at 1280 px.
 Changed: The assistant could not open the ClubFlow brief on Google Drive (sign-in required, HTTP 401); the screen features and *Fix these* list were then taken from the repository's `brief.md`.
 Rejected: Switching to React (no extra marks, plus a `dist/` folder to hand in).
@@ -165,7 +165,7 @@ Checks: None — planning only.
 ### 2026-11-09 — creating `styles.css` and `review.html`
 
 Tool: Claude Code.
-Asked for: `repo mới được bạn kia commit đó, xử lý đi` — make Dũng's files against `AGENTS.md` and `brief.md`.
+Asked for: Implement the review screen and shared styles after Nhân’s commit, following the project rules and brief.
 Kept: One stylesheet for all three pages using the classes Nhân's pages already use; spacing tokens `--space-1`…`--space-7` (4–48 px), breakpoints 48rem/80rem, `--tap` 44 px. `review.html` with the same campaign, dates, positions and A01–A04 people as Nhân's pages, a long-named applicant for A05 (Tôn Nữ Hoàng Phương Thảo Nguyên, Rejected), statistics 5/4/4/1, CV + motivation + internal note + Shortlist/Reject for every application, and a relative link to `schedule.html`. The top navigation wraps to full width at 360 px, which removes the nav item past the right edge that Nhân's earlier review noted.
 Changed: Replaced the hard-coded `4px` accent borders with `var(--space-1)` so the stylesheet stays on the scale.
 Rejected: A table for the application list (it would need a horizontal scroll wrapper at 360 px); cards were used instead.
@@ -237,7 +237,7 @@ Checks: `AGENTS.md` matches `HEAD`; the first commit contains only `REQUIREMENTS
 
 Tool: Claude Code (Claude Opus 5.5).
 
-Asked for: `bạn tôi vừa push requirements đồ án lên, chia task thử cho tôi đi` (divide the work in the requirements Nhân pushed), then `tạo một branch mới, đẩy plan này lên cho tôi đi` (push the plan on a new branch).
+Asked for: Divide the PA#3 work using Nhân’s requirements and push the plan on a new branch.
 
 Kept: The PA#3 scope, rubric weights, deadline, and contract-first order from `REQUIREMENTS.md` on `origin/pa3/requirements`; the PA#2 ownership split (Nhân: campaign and scheduling; Dũng: review and styles).
 
@@ -251,7 +251,7 @@ Checks: `git fetch` found the new remote branch `pa3/requirements`; no PA#3 rubr
 
 Tool: Codex (workspace inspection and file editing).
 
-Asked for: `cập nhật AGENTS.md, chuẩn bị dữ liêu và API README, không commit`
+Asked for: Update the PA#3 rules, prepare shared data and document the API conventions. Leave the work uncommitted.
 
 Kept: PA#2 sample records and the PA#3 ownership and contract-first workflow from the task plan.
 
@@ -265,7 +265,7 @@ Checks: Cross-referenced the source HTML, task plan and requirements. The offici
 
 Tool: Codex (rubric extraction, checker source review and repository documentation edits).
 
-Asked for: `cập nhật readme và các tài liệu liên quan`
+Asked for: Align the API README and related documents with the PA#3 rubric and checker.
 
 Kept: Proposed routes, shared error fields and the existing team ownership.
 
@@ -279,7 +279,7 @@ Checks: Compared the endpoint table and example conventions with the checker par
 
 Tool: Codex (repository review and Markdown editing).
 
-Asked for: `cập nhật brief thành brief cho PA3`
+Asked for: Update the project brief for PA#3.
 
 Kept: Verbatim PA#3 work prompts available from the conversation and task-plan log, the team split, and the shared PA#2 example timeline.
 
@@ -293,7 +293,7 @@ Checks: Read the ownership rules and compared the handoff with the PA#3 rubric a
 
 Tool: Codex (Git inspection and review of the task plan, API README and draft fixtures).
 
-Asked for: `commit phần tài liệu và nêu chi tiết hơn những phần cần thống nhất: đã có những đề xuất gì, những điểm mơ hồ`
+Asked for: Commit the documentation and explain the proposed decisions and points that still need agreement.
 
 Kept: The proposed division of work and the distinction between rubric requirements and proposed API choices.
 
@@ -307,7 +307,7 @@ Checks: Inspected the branch, index and working tree, and checked the documentat
 
 Tool: Codex (workspace inspection and Markdown editing).
 
-Asked for: `sửa theo đề xuất`
+Asked for: Document the agreed shared API integration decisions.
 
 Kept: Feature ownership, existing route paths, shared error envelope and PA#2 fixture IDs and dates.
 
@@ -321,7 +321,7 @@ Checks: Compared the proposed responses and scenario with the route table and dr
 
 Tool: Codex (Markdown and fixture editing).
 
-Asked for: `cập nhật 2 nội dung này`
+Asked for: Document the mock route registration interface and the Communications fixture.
 
 Kept: PA#2 reference pages, campaign dates, application IDs and statuses, and the seeded interview assignments.
 
@@ -335,7 +335,7 @@ Checks: Reviewed the updated position references, seeded interviewer and alias m
 
 Tool: Codex (Git inspection, documentation review and a Node fixture check).
 
-Asked for: `kiểm tra đã đủ nội dung commit chưa, chưa commit`
+Asked for: Check whether the documentation and draft fixtures are ready to commit.
 
 Kept: The current API documentation and draft fixture.
 
@@ -349,7 +349,7 @@ Checks: The index was empty and `git diff --check` passed. The fixture check pas
 
 Tool: Codex (Git inspection and selective staging).
 
-Asked for: `push phần này lên`
+Asked for: Push the reviewed documentation and fixtures.
 
 Kept: The reviewed API conventions, Communications account mapping and grouped log entries.
 
@@ -363,7 +363,7 @@ Checks: Confirmed the branch and remote, confirmed the index was empty and check
 
 Tool: Codex (repository inspection, Node built-in assertions, fixture relocation and Markdown edits).
 
-Asked for: `kiểm tra và chỉnh sửa dữ liệu mẫu đã đúng contract chưa`, followed by `PLEASE IMPLEMENT THIS PLAN:` and the full implementation plan recorded verbatim in `brief.md`.
+Asked for: Validate the shared fixtures against the contract and move them into the submission directory.
 
 Kept: All seed business data, the intentional A01/A02 conflict, A04's unavailable qualified interviewer and the existing `createSeedData()` import and cloning behavior.
 
@@ -377,7 +377,7 @@ Checks: A Node assertion run passed for legacy/direct import identity, unique ID
 
 Tool: Codex (repository review, contract authoring and Node built-in assertions).
 
-Asked for: `tạo contract C1, C3, C4`, followed by `Please implement the plan.` after the contract plan and lifecycle choices were approved.
+Asked for: Write the C1, C3 and C4 contracts with the agreed campaign lifecycle rules.
 
 Kept: The existing eight method/path pairs, role and error conventions, seed IDs and business data, the A01/A02 conflict and A04 Unassigned state. The user selected separate Draft creation alongside a Published campaign and constrained Published edits before confirmation.
 
@@ -391,7 +391,7 @@ Checks: Node assertions passed for all eight endpoint definitions and matching R
 
 Tool: Codex (contract reading, translation and Node assertions).
 
-Asked for: `cho tôi 2 bản tiếng việt, không sửa contract sang tiếng việt, không viết brief`
+Asked for: Create Vietnamese reference copies of the two contracts while preserving the English originals and brief.
 
 Kept: Both English contracts, all 30 HTTP example blocks and their JSON, endpoint paths, field names, error codes and lifecycle rules. Left `brief.md` unchanged as requested.
 
@@ -405,7 +405,7 @@ Checks: Exact comparison confirmed that all HTTP blocks match their English sour
 
 Tool: Codex (PDF skill, bundled pypdf/pdfplumber, Node assertions and local Git inspection).
 
-Asked for: `cập nhật self-assessment theo rubric PA3`
+Asked for: Update the self-assessment using the PA#3 rubric and available evidence.
 
 Kept: Existing application files, contract/fixture work and Git history. Left `brief.md` unchanged. The previous PA#2 self-assessment remains available in Git history.
 
@@ -419,7 +419,7 @@ Checks: Read all 11 rubric pages and both template pages using bundled pypdf; re
 
 Tool: Codex (existing-contract/rubric/checker review, Markdown authoring and Node assertions).
 
-Asked for: `tạo contract C8, C9`
+Asked for: Define the C8 draft scheduling and C9 confirmation contracts.
 
 Kept: Existing method/path proposals, C4 configuration ownership, the seed and its intentional manual-edit conflict, application identity and privacy rules. Left `brief.md` unchanged following the user's preference. No mock handlers or UI were added.
 
@@ -433,7 +433,7 @@ Checks: A Node documentation-scenario replay passed for 21 paired exchanges, JSO
 
 Tool: Codex (contract translation and Node assertions).
 
-Asked for: `tạo bản tiếng việt, không viết brief`
+Asked for: Create a Vietnamese reference copy of the C8/C9 contract and leave the brief as it is.
 
 Kept: The English C8/C9 contract, field names, endpoint paths, error codes and all 42 HTTP example blocks. Left `brief.md` unchanged as explicitly requested.
 
@@ -447,7 +447,7 @@ Checks: Exact comparison passed for all 21 paired HTTP exchanges; JSON bodies an
 
 Tool: Codex (local Git, file inventory, documentation review and Node fixture import).
 
-Asked for: `kiểm tra các task hiện tại của Nhân và tiến độ hiện tại ở local`
+Asked for: Check Nhân’s assigned tasks against the files and progress available locally.
 
 Kept: Existing implementation files and the proposed team schedule.
 
@@ -461,7 +461,7 @@ Checks: The initial working tree on `pa3/task-plan` had only untracked `mock/`; 
 
 Tool: Codex (official rubric, project brief and checker review, plus Node assertions).
 
-Asked for: `kiểm tra các contract api đánh giá mức độ phù hợp với yêu cầu project và tài liệu PA3`
+Asked for: Assess whether the API contracts satisfy the project requirements and PA#3 criteria.
 
 Kept: The API contracts, fixture data and mock files.
 
@@ -473,7 +473,7 @@ Checks: The official checker recognized 36 examples and matched examples to 13 o
 
 Tool: Codex (contract editing, Node assertions and the official checker).
 
-Asked for: `cập nhật 2 phương án 1`
+Asked for: Apply the chosen campaign publication rule and allow draft assignments to retain deselected rooms.
 
 Kept: The existing endpoint paths, response fields, seeded timeline and application IDs. The Vietnamese reference files remain local and were not updated in this pass.
 
@@ -485,7 +485,7 @@ Checks: Node assertions verified all 44 HTTP pairs and the new publication, date
 
 Tool: Codex (Node.js feature handlers and direct contract replay).
 
-Asked for: `làm mok C1/C3`
+Asked for: Implement the C1 and C3 campaign mock handlers.
 
 Kept: The six documented routes and their API behavior, the seed, and Dũng's ownership of the shared mock runner.
 
@@ -497,7 +497,7 @@ Checks: `node --check` passed. Node assertions replayed 15 paired C1/C3 exchange
 
 Tool: Codex (Git and Node.js syntax check).
 
-Asked for: `tên nhánh là pa3/mock-c1-c3, push từ nhánh contracts-nhan, push lên`
+Asked for: Create and push `pa3/mock-c1-c3` from Nhân’s contract branch.
 
 Kept: The existing contract history and the separate planning and translation changes.
 
@@ -509,7 +509,7 @@ Checks: Confirmed the checkout was on `pa3/api-contracts-nhan` at `b20f178`, the
 
 Tool: Claude Code (Claude Opus 5.5), with two read-only reviewer subagents for `03-interview-setup.md` and `05-schedules.md`.
 
-Asked for: a screenshot of Nhân's message asking Dũng to check the docs on `pa3/api-contracts-nhan`, then `oke sửa theo ý bạn đi` (apply the review's suggestions).
+Asked for: Review Nhân’s C1/C3/C4/C8/C9 contracts and apply the agreed revisions.
 
 Kept: All 13 contracted endpoints, response schemas, error codes, the deterministic generation rule, the seed's dates, people, applications and draft blockers, Nhân's C1/C3 handler logic, and the multi-campaign publication rules in 02.
 
@@ -523,7 +523,7 @@ Checks: An in-process replay of the edited 02 examples against `mock/routes/camp
 
 Tool: Codex (Git, the official PA#3 rubric and Classroom checker, and direct Node assertions).
 
-Asked for: `switch và pull từ nhánh pa3/contract-fixes-dung, kiểm tra contract, đánh giá chi tiết, giải thích các đánh giá`
+Asked for: Switch to and pull Dũng’s contract fixes branch, then assess the revised contracts in detail.
 
 Changed: Stashed the existing local edits and untracked translations from `pa3/mock-c1-c3`, switched to the tracking branch `pa3/contract-fixes-dung` and confirmed that `git pull --ff-only` was up to date at `620b669`. Recorded the prompt and reviewed the proposed contract changes. Left the contract, mock and self-assessment files as pulled.
 
@@ -533,7 +533,7 @@ Checks: The Classroom checker recognized 38 HTTP examples covering 13 of 29 inde
 
 Tool: Codex (Classroom checker source inspection and isolated Node assertions).
 
-Asked for: `phân tích kĩ phạm vi classroom checker`
+Asked for: Explain what the Classroom checker verifies and where manual checks are needed.
 
 Changed: Recorded the prompt and analysed discovery, request order, token substitution, endpoint coverage, JSON comparison, uploads, response metadata and the separate rubric checks. Left the API contracts, fixtures and Classroom checker intact.
 
@@ -543,7 +543,7 @@ Checks: The actual parser found 10 campaign, 6 interview setup and 22 schedule e
 
 Tool: Codex (local Git, repository inventory and Node.js syntax checks).
 
-Asked for: `tiến độ task hiện tại`
+Asked for: Report the current progress of the PA#3 tasks.
 
 Changed: Recorded the status request and compared the current branch with the PA#3 plan and the previous checker results.
 
@@ -553,7 +553,7 @@ Checks: Verified that `pa3/contract-fixes-dung` is at `620b669`, with three reso
 
 Tool: Codex (local Git history and working-tree diff).
 
-Asked for: `những tài liệu đã chỉnh sửa, commit của nhánh này`
+Asked for: List the commits and document changes on the current branch.
 
 Changed: Recorded the request and identified the three branch commits and their five documentation files and two mock modules. Listed the local review notes separately from the committed changes.
 
@@ -563,7 +563,7 @@ Checks: Verified the merge base `823702e` with `origin/pa3/mock-c1-c3` and the l
 
 Tool: Codex (local documentation, file inventory and Classroom checker source).
 
-Asked for: `phân tích, giải thích của README api`
+Asked for: Explain the shared API README and its integration conventions.
 
 Changed: Recorded the prompt and explained the API conventions, access rules, mock modes, schedule lifecycle and checker dependencies in Vietnamese. The API documentation and implementation were left intact.
 
@@ -573,7 +573,7 @@ Checks: Counted 29 indexed operations (13 with initial contracts and 16 proposed
 
 Tool: Codex (local API documentation and product requirements).
 
-Asked for: `phân biệt mock mode, có mode nào bị dư thừa` / `giải thích các access của endpoint` / `giải thích vai trò các C, sự liên kết của các C`
+Asked for: Explain the mock modes, endpoint access rules and dependencies among features.
 
 Changed: Recorded the follow-up and explained the four modes, authentication and record-level access, and the C1–C11 dependencies. No API contract or implementation changes.
 
@@ -591,19 +591,19 @@ Checks: Replayed all 10 examples in order against the C1/C3 handlers using a fre
 
 ### 2026-11-29 - assessing campaign contract completeness
 
-Asked for: `nội dung 02-campaign.md đã hoàn chỉnh chưa`
+Asked for: Assess whether the campaign contract is complete.
 
 Checks: Rechecked the six operation descriptions, executable example coverage and Changes section against the documented PA#3 minimum. Distinguished the open C3/C4 position-reference rule, optional first-publication example coverage, and missing live checker dependencies. No API contract or mock changes.
 
 ### 2026-11-29 - clarifying position removal across C3 and C4
 
-Asked for: `làm rõ hơn nội dung cần chốt giữa C3 và C4`
+Asked for: Clarify how C3 position edits interact with C4 interviewer assignments.
 
 Checks: Traced full department replacement in C3, campaign-scoped qualification references in C4, and qualification checks in C8. Explained explicit removal in C4 versus atomic cleanup in C3 as policy options. No API contract or mock changes.
 
 ### 2026-11-29 - requiring interviewer assignments to be removed in C4 first
 
-Asked for: `gỡ trong C4 trước`
+Asked for: Require removing an interviewer’s C4 position reference before removing or renaming the position in C3.
 
 Changed: Recorded the decision in the shared API README and the campaign and interview setup contracts before updating the C3 mock. For Draft and Published campaigns, C3 rejects a department replacement that would drop a position still referenced by the campaign's interviewer setup. The shared error identifies the blocked position IDs and points the Executive to Interview Setup. Existing application references retain priority among reference errors.
 
@@ -611,13 +611,13 @@ Checks: Direct Node assertions matched all ten existing C1/C3 examples and cover
 
 ### 2026-11-29 - reviewing interview setup integration decisions
 
-Asked for: `kiểm tra 03-interview-setup.md, có những điểm nào cần thống nhất`
+Asked for: Review the C4 setup contract and flag decisions that need team agreement.
 
 Checks: Compared C4 with C3, C5 inputs, C8/C9 and the seed. Parsed all six HTTP example pairs, matched the example setup to the seed and verified the empty selection and date-lock examples against their documented prerequisites. Identified the pre-submission slot ID reuse risk, the first full setup PUT from C3, and overlapping validation errors. No API contract or mock changes.
 
 ### 2026-11-29 - reviewing the schedule contract
 
-Asked for: `kiểm tra 05-schedule.md`
+Asked for: Review the C8/C9 scheduling contract and examples.
 
 Changed: Recorded the prompt and reviewed C8/C9 against the project requirements, shared API rules, C3/C4 and the seed. Flagged confirmation of unpublished campaigns, Unassigned reasons for occupied applicants or interviewers, and the timestamp guarantee. The API contract and mock are unchanged.
 
@@ -625,7 +625,7 @@ Checks: The Classroom parser read 22 request/response pairs. All requests matche
 
 ### 2026-11-29 - resolving the schedule contract decisions
 
-Asked for: `chốt cho tôi` after the C8/C9 review.
+Asked for: Write the agreed scheduling and confirmation rules into the C8/C9 contract.
 
 Changed: Required Published status for confirmation and specified the campaignStatus field error. Defined Unassigned reasons for applicant/interviewer bookings, kept blocker IDs in the reason for rows without an interval, and clarified that the mock confirmation timestamp follows the effective mock date without an interview-date deadline. Updated the API README and added the unpublished campaign scenario with a saved Draft schedule.
 
@@ -633,7 +633,7 @@ Checks: The Classroom parser read all 24 pairs and covered the five schedule rou
 
 ### 2026-11-29 - merging and ordering the cumulative log
 
-Asked for: `gộp các LOG lại, sắp xếp lại theo trình tự thời gian`
+Asked for: Consolidate the cumulative AI log and sort entries chronologically.
 
 Changed: Merged the working AI log with two missing 27 November entries recovered from Git. Grouped entries under PA#2 and PA#3 and ordered them by date. Used the 27 November Git snapshot for that day’s order and preserved the working log’s relative order for the other dates.
 
@@ -641,7 +641,7 @@ Checks: Verified that all 54 existing entries appear once with their original bo
 
 ### 2026-11-29 - planning the documentation pull request
 
-Asked for: `nên chia nhánh và push như thế nào, cùng với pull request cho phần docs này`
+Asked for: Plan the branch, push and pull request for the documentation changes.
 
 Changed: Recommended a documentation branch from the reviewed contract branch, with separate API contract and project log commits. Identified the campaign mock change as a follow-up after the documented rule is merged.
 
@@ -649,12 +649,166 @@ Checks: Local tracking refs showed that HEAD matched `origin/pa3/contract-fixes-
 
 ### 2026-11-29 - tracing Nhân's work through the review branch
 
-Asked for: `vậy nội dung từ nhánh nhan thì sao`
+Asked for: Check whether Nhân’s earlier work is included in the documentation branch.
 
 Checks: Verified that `origin/pa3/contract-fixes-dung` contains all commits from `origin/pa3/api-contracts-nhan` and `origin/pa3/mock-c1-c3`. Inspected the separate local stash and identified a planning update, its matching log and prompt, and three Vietnamese reference copies. The stash was left intact.
 
 ### 2026-11-29 - preparing the authorized documentation pull request
 
-Asked for: `vậy chạy push và pr theo đề xuất`
+Asked for: Push the documentation and create the agreed pull request.
 
 Checks: Confirmed the agreed local base, empty index and six documentation paths. The documentation diff passed the whitespace check. The campaign mock change and the earlier stash are outside the pull request scope.
+
+### 2026-11-29 - implementing the C4 interview setup mock
+
+Asked for: Implement and verify the C4 mock, including Executive access, availability preservation, draft synchronization and the confirmation lock.
+
+Changed: Added `mock/routes/interview-setup.mjs` with Executive-only GET/full-replacement PUT registration, C4 validation and response projection, campaign-scoped interviewer configuration, confirmation locking, application date locking, generated applicant slots before applications, preserved slots afterward, and Draft schedule configuration synchronization without moving stored assignments. Reused C3 publication validation for Published campaigns. Kept the existing edits in `mock/routes/campaigns.mjs` and updated the C4/README implementation status.
+
+Checks: `node --check` passed for both route modules and `git diff --check` passed. Direct handler assertions with fresh seed data passed for GET catalogues, role and query errors, invalid PUT atomicity, application date lock and sorted IDs, slot preservation, Draft schedule metadata synchronization with assignments unchanged, slot generation for a new Draft, confirmation lock precedence, and C3 create → C4 save → C3 publish (publication refused for overlapping application dates).
+
+Limitations: This checkout has no `mock/server.mjs`, session handler, HTTP runner or C8 handler. Therefore the four runner-level `MOCK_MODE` behaviors and HTTP integration could not be exercised; `normal`, `slow`, `error` and `empty` are applied by the documented runner before/after route handlers. C8 row rechecking is not implemented in this checkout; C4 updates only Draft date/window/duration and leaves assignment rows untouched for a future C8 derived read to recheck. No commit or push was made.
+
+### 2026-11-29 - completing C3/C4 and implementing C8/C9 schedule handlers
+
+Asked for: Finish the C3/C4 mock work and implement C8/C9, using the seed to check generation, conflicts, confirmation and write locks.
+
+Changed: Added `mock/routes/schedules.mjs` with the five contracted Executive routes: schedule read, full Draft save, deterministic generation, CSV export, and atomic confirmation. Stored rows remain assignment-only; response status, overlap IDs, reasons and summaries are rechecked from campaign setup, applications and catalogues on every read/write. Generation follows application, time, interviewer and room order and preserves the seed's intentional manual Conflict until generation replaces it. C4 Draft metadata synchronization now feeds the shared C8 recheck on schedule reads. Updated C8/C9 and shared README status. Preserved all existing C3/C4 edits.
+
+Checks: Direct Node handlers with fresh seed data verified the original A01/A02 Conflict, A03 Proposed and A04 Unassigned state; confirmation refusal with A01/A02/A04; deterministic generation to A01 09:00, A02 09:20 and A03 09:20 with A04 Unassigned; C4 room deselection rechecked as Conflict while retaining its assignment; invalid schedule PUT atomicity; repair to canConfirm; successful confirmation preserving assignments and stamping MOCK_DATE with Ho Chi Minh local time; C3/C4/C8 write locks after confirmation; GET/export availability; CSV headers; empty-mode numeric summaries; room overlap marking both rows; no-schedule blockers; incomplete setup refusal without writes; adjacent availability coverage; and authentication, query and not-found errors. `node --check` and `git diff --check` passed.
+
+Limitations: This checkout still has no `mock/server.mjs` or HTTP runner, so these checks called the registered handlers directly. Normal HTTP timing, simulated error/slow responses and recursive empty-mode response projection remain runner-level and could not be verified here. No commit or push was made.
+
+### 2026-11-29 - reviewing C4 and C8/C9 before push
+
+Asked for: Review whether the C4 and C8/C9 mocks are ready to push.
+
+Checks: Replayed all 40 C1/C3, C4 and C8/C9 examples directly against the registered handlers, substituting one rejected fixture for the pending C5/C7 examples. Status, response shapes and stable business values matched. Node syntax and Git whitespace checks passed. A duplicate assignment inserted directly into the stored Draft was collapsed in the response, allowing confirmation to succeed while retaining both stored rows. The public PUT correctly rejects duplicates. HTTP checker and runner-level mode checks remain pending. No handler changes, commit or push were made.
+
+### 2026-11-29 - pushing the C4 mock branch
+
+Asked for: Push the C4 mock to `pa3/nhan-mock` before the schedule changes.
+
+Changed: Created `pa3/nhan-mock` from the fetched `origin/main`, committed the C4 module, its contract status and the related C3 rules as `080af22`, and pushed the branch. Kept C8/C9 and the shared documentation edits in the working tree. No pull request was opened.
+
+Checks: Node syntax checks and the staged whitespace check passed. The GitHub branch ref was verified at `080af2225b98e1d089825c7dd387b576786ffb60`.
+
+### 2026-11-29 - blocking confirmation on duplicate stored schedule rows
+
+Asked for: Block C9 confirmation when a shortlisted application has duplicate stored assignments and verify repair through C8.
+
+Changed: Updated `mock/routes/schedules.mjs` to count stored rows per current Shortlisted application before building the `applicationId` map. Shared recheck marks duplicate assignments Conflict, adds any zero-or-multiple-row application IDs to the summary blockers, and requires exactly one stored row per Shortlisted application for `canConfirm`. GET and POST confirm both use this same recheck. No contract or existing handler changes.
+
+Checks: Direct seed handler assertions first repaired the seed into a valid Draft, appended a second stored A01 row, then verified GET returns `canConfirm: false` and only A01 in `blockingApplicationIds`; confirm returned 409 `SCHEDULE_CONFIRMATION_BLOCKED` with `applicationIds: ["A01"]`, leaving status Draft, confirmedAt null and both stored rows intact. A full-row C8 PUT then replaced the duplicate, restored `canConfirm: true`, and confirmation succeeded. `node --check` and `git diff --check` passed. No commit, push or PR was made.
+
+### 2026-11-29 to 2026-11-30 - C1/C3/C4 campaign and interview setup UI
+
+#### 2026-11-29 - Initial implementation
+
+Asked for: Build the C1, C3 and C4 React screens using the PA#2 prototype and the campaign and interview setup contracts.
+
+Changed: Added C1 public campaign viewing, C3 campaign draft/edit/preview/publish, and C4 interview setup screens under `client/features/campaigns/`. Kept campaign and catalogue data API-backed, used only the documented C1/C3/C4 paths, and followed the PA#2 card layout, spacing, colors, and 48rem/80rem breakpoints. Added field-level contract error display, retry/empty/loading states, and a feature README describing the route and shared-client handoff.
+
+Checks: Reviewed the feature's request paths and request payload ownership against `docs/api/02-campaigns.md` and `docs/api/03-interview-setup.md`. Confirmed the feature CSS contains no `!important`, fixed page widths, or page-level horizontal overflow rule. No automated tests or build were run.
+
+Limitations: This checkout has no React/Vite package, router, shared API client, or existing `client/` scaffold. The feature screens accept the shared client as an `api` prop and export route builders; the owning frontend contributor still needs to mount them in the app router and pass the authenticated client. No contract or mock changes were made.
+
+#### 2026-11-29 - PA#2 review
+
+Asked for: Review the C1, C3 and C4 UI against the PA#2 prototype.
+
+Compared the feature JSX/CSS with PA#2 `index.html`, `schedule.html`, `styles.css`, `PROTOTYPE.md`, the saved desktop campaign screenshot, and C1/C3/C4 requirements and contracts. Consulted the current Web Interface Guidelines for form and navigation accessibility. The feature preserves the PA#2 color palette, spacing scale, 16 px base font, 44 px control minimum and 48rem/80rem breakpoints in CSS.
+
+Findings: C3 navigation to C4 and C4 navigation back discarded unsaved form state without a guard; C3/C4 only disabled editing while requests were busy and did not present a confirmed read-only state; C3's overview replaced the PA#2 recruitment journey with a setup journey and its publication panel spanned the full layout rather than remaining in the editor column; the local preview omitted position quotas, descriptions and requirements; validation did not move focus to the first invalid control. C3 also exposed implementation terminology in product copy.
+
+#### 2026-11-29 - UI refinements
+
+Asked for: Protect unsaved C3/C4 edits, honor the Confirmed lock, restore the PA#2 workflow and improve the preview and accessible validation.
+
+Changed: Added a dirty-form navigation blocker with Stay and Discard choices, focus management, keyboard containment and a browser leave warning to C3 and C4. Both screens read the documented schedule endpoint and enter read-only mode only when `schedule.status` is `Confirmed`; edit, add/remove, save and publish actions are disabled. C3 now follows the PA#2 recruitment steps, only renders optional workflow destinations when the host supplies a route, and keeps its check/publish panel in the editor column. Position preview renders the current quota, description and requirements from form state. Validation focuses the first invalid field in document order and retains `aria-describedby` links for nested and dynamic controls. Replaced implementation-oriented UI copy and updated the feature integration notes. Left PA#2 prototype files, shared files, contracts and mock untouched.
+
+Checks: Rechecked the relevant PA#2 references and C1/C3/C4 requirements. The documented schedule read includes `schedule: null` or a schedule with `status: Draft | Confirmed`, so the confirmed lock is supported without inferring from campaign publication status. Reviewed JSX paths, route guards, dynamic error IDs and accessible associations. No test or build was run; the checkout still has no client package manifest or app/router scaffold. No dependency, commit or push was added.
+
+#### 2026-11-30 - Route date and field-error mapping
+
+Asked for: Carry the C3 interview date into C4, map errors to the selected checkboxes and account for the native leave warning.
+
+Changed: Forwarded the current C3 interview date through `getInterviewSetupPath(campaignId, interviewDate)` and made C4 prefer the route date when initializing the form. Updated the feature handoff to describe that parameter. Mapped `roomIds` and `positionIds` field errors by the selected-array indices used in the submitted payload; edits clear stale errors so they cannot shift onto another choice. Kept the native before-unload warning for ordinary anchor navigation, which bypasses the React Router blocker but still prompts before leaving the page. No contract, mock, or shared frontend files changed.
+
+Checks: Compared the selected-index mapping with the zero-based `roomIds` and `interviewers.*.positionIds` paths documented in `docs/api/03-interview-setup.md`; reviewed that the query date initializes C4 before the saved date. `git diff --check` passed. No test or build was run.
+
+### 2026-11-30 - C8/C9 schedule UI
+
+#### Initial implementation
+
+Asked for: Build the C8/C9 draft and confirmation UI using the PA#2 schedule, with integration points for C4 and the shared React client.
+
+Changed: Added the C8/C9 `SchedulePage`, responsive schedule stylesheet and feature integration notes under `client/features/schedules/`. The page reads campaign slots, C4 setup and schedule state through documented endpoints; edits are sent as full-row C8 PUTs and replaced with the server's rechecked response. It supports generation, manual edits, a quick assignment that saves through PUT, CSV export through the shared client, confirmation blockers, confirmation and read-only rendering after `Confirmed`. Added a C4 link to the schedule route. Left `docs/api/`, `mock/`, the router, shared API client and shared styles untouched.
+
+Checks: Compared the endpoint paths, payload fields, schedule/summary states, blocker handling, CSV request and confirmed lock with `docs/api/02-campaigns.md`, `docs/api/03-interview-setup.md`, `docs/api/05-schedules.md` and the PA#2 `schedule.html`. Confirmed the `client/` directory still has no Vite entry point, package manifest, router or shared API client, so app startup and the requested end-to-end edit/refusal/repair/confirm/read-only flow could not be run. No contract checker, test or build was run; no commit, push or PR was made.
+
+#### UI review
+
+Asked for: Review the C8/C9 schedule UI against the contract, prototype and accessibility requirements.
+
+Reviewed: `client/features/schedules/index.jsx`, its stylesheet and integration README against `AGENTS.md`, `REQUIREMENTS.md`, `docs/api/05-schedules.md`, the schedule handler, PA#2 `schedule.html`/`styles.css`, and the current Web Interface Guidelines (https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md). No feature, contract, mock or shared files were changed.
+
+Findings: Non-row API field errors are stored but never rendered, hiding errors such as `rows` coverage failures and campaign/setup confirmation blockers. Quick assignment saves the full current local draft, including unrelated edits, without communicating that scope. Regeneration replaces saved manual assignments immediately, without a replacement warning, confirmation or undo. Validation also does not focus the first invalid control.
+
+Checks and limits: `git diff --check` passed (with a line-ending warning for the existing campaign edit). Static inspection found labelled selects, visible focus styling, 16 px control/body styles, 48 px buttons/selects, 48rem/80rem breakpoints, loading/Retry/empty branches and Confirmed-based disabling. These are source observations, not browser verification. The workspace has no package manifest, Vite entry point, router, shared API client or mock runner; browser execution, responsive screenshots at 360/768/1280, four-mode behavior, role boundaries and the end-to-end confirmation flow could not be verified. No dependencies, build, contract-checker run, commit or push were added.
+
+#### Review fixes
+
+Asked for: Show schedule-level API errors, keep quick assignment from saving unrelated edits and confirm before replacing a saved draft.
+
+Changed: Added a visible detail list for every API `fieldErrors` path, including campaign-wide confirmation paths and the schedule-level `rows` error. Quick assignment is disabled while any local schedule edit is unsaved and its handler also refuses that state; the action can only PUT the clean saved rows plus its own assignment. Regeneration now asks before replacing an existing saved Draft and remains unavailable while local edits are pending. Kept all changes within Nhân-owned feature/documentation files.
+
+Checks: Reviewed the three reported paths against component state and API calls. Confirmed the dirty-state guard prevents the quick-assignment handler from submitting other local edits, and regeneration cannot issue its POST before confirmation. The workspace still lacks the Vite entry point, router, package manifest and mock runner, so browser checks at 360/768/1280 px and the confirmation flow remain unverified. No build or test was run. No commit, push or PR was made.
+
+#### Verification after fixes
+
+Asked for: Recheck the C8/C9 UI after the review fixes.
+
+Verified the current schedule feature using the web-design-guidelines review workflow. All three findings from the earlier review are addressed in the current source: API field-error details are passed to the rendered FieldErrorDetails list; quick assignment has both a disabled dirty-state button and a handler guard; regenerating a saved Draft asks for confirmation before issuing its POST.
+
+Checks: Ran dependency-free Node assertions against the actual extracted handler functions. Passed: quick assignment refuses an unsaved draft; generation refuses unsaved and Confirmed drafts; cancelling replacement prevents a generation request; non-row API error details survive showServerError and are passed to the rendered detail component. These were isolated handler checks, not React rendering or browser tests. `git diff --check` passed with existing CRLF warnings. Rechecked the current external Web Interface Guidelines. Validation still does not move focus to the first invalid select; this accessibility issue was also noted in the initial review log.
+
+Limits: `client/package.json` and `mock/server.mjs` are still absent. No browser, responsive, role/mode, build or complete confirmation-flow result is claimed. Feature code, contracts and mock files were left unchanged; no dependencies, commit or push were added.
+
+### 2026-11-30 - C2/C5–C7/C10/C11 contracts, mock runner and React app (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5) with subagents: two `task` workers for the React shell/applicant pages and the Executive/Interviewer pages, one read-only `reviewer` for PR #3.
+
+Asked for: a screenshot of Nhân's message ("t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"), then the form answers: do all of Dũng's remaining work, integrate Nhân's modules, review PR #3 briefly, commit contract → mock → UI on `pa3/dung-frontend` and push without merging; no local contract checker.
+
+Kept: Nhân's contracts 02/03/05, handlers and `client/features/**` unchanged; the README conventions (error envelope, aliases, MOCK_DATE, checker scenario that 04 adds one rejected application); PA#2 tokens and Vietnamese UI text.
+
+Changed:
+- Contracts first (commit `44d1ad1`): `01-session.md`, `04-applications.md`, `06-interviews.md`, `07-results.md`, `08-notifications.md`; every README route marked as an initial contract; handler context gained `headers` and the multipart `{ fields, files }` body.
+- Mock second (commit `dff6bc0`): `mock/server.mjs` (Node built-ins: route registry for all eight modules, JSON/multipart parsing, stateless restart-safe demo tokens, four MOCK_MODE behaviours, request log), `mock/lib/common.mjs`, and handlers `session`, `applications`, `interviews`, `results`. Seed gained fictional student IDs/phones stored per application.
+- UI third: Vite + React 19 + React Router 7 app in `client/` with the shared API client, auth context, route protection with return path, AsyncState (loading/error+Retry/empty/success), app shell, applicant pages (C5/C6/C11), Executive home, C7 review with URL-kept filters and a non-overlay detail panel, C11 results/publish, C10 interviews/assessment, and Nhân's C1/C3/C4/C8/C9 modules mounted at their documented routes. `FRONTEND.md` added; fresh `client/dist/` built.
+- After the browser pass: kept visually hidden cell text inside the table scroll box (it widened the 360 px review page to 691 px) and raised the skip link and applicant detail links to 44 px.
+
+Rejected: Editing Nhân's files to fix review findings (reported to him instead); adding endpoints the UI wanted (per-row assessments in the C7 list, a campaign-wide unpublished-result count) — the pages use the documented detail reads; hard-coding credentials in the sign-in page.
+
+Checks:
+- HTTP replay of every documented exchange (85 pairs in 01–08) against a fresh normal-mode mock, signing in per alias from the seed and sending curl examples as multipart with a generated PDF: all statuses, content types, content dispositions and JSON field names matched. A value comparison found no differences in 01/04/06/07/08 (timestamps ignored); 05 differs only in message strings and reason wording from Nhân's handlers. The official Classroom checker was not run (not available on this machine).
+- Error mode: sign-in works, other requests return 500 `MOCK_UNAVAILABLE`; empty mode: lists `[]` and counts 0.
+- Browser (headless Chromium, `npm run preview` against the mock): applicant closed-campaign refusal keeps inputs; Executive review detail; interviewer assessment; results recorded and published through the UI; applicant sees Pass/Fail and notifications; error-mode Retry recovers after restarting in normal mode without a page reload; empty mode renders all 11 routes without script errors. 45 page/width checks (15 routes × 360/768/1280): one `h1` and one `main` each, no page-level horizontal scroll, `clientWidth` equals the width; at 360 px the only control under 44 px left is the C8 breadcrumb in Nhân's module.
+- `npm run build` passed (54 modules).
+
+### 2026-11-30 - doing Nhân's remaining submission tasks (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: `đủ để nộp bài chưa`, then `nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi` (Nhân delegated his remaining tasks). The official checker and PA#3 rubric PDF were not available on this machine.
+
+Kept: Nhân's contracts, handlers and screen behaviour; the 05 message wording (only reported).
+
+Changed:
+- In Nhân's modules (with his delegation): the C3 editor no longer shows the unsaved-changes dialog right after a successful first draft save (the blocker read the previous render's dirty state; it now reads a ref cleared before navigating); "Lưu thiết lập" is disabled when nothing changed (empty mode could otherwise save emptied catalogues); in-app `<a href>` links became router `<Link>`s, so C8 also asks through `useBlocker` before leaving unsaved rows; breadcrumb links are 44 px tall.
+- Added `checks/pa3/validator-rendered-screens.md` and `checks/pa3/contract-replay.md`; rewrote `SELF_ASSESSMENT_REPORT.md` from the integrated evidence (85/100); merged PR #3's branch and `pa3/dung-frontend` into `main`.
+
+Rejected: Claiming an official checker pass; claiming browser clicks for C3 publish, C5's 201 submission and C7 decisions, which were verified only through API examples.
+
+Checks: Browser re-check after the fixes: the draft save stays on `/executive/campaigns/verify-draft` with no dialog; setup save disabled when clean; breadcrumbs 44 px; a dirty C8 row plus a breadcrumb click raised the leave prompt and stayed. C4 → C8 → C9 through the UI: availability extended to 10:20, regenerate gave 4 Proposed, confirm made the schedule Confirmed (API read agreed). W3C Nu: 0 errors on 18 rendered screens. Fresh-mock replay: 85/85 exchanges matched. `npm run build` passed.

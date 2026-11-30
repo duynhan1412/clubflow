@@ -1,6 +1,6 @@
 # Interview setup — C4
 
-Owner: Trịnh Duy Nhân. Status: initial resource contract; handlers and UI are not implemented. Executive only. JSON requests/responses. Path campaignId is a non-empty ID of a Draft or Published campaign. No query parameters are supported; unknown ones return 400 VALIDATION_FAILED with query.<name> field paths.
+Owner: Trịnh Duy Nhân. Status: contract and direct-call mock handler are implemented; runner integration and UI are pending. Executive only. JSON requests/responses. Path campaignId is a non-empty ID of a Draft or Published campaign. No query parameters are supported; unknown ones return 400 VALIDATION_FAILED with query.<name> field paths.
 
 ## Response schema
 
