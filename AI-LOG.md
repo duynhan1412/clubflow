@@ -796,3 +796,19 @@ Checks:
 - Error mode: sign-in works, other requests return 500 `MOCK_UNAVAILABLE`; empty mode: lists `[]` and counts 0.
 - Browser (headless Chromium, `npm run preview` against the mock): applicant closed-campaign refusal keeps inputs; Executive review detail; interviewer assessment; results recorded and published through the UI; applicant sees Pass/Fail and notifications; error-mode Retry recovers after restarting in normal mode without a page reload; empty mode renders all 11 routes without script errors. 45 page/width checks (15 routes × 360/768/1280): one `h1` and one `main` each, no page-level horizontal scroll, `clientWidth` equals the width; at 360 px the only control under 44 px left is the C8 breadcrumb in Nhân's module.
 - `npm run build` passed (54 modules).
+
+### 2026-11-30 - doing Nhân's remaining submission tasks (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: `đủ để nộp bài chưa`, then `nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi` (Nhân delegated his remaining tasks). The official checker and PA#3 rubric PDF were not available on this machine.
+
+Kept: Nhân's contracts, handlers and screen behaviour; the 05 message wording (only reported).
+
+Changed:
+- In Nhân's modules (with his delegation): the C3 editor no longer shows the unsaved-changes dialog right after a successful first draft save (the blocker read the previous render's dirty state; it now reads a ref cleared before navigating); "Lưu thiết lập" is disabled when nothing changed (empty mode could otherwise save emptied catalogues); in-app `<a href>` links became router `<Link>`s, so C8 also asks through `useBlocker` before leaving unsaved rows; breadcrumb links are 44 px tall.
+- Added `checks/pa3/validator-rendered-screens.md` and `checks/pa3/contract-replay.md`; rewrote `SELF_ASSESSMENT_REPORT.md` from the integrated evidence (85/100); merged PR #3's branch and `pa3/dung-frontend` into `main`.
+
+Rejected: Claiming an official checker pass; claiming browser clicks for C3 publish, C5's 201 submission and C7 decisions, which were verified only through API examples.
+
+Checks: Browser re-check after the fixes: the draft save stays on `/executive/campaigns/verify-draft` with no dialog; setup save disabled when clean; breadcrumbs 44 px; a dirty C8 row plus a breadcrumb click raised the leave prompt and stayed. C4 → C8 → C9 through the UI: availability extended to 10:20, regenerate gave 4 Proposed, confirm made the schedule Confirmed (API read agreed). W3C Nu: 0 errors on 18 rendered screens. Fresh-mock replay: 85/85 exchanges matched. `npm run build` passed.

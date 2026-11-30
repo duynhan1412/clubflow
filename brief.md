@@ -244,3 +244,9 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 > (screenshot of Nhân's chat message, no typed text) "t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"
 
 > (answers to the assistant's form) scope: do all of Dũng's remaining work, integrate Nhân's modules, plus a short PR #3 review; commits: commit in contract → mock → UI order on `pa3/dung-frontend` and push, no merge; contract checker path: not available.
+
+### 2026-11-30 · Tạ Đức Dũng · Submission readiness and Nhân's remaining tasks
+
+> đủ để nộp bài chưa
+
+> nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi
