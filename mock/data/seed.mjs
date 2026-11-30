@@ -67,11 +67,12 @@ const campaign = {
   ],
 };
 
+// studentId and phone are fictional demo values.
 const applicants = [
-  { id: 'applicant-1', name: 'Nguyễn Thị Minh Anh', major: 'Báo chí và Truyền thông', year: 2 },
-  { id: 'applicant-2', name: 'Trần Quang Huy', major: 'Thiết kế Đồ họa', year: 3 },
-  { id: 'applicant-3', name: 'Lê Hoàng Phúc', major: 'Ngôn ngữ Anh', year: 1 },
-  { id: 'applicant-4', name: 'Tôn Nữ Hoàng Phương Thảo Nguyên', major: 'Kỹ thuật Phần mềm', year: 1 },
+  { id: 'applicant-1', name: 'Nguyễn Thị Minh Anh', major: 'Báo chí và Truyền thông', year: 2, studentId: '24127101', phone: '0901234567' },
+  { id: 'applicant-2', name: 'Trần Quang Huy', major: 'Thiết kế Đồ họa', year: 3, studentId: '23127215', phone: '0912345678' },
+  { id: 'applicant-3', name: 'Lê Hoàng Phúc', major: 'Ngôn ngữ Anh', year: 1, studentId: '25127008', phone: '0923456789' },
+  { id: 'applicant-4', name: 'Tôn Nữ Hoàng Phương Thảo Nguyên', major: 'Kỹ thuật Phần mềm', year: 1, studentId: '25127033', phone: '0934567890' },
 ];
 
 const interviewers = [
@@ -150,7 +151,11 @@ const applications = [
     statement: 'Em muốn thử sức ở vị trí mới, nhưng học kỳ này em chỉ tham gia được các buổi online.',
     internalNote: 'Vị trí yêu cầu đưa tin trực tiếp; ứng viên chỉ tham gia online. Gợi ý mời ứng tuyển lại đợt sau.',
   },
-].map(application => ({ campaignId: campaign.id, ...application }));
+].map(application => {
+  // Student information is stored per application (04-applications.md); the name comes from the account.
+  const { studentId, major, year, phone } = applicants.find(applicant => applicant.id === application.applicantId);
+  return { campaignId: campaign.id, ...application, student: { studentId, major, year, phone } };
+});
 
 // Stored rows keep only the assignment; status, conflicts and reason are derived on every read and write
 // (05-schedules.md). This snapshot follows a manual edit that moved A02 onto A01's slot, so the derived view
