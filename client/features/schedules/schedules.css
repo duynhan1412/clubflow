@@ -72,6 +72,12 @@
   font-weight: 700;
 }
 
+.schedule-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
 .schedule-page-intro {
   display: flex;
   flex-wrap: wrap;

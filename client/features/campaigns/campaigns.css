@@ -109,6 +109,12 @@
   color: var(--cf-muted);
 }
 
+.cf-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cf-tap);
+}
+
 .cf-page-intro {
   display: flex;
   flex-wrap: wrap;

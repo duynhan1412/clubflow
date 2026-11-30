@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link, useBlocker } from 'react-router-dom';
 import './schedules.css';
 
 const API_ERROR_FALLBACK = 'Đã xảy ra lỗi. Vui lòng thử lại.';
@@ -255,7 +256,7 @@ function SetupOverview({ campaign, setup, schedule, setupPath }) {
         })}</ul> : <p>Chưa phân công người phỏng vấn đủ chuyên môn.</p>}</div>
         <div><h3>Phòng đã chọn</h3>{selectedRooms.length ? <ul>{selectedRooms.map((room) => <li key={room.id}><strong>{room.name}</strong><span>{rangesLabel(room.availability)}</span></li>)}</ul> : <p>Chưa chọn phòng.</p>}</div>
       </div>
-      <a className="schedule-text-link" href={setupPath}>Mở thiết lập phỏng vấn <span aria-hidden="true">→</span></a>
+      <Link className="schedule-text-link" to={setupPath}>Mở thiết lập phỏng vấn <span aria-hidden="true">→</span></Link>
       <p className="schedule-campaign-meta">Chiến dịch: {campaign?.name ?? campaign?.id} · {campaign?.status === 'Published' ? 'Đã công bố' : 'Bản nháp'}</p>
     </section>
   );
@@ -394,6 +395,14 @@ export function SchedulePage({ api, campaignId, campaignPath, interviewSetupPath
     window.addEventListener('beforeunload', warnBeforeLeave);
     return () => window.removeEventListener('beforeunload', warnBeforeLeave);
   }, [isDirty]);
+
+  // In-app navigation (shell links, breadcrumbs) does not fire beforeunload, so ask through the router too.
+  const blocker = useBlocker(isDirty);
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    if (window.confirm('Có thay đổi lịch chưa lưu. Rời trang và bỏ các thay đổi này?')) blocker.proceed();
+    else blocker.reset();
+  }, [blocker]);
 
   const slots = campaign?.availabilitySlots ?? [];
   const frozen = isConfirmed;
@@ -567,7 +576,7 @@ export function SchedulePage({ api, campaignId, campaignPath, interviewSetupPath
 
   return (
     <main className="schedule-shell" id="main-content">
-      <nav className="schedule-breadcrumb" aria-label="Đường dẫn"><a href={campaignHref}>Chiến dịch</a><span aria-hidden="true">/</span><a href={setupPath}>Thiết lập phỏng vấn</a><span aria-hidden="true">/</span><span aria-current="page">Xếp lịch phỏng vấn</span></nav>
+      <nav className="schedule-breadcrumb" aria-label="Đường dẫn"><Link to={campaignHref}>Chiến dịch</Link><span aria-hidden="true">/</span><Link to={setupPath}>Thiết lập phỏng vấn</Link><span aria-hidden="true">/</span><span aria-current="page">Xếp lịch phỏng vấn</span></nav>
       <section className="schedule-page-intro">
         <div><p className="schedule-eyebrow">{campaign?.name ?? 'QUẢN LÝ CHIẾN DỊCH'}</p><h1>Xếp lịch phỏng vấn</h1><p className="schedule-lead">Kiểm tra một lịch cho mỗi đơn Shortlisted. Lịch chỉ chuyển sang chỉ đọc sau khi mọi điều kiện xác nhận đã được đáp ứng.</p></div>
         <span className={`schedule-badge ${isConfirmed ? 'is-confirmed' : 'is-draft'}`}>{isConfirmed ? 'Confirmed · chỉ đọc' : schedule ? 'Draft · có thể chỉnh sửa' : 'Chưa có bản nháp'}</span>
@@ -602,7 +611,7 @@ export function SchedulePage({ api, campaignId, campaignPath, interviewSetupPath
         {blockers.length ? <p className="schedule-blocker-list"><strong>Đơn đang chặn xác nhận:</strong> {blockers.join(', ')}</p> : null}
         <div className="schedule-actions">
           <button className="schedule-button schedule-button-primary" type="button" disabled={!canConfirm} onClick={confirmSchedule}>{busy ? 'Đang xác nhận…' : isConfirmed ? 'Đã xác nhận' : 'Phê duyệt & xác nhận lịch'}</button>
-          <a className="schedule-button schedule-button-secondary" href={setupPath}>Sửa thiết lập C4</a>
+          <Link className="schedule-button schedule-button-secondary" to={setupPath}>Sửa thiết lập C4</Link>
         </div>
         {!summary?.canConfirm && !isConfirmed ? <p className="schedule-confirm-help">Nút xác nhận sẽ mở khi lịch được lưu và máy chủ báo đủ điều kiện. Các đơn cần xử lý được liệt kê ở trên.</p> : null}
       </section>

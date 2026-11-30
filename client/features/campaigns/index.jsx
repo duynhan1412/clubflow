@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useBlocker } from 'react-router-dom';
+import { Link, useBlocker } from 'react-router-dom';
 import './campaigns.css';
 
 const API_ERROR_FALLBACK = 'Đã xảy ra lỗi. Vui lòng thử lại.';
@@ -354,9 +354,9 @@ function CampaignCard({ campaign, signInPath, isSignedIn, applyPathForCampaign }
       </section>
       <footer className="cf-campaign-footer">
         <p>Thời gian địa phương: {campaign.timeZone === 'Asia/Ho_Chi_Minh' ? 'Việt Nam (UTC+7)' : campaign.timeZone}</p>
-        <a className="cf-button cf-button-primary" href={applyHref}>
+        <Link className="cf-button cf-button-primary" to={applyHref}>
           {isSignedIn ? 'Bắt đầu ứng tuyển' : 'Đăng nhập để ứng tuyển'} <span aria-hidden="true">→</span>
-        </a>
+        </Link>
       </footer>
     </article>
   );
@@ -595,7 +595,11 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
   const messageRef = useRef(null);
   const currentId = campaignId || savedId;
   const isDirty = JSON.stringify(campaignFormSnapshot(form)) !== JSON.stringify(baselineForm);
-  const blocker = useBlocker(isDirty);
+  // Read through a ref so a navigation issued right after a successful save is not blocked by the
+  // previous render's dirty state.
+  const dirtyRef = useRef(isDirty);
+  dirtyRef.current = isDirty;
+  const blocker = useBlocker(() => dirtyRef.current);
   useBeforeUnloadWarning(isDirty);
   const interviewSetupPath = currentId ? getInterviewSetupPath?.(currentId, form.interviewDate) : null;
 
@@ -706,7 +710,10 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
         setMessage({ kind: 'success', text: status === 'Published' ? 'Đã lưu thay đổi.' : 'Đã lưu bản nháp.' });
       }
       const savedCampaignPath = getCampaignPath?.(savedCampaignId);
-      if (onNavigate && !campaignId && savedCampaignPath) onNavigate(savedCampaignPath);
+      if (onNavigate && !campaignId && savedCampaignPath) {
+        dirtyRef.current = false;
+        onNavigate(savedCampaignPath);
+      }
     } catch (error) {
       const detail = readApiError(error);
       setErrors(detail.fieldErrors);
@@ -757,7 +764,7 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
                 <button className="cf-button cf-button-secondary" type="submit" disabled={busy || scheduleConfirmed}>{busy ? 'Đang lưu…' : status === 'Published' ? 'Lưu thay đổi' : 'Lưu bản nháp'}</button>
                 <button className="cf-button cf-button-primary" type="button" disabled={busy || scheduleConfirmed} onClick={() => saveCampaign(true)}>{busy ? 'Đang xử lý…' : 'Công bố chiến dịch'}</button>
               </div>
-              {savedId && !campaignId && getCampaignPath?.(savedId) ? <a className="cf-saved-link" href={getCampaignPath(savedId)}>Mở chiến dịch vừa lưu <span aria-hidden="true">→</span></a> : null}
+              {savedId && !campaignId && getCampaignPath?.(savedId) ? <Link className="cf-saved-link" to={getCampaignPath(savedId)}>Mở chiến dịch vừa lưu <span aria-hidden="true">→</span></Link> : null}
             </section>
           </div>
           <aside className="cf-side-column" aria-label="Tổng quan và bản xem trước">
@@ -766,8 +773,8 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
               <h2>Hành trình tuyển thành viên</h2>
               <ol className="cf-steps">
                 <li className="cf-step-active"><span className="cf-step-dot">1</span><div><strong aria-current="step">Tạo chiến dịch</strong><p>Thiết lập nội dung và vị trí</p></div></li>
-                <li><span className="cf-step-dot">2</span><div>{reviewPath ? <a className="cf-journey-link" href={reviewPath}>Duyệt đơn ứng tuyển</a> : <strong>Duyệt đơn ứng tuyển</strong>}<p>Xem và quyết định từng đơn</p></div></li>
-                <li><span className="cf-step-dot">3</span><div>{schedulePath ? <a className="cf-journey-link" href={schedulePath}>Xếp lịch phỏng vấn</a> : <strong>Xếp lịch phỏng vấn</strong>}<p>Tạo và kiểm tra lịch nháp</p></div></li>
+                <li><span className="cf-step-dot">2</span><div>{reviewPath ? <Link className="cf-journey-link" to={reviewPath}>Duyệt đơn ứng tuyển</Link> : <strong>Duyệt đơn ứng tuyển</strong>}<p>Xem và quyết định từng đơn</p></div></li>
+                <li><span className="cf-step-dot">3</span><div>{schedulePath ? <Link className="cf-journey-link" to={schedulePath}>Xếp lịch phỏng vấn</Link> : <strong>Xếp lịch phỏng vấn</strong>}<p>Tạo và kiểm tra lịch nháp</p></div></li>
               </ol>
               <dl className="cf-summary-facts">
                 <div><dt>Số vị trí</dt><dd>{form.departments.reduce((total, department) => total + department.positions.length, 0)}</dd></div>
@@ -779,7 +786,7 @@ export function CampaignEditorPage({ api, campaignId, onNavigate, reviewPath, sc
               {previewOpen ? 'Ẩn bản xem trước' : 'Xem trước chiến dịch'} <span aria-hidden="true">↗</span>
             </button>
             {previewOpen ? <PreviewCampaign form={form} /> : null}
-            {interviewSetupPath ? <a className="cf-next-card" href={interviewSetupPath}><span className="cf-eyebrow">THIẾT LẬP RIÊNG</span><strong>Thiết lập phỏng vấn</strong><span>Chọn ngày, khung giờ, người phỏng vấn và phòng.</span></a> : null}
+            {interviewSetupPath ? <Link className="cf-next-card" to={interviewSetupPath}><span className="cf-eyebrow">THIẾT LẬP RIÊNG</span><strong>Thiết lập phỏng vấn</strong><span>Chọn ngày, khung giờ, người phỏng vấn và phòng.</span></Link> : null}
           </aside>
         </div>
         <UnsavedChangesPrompt blocker={blocker} />
@@ -960,7 +967,7 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
 
   return (
     <main className="cf-shell cf-page" id="main-content">
-      <p className="cf-breadcrumb">{campaignPath ? <a href={campaignPath}>Chiến dịch</a> : <span>Chiến dịch</span>} <span aria-hidden="true">/</span> Thiết lập phỏng vấn</p>
+      <p className="cf-breadcrumb">{campaignPath ? <Link to={campaignPath}>Chiến dịch</Link> : <span>Chiến dịch</span>} <span aria-hidden="true">/</span> Thiết lập phỏng vấn</p>
       <section className="cf-page-intro">
         <div className="cf-intro-copy">
           <p className="cf-eyebrow">THIẾT LẬP CHIẾN DỊCH</p>
@@ -1035,9 +1042,9 @@ export function InterviewSetupPage({ api, campaignId, initialInterviewDate = '',
         <div className="cf-section-heading"><div><p className="cf-section-index">04</p><h2 id="save-setup-heading">Lưu thiết lập</h2></div><p>Lưu thay đổi chỉ cập nhật cấu hình và kiểm tra lại lịch nháp hiện có.</p></div>
         {message ? <p ref={messageRef} tabIndex={-1} className={`cf-notice ${message.kind === 'success' ? 'cf-notice-success' : message.kind === 'warning' ? 'cf-notice-warning' : 'cf-notice-error'}`} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</p> : null}
         <div className="cf-action-row">
-          {campaignPath ? <a className="cf-button cf-button-secondary" href={campaignPath}>Quay lại chiến dịch</a> : <span className="cf-muted">Mã chiến dịch: {campaignId}</span>}
-          <a className="cf-button cf-button-secondary" href={campaignUiRoutes.schedule(campaignId)}>Mở lịch phỏng vấn</a>
-          <button className="cf-button cf-button-primary" type="submit" disabled={busy || scheduleConfirmed}>{busy ? 'Đang lưu…' : 'Lưu thiết lập'}</button>
+          {campaignPath ? <Link className="cf-button cf-button-secondary" to={campaignPath}>Quay lại chiến dịch</Link> : <span className="cf-muted">Mã chiến dịch: {campaignId}</span>}
+          <Link className="cf-button cf-button-secondary" to={campaignUiRoutes.schedule(campaignId)}>Mở lịch phỏng vấn</Link>
+          <button className="cf-button cf-button-primary" type="submit" disabled={busy || scheduleConfirmed || !isDirty}>{busy ? 'Đang lưu…' : 'Lưu thiết lập'}</button>
         </div>
       </section>
       <UnsavedChangesPrompt blocker={blocker} />
