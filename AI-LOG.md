@@ -774,3 +774,25 @@ Verified the current schedule feature using the web-design-guidelines review wor
 Checks: Ran dependency-free Node assertions against the actual extracted handler functions. Passed: quick assignment refuses an unsaved draft; generation refuses unsaved and Confirmed drafts; cancelling replacement prevents a generation request; non-row API error details survive showServerError and are passed to the rendered detail component. These were isolated handler checks, not React rendering or browser tests. `git diff --check` passed with existing CRLF warnings. Rechecked the current external Web Interface Guidelines. Validation still does not move focus to the first invalid select; this accessibility issue was also noted in the initial review log.
 
 Limits: `client/package.json` and `mock/server.mjs` are still absent. No browser, responsive, role/mode, build or complete confirmation-flow result is claimed. Feature code, contracts and mock files were left unchanged; no dependencies, commit or push were added.
+
+### 2026-11-30 - C2/C5–C7/C10/C11 contracts, mock runner and React app (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5) with subagents: two `task` workers for the React shell/applicant pages and the Executive/Interviewer pages, one read-only `reviewer` for PR #3.
+
+Asked for: a screenshot of Nhân's message ("t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"), then the form answers: do all of Dũng's remaining work, integrate Nhân's modules, review PR #3 briefly, commit contract → mock → UI on `pa3/dung-frontend` and push without merging; no local contract checker.
+
+Kept: Nhân's contracts 02/03/05, handlers and `client/features/**` unchanged; the README conventions (error envelope, aliases, MOCK_DATE, checker scenario that 04 adds one rejected application); PA#2 tokens and Vietnamese UI text.
+
+Changed:
+- Contracts first (commit `44d1ad1`): `01-session.md`, `04-applications.md`, `06-interviews.md`, `07-results.md`, `08-notifications.md`; every README route marked as an initial contract; handler context gained `headers` and the multipart `{ fields, files }` body.
+- Mock second (commit `dff6bc0`): `mock/server.mjs` (Node built-ins: route registry for all eight modules, JSON/multipart parsing, stateless restart-safe demo tokens, four MOCK_MODE behaviours, request log), `mock/lib/common.mjs`, and handlers `session`, `applications`, `interviews`, `results`. Seed gained fictional student IDs/phones stored per application.
+- UI third: Vite + React 19 + React Router 7 app in `client/` with the shared API client, auth context, route protection with return path, AsyncState (loading/error+Retry/empty/success), app shell, applicant pages (C5/C6/C11), Executive home, C7 review with URL-kept filters and a non-overlay detail panel, C11 results/publish, C10 interviews/assessment, and Nhân's C1/C3/C4/C8/C9 modules mounted at their documented routes. `FRONTEND.md` added; fresh `client/dist/` built.
+- After the browser pass: kept visually hidden cell text inside the table scroll box (it widened the 360 px review page to 691 px) and raised the skip link and applicant detail links to 44 px.
+
+Rejected: Editing Nhân's files to fix review findings (reported to him instead); adding endpoints the UI wanted (per-row assessments in the C7 list, a campaign-wide unpublished-result count) — the pages use the documented detail reads; hard-coding credentials in the sign-in page.
+
+Checks:
+- HTTP replay of every documented exchange (85 pairs in 01–08) against a fresh normal-mode mock, signing in per alias from the seed and sending curl examples as multipart with a generated PDF: all statuses, content types, content dispositions and JSON field names matched. A value comparison found no differences in 01/04/06/07/08 (timestamps ignored); 05 differs only in message strings and reason wording from Nhân's handlers. The official Classroom checker was not run (not available on this machine).
+- Error mode: sign-in works, other requests return 500 `MOCK_UNAVAILABLE`; empty mode: lists `[]` and counts 0.
+- Browser (headless Chromium, `npm run preview` against the mock): applicant closed-campaign refusal keeps inputs; Executive review detail; interviewer assessment; results recorded and published through the UI; applicant sees Pass/Fail and notifications; error-mode Retry recovers after restarting in normal mode without a page reload; empty mode renders all 11 routes without script errors. 45 page/width checks (15 routes × 360/768/1280): one `h1` and one `main` each, no page-level horizontal scroll, `clientWidth` equals the width; at 360 px the only control under 44 px left is the C8 breadcrumb in Nhân's module.
+- `npm run build` passed (54 modules).
