@@ -46,6 +46,21 @@ Same feature boundaries as PA#3, so each member can explain their slice end to e
 | PA#5 docs | `HARNESS.md` §1 Team, §2 Gates, §3 How to run; `checks/gates-final.txt`, `checks/ci-runs.png`, tag `final`, PA#5 zip | `HARNESS.md` §4 Rules timeline, §5 Self-review, §6 Human gates, §7 What we would change; PA#5 self-assessment |
 | PA#6 | Slides (3) | Main-flow video (≤ 4 min) |
 
+### PA#5 by criterion
+
+PA#5 is scored mostly from history made between now and the deadline, so most of these tasks are daily habits rather than end-of-week documents.
+
+| Criterion (points) | What earns the top band | Nhân | Dũng |
+| --- | --- | --- | --- |
+| 1. Rules file and how it changed (15) | `AGENTS.md` readable in two minutes: stack, the same commands as `HARNESS.md`, conventions, a never list about ClubFlow; it changes during the semester and at least two lines trace to an incident or AI-LOG entry | Owns `AGENTS.md`: server stack, gate commands, never list (12-03). Commits each later line separately with its reason. | Proposes incident-driven lines as they happen, at least: "the Demo accounts table uses the checker's column names; run `contract-check.mjs` before every hand-in" (PA#3 `Alias` incident) and "never edit an earlier AI-LOG entry; a correction is a new dated line" (`c45433e`). |
+| 2. Gates that run and can fail (25) | `format:check`, `lint` and `test` each one command, pass on `final` in a fresh copy; CI runs the same commands on every push; every gate has a named red run or commit; nothing weakened | Prettier, ESLint, CI workflow with postgres:17 (12-02). First CI run red for real on unformatted/unlinted code, then fix commits. Keeps a list of the red run of each gate for `HARNESS.md` §2. `gates-final.txt` from a fresh clone of `final`; `ci-runs.png`. | Makes the test gate go red honestly through the red-test commits of R2–R4, R8, S1, S2, S4, S5. Never adds `.skip`, `eslint-disable` or a loosened assertion. |
+| 3. Self-review (25) | ≥ 3 incidents from ≥ 2 milestones, each with the check that caught it, the fix commit and the rule added (or why none); ≥ 1 caught by an automated gate | Adds his PA#4 incidents the day they happen (R5/R6/R7 tests, CI). | Owns `HARNESS.md` §5; starts it on 12-02 with the five incidents in §6 below and appends PA#4 ones daily. |
+| 4. AI-LOG for the whole project (20) | Every milestone, dated, in order, tool and request; PA#2–PA#4 entries unchanged; concrete Changed/Rejected; grows with the work; entries from both members | One entry per assistant task in his slice, same day. | Restores the 4 PA#2 lines changed in `c45433e` with a dated correction line (12-02); one entry per task in his slice, same day. |
+| 5. Human gates (10) | Irreversible steps with who ran them and where it is recorded; ≥ 1 piece of work not delegated, with its `Tool: none` or Rejected entry; no secret ever committed; `.env.example` without values | Branch protection on `main` (PR + green CI) as the setting that stops the assistant; runs migrations/seed resets himself; `docker-compose.yml` and `.env.example` hold placeholders only. One `Tool: none` task (for example writing the R5–R7 test cases by hand). | Writes `HARNESS.md` §6; runs the secret scan of every branch before each zip; creates no real CV or personal data. One `Tool: none` task (for example the final zip, tag and submission). |
+| 6. Commit history of the harness (5) | One commit per change to the rules file, a gate or AI-LOG, made during the milestone, message says what and why | Same rule for his harness commits. | Same rule for his harness commits. |
+
+`HARNESS.md` sections: §1 Team, §2 Gates, §3 How to run them — Nhân; §4 Rules-file timeline, §5 Self-review, §6 Human gates, §7 What we would change — Dũng. Both read the whole file before the PA#6 oral, because the oral starts from it.
+
 ## 4. Schedule
 
 | Date | Nhân | Dũng |
