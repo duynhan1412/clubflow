@@ -828,3 +828,15 @@ Changed: Added `PA4-PA5-PLAN.md` on branch `pa4/plan`: how both milestones are m
 Rejected: The first plan given in chat, written from `REQUIREMENTS.md` before the rubrics were available: it assumed the contract examples run as one cumulative scenario and kept the mock-only date header, which the PA#4 marking run (fresh seed before each file, `APP_TODAY` in `.env.example`) rules out.
 
 Checks: Ran the official `contract-check.mjs` against a fresh PA#3 mock: almost every example with `{{token:…}}` failed (9 PASS) because `FRONTEND.md`'s Demo accounts header said `Alias`; with the header temporarily renamed to `Name in examples` it reported 85/85 (0 FAIL, 34 value notes); `FRONTEND.md` was restored and nothing was committed from that test. Compared the PA#2 part of `AI-LOG.md` with the PA#2 submission (`5548c61`): 4 "Asked for" lines differ since `c45433e`. Searched every commit on every branch for `.env` files, connection strings with passwords and JWT keys: none.
+
+### 2026-12-02 - adding the PA#5 division to the plan (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: `mới chia cho pa4 thôi à` (the plan seemed to cover only PA#4).
+
+Changed: Added "PA#5 by criterion" to `PA4-PA5-PLAN.md`: for each of the six PA#5 criteria, what earns the top band and what Nhân and Dũng each do, including the two incident-driven `AGENTS.md` lines, the red run each gate needs, one `Tool: none` task per member and the `HARNESS.md` section owners.
+
+Rejected: Nothing.
+
+Checks: Re-read the PA#5 rubric criteria and points against the new table.
