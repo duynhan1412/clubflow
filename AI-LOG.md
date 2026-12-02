@@ -812,3 +812,19 @@ Changed:
 Rejected: Claiming an official checker pass; claiming browser clicks for C3 publish, C5's 201 submission and C7 decisions, which were verified only through API examples.
 
 Checks: Browser re-check after the fixes: the draft save stays on `/executive/campaigns/verify-draft` with no dialog; setup save disabled when clean; breadcrumbs 44 px; a dirty C8 row plus a breadcrumb click raised the leave prompt and stayed. C4 → C8 → C9 through the UI: availability extended to 10:20, regenerate gave 4 Proposed, confirm made the schedule Confirmed (API read agreed). W3C Nu: 0 errors on 18 rendered screens. Fresh-mock replay: 85/85 exchanges matched. `npm run build` passed.
+
+## PA#4
+
+### 2026-12-02 - reading the PA#4/PA#5 rubrics and dividing the work (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: `sắp tới tôi sẽ phải vấn đáp pa4 và pa5, chia việc cho bọn tôi làm với nhé`; `bạn thấy được pa4 và pa5 yêu cầu làm gì không`; with the Classroom screenshots and files `Đọc PA4 trước đi, xong rồi thì bảo tôi gửi PA5`, `PA5 đây`; then `lên plan chia việc cho tôi và Nhân, sau đó push lên github đi`.
+
+Kept: PA#3 feature ownership (Nhân C1/C3/C4/C8/C9, Dũng C2/C5–C7/C10/C11) and the contract → test → code order.
+
+Changed: Added `PA4-PA5-PLAN.md` on branch `pa4/plan`: how both milestones are marked, findings that change the work, ownership of R1–R8, S1–S5 and the BACKEND/HARNESS sections, a day-by-day schedule to 2026-12-07, working rules, incidents already on record, human gates and risks.
+
+Rejected: The first plan given in chat, written from `REQUIREMENTS.md` before the rubrics were available: it assumed the contract examples run as one cumulative scenario and kept the mock-only date header, which the PA#4 marking run (fresh seed before each file, `APP_TODAY` in `.env.example`) rules out.
+
+Checks: Ran the official `contract-check.mjs` against a fresh PA#3 mock: almost every example with `{{token:…}}` failed (9 PASS) because `FRONTEND.md`'s Demo accounts header said `Alias`; with the header temporarily renamed to `Name in examples` it reported 85/85 (0 FAIL, 34 value notes); `FRONTEND.md` was restored and nothing was committed from that test. Compared the PA#2 part of `AI-LOG.md` with the PA#2 submission (`5548c61`): 4 "Asked for" lines differ since `c45433e`. Searched every commit on every branch for `.env` files, connection strings with passwords and JWT keys: none.
