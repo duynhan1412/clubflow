@@ -857,3 +857,15 @@ Asked for: Record prompts in chronological order and group related AI-log entrie
 Changed: Copied nine PA#4 and PA#5 prompts into `brief.md` in their recorded order. Moved two existing PA#3 review prompts to match the order in this log and placed the PA#3 handoff after the prompt history. Consolidated the active PA#4 log into the planning, CI and prompt-log tasks.
 
 Checks: Verified the prompts against their sources, checked the chronological order, and preserved the PA#2 and PA#3 log, PA#3 prompt text and handoff. `git diff --check` passed.
+
+### 2026-12-03 - updating the PA#4 rules and self-assessment
+
+Tool: Codex.
+
+Asked for: Update the project rules and self-assessment for PA#4.
+
+Changed: Updated `AGENTS.md` for the Express and PostgreSQL stack, documented the contract-first and test-first sequence, and recorded the PA#4 verification and submission requirements. Replaced the PA#3 self-assessment with a provisional PA#4 score for the current branch, with evidence and unfinished work for all ten criteria.
+
+Rejected: Carrying the PA#3 score or mock-replay evidence over to the real API criteria. The branch has no `server/`, HTTP tests or `BACKEND.md`.
+
+Checks: Compared the rules and all ten assessment weights with the official rubric and report template. Reviewed `git diff -- server/test docs/api` and found no changes there.
