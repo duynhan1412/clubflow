@@ -12,12 +12,19 @@ import { NotAllowed } from '../pages/NotAllowed.jsx';
 export function RequireRole({ role, ownsMain = false, children }) {
   const { status, user, sessionError, retrySession } = useAuth();
   const location = useLocation();
-  const wrap = (content) => (ownsMain ? <ShellMain>{content}</ShellMain> : content);
+  const wrap = (content) =>
+    ownsMain ? <ShellMain>{content}</ShellMain> : content;
 
   if (status === 'checking') {
     return wrap(
       <>
-        <PageHeader title={sessionError ? 'Không kiểm tra được phiên đăng nhập' : 'Đang kiểm tra phiên đăng nhập'} />
+        <PageHeader
+          title={
+            sessionError
+              ? 'Không kiểm tra được phiên đăng nhập'
+              : 'Đang kiểm tra phiên đăng nhập'
+          }
+        />
         <AsyncState
           status={sessionError ? 'error' : 'loading'}
           error={sessionError}

@@ -8,10 +8,10 @@
 
 ## Ownership
 
-| Member | PA#3 responsibilities |
-| --- | --- |
-| Trịnh Duy Nhân (24127094) | C1, C3, C4, C8, C9 across contract, mock and UI. Owns `AGENTS.md`, `brief.md`, `mock/data.mjs`, `docs/api/README.md`, formatter, linter, CI and final self-assessment. |
-| Tạ Đức Dũng (24127347) | C2, C5–C7, C10, C11 across contract, mock and UI. Owns the React scaffold, router, styles, API client, shared UI states, Vite proxy, mock server runner and `FRONTEND.md`. |
+| Member                    | PA#3 responsibilities                                                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trịnh Duy Nhân (24127094) | C1, C3, C4, C8, C9 across contract, mock and UI. Owns `AGENTS.md`, `brief.md`, `mock/data.mjs`, `docs/api/README.md`, formatter, linter, CI and final self-assessment.     |
+| Tạ Đức Dũng (24127347)    | C2, C5–C7, C10, C11 across contract, mock and UI. Owns the React scaffold, router, styles, API client, shared UI states, Vite proxy, mock server runner and `FRONTEND.md`. |
 
 Coordinate before editing a teammate's files. Agree on the shared schedule shape before wiring C6, C9, C10 and C11. Both members review shared data, integration and each other's code.
 

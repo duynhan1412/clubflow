@@ -8,12 +8,17 @@ import './applicant.css';
 const hasNoNotifications = (data) => !data?.notifications?.length;
 
 export function NotificationsPage() {
-  const resource = useApiResource('/api/me/notifications', { isEmpty: hasNoNotifications });
+  const resource = useApiResource('/api/me/notifications', {
+    isEmpty: hasNoNotifications,
+  });
 
   return (
     <div className="app-stack">
       <PageHeader title="Thông báo" eyebrow="Kết quả ứng tuyển">
-        <p>Mỗi đơn nhận một thông báo riêng khi câu lạc bộ công bố kết quả. Thông báo chỉ hiển thị trong ClubFlow.</p>
+        <p>
+          Mỗi đơn nhận một thông báo riêng khi câu lạc bộ công bố kết quả. Thông
+          báo chỉ hiển thị trong ClubFlow.
+        </p>
         <p>
           <Link to={applicantRoutes.home}>← Quay lại đơn của tôi</Link>
         </p>
@@ -34,9 +39,15 @@ export function NotificationsPage() {
                 <h3>{notification.positionTitle}</h3>
                 <p>{notification.message}</p>
                 <p className="app-muted">
-                  <time dateTime={notification.createdAt}>{formatDateTime(notification.createdAt)}</time>
+                  <time dateTime={notification.createdAt}>
+                    {formatDateTime(notification.createdAt)}
+                  </time>
                   {' · '}
-                  <Link to={applicantRoutes.application(notification.applicationId)}>Xem đơn {notification.applicationId}</Link>
+                  <Link
+                    to={applicantRoutes.application(notification.applicationId)}
+                  >
+                    Xem đơn {notification.applicationId}
+                  </Link>
                 </p>
               </li>
             ))}

@@ -67,7 +67,7 @@
   font-size: 1rem;
 }
 
-.schedule-breadcrumb [aria-current="page"] {
+.schedule-breadcrumb [aria-current='page'] {
   color: var(--schedule-ink);
   font-weight: 700;
 }
@@ -428,7 +428,7 @@
   cursor: not-allowed;
 }
 
-.schedule-field select[aria-invalid="true"] {
+.schedule-field select[aria-invalid='true'] {
   border-color: var(--schedule-danger);
 }
 

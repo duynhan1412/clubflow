@@ -31,8 +31,10 @@ const FIELD_MESSAGES = {
   comments: 'Viết nhận xét từ 1 đến 1000 ký tự.',
 };
 const ASSESSMENT_ERROR_MESSAGES = {
-  APPLICATION_NOT_FOUND: 'Buổi phỏng vấn này không còn trong lịch được phân công cho bạn.',
-  ASSESSMENT_ALREADY_SUBMITTED: 'Đánh giá cho buổi phỏng vấn này đã được gửi trước đó.',
+  APPLICATION_NOT_FOUND:
+    'Buổi phỏng vấn này không còn trong lịch được phân công cho bạn.',
+  ASSESSMENT_ALREADY_SUBMITTED:
+    'Đánh giá cho buổi phỏng vấn này đã được gửi trước đó.',
 };
 
 function isInterviewListEmpty(data) {
@@ -50,7 +52,9 @@ function groupByDate(interviews) {
 
 export function InterviewerHomePage() {
   const api = useApi();
-  const interviews = useApiResource('/api/me/interviews', { isEmpty: isInterviewListEmpty });
+  const interviews = useApiResource('/api/me/interviews', {
+    isEmpty: isInterviewListEmpty,
+  });
   // Page-level so the request survives the list reload that replaces the form.
   const requestFocus = useFocusRequest();
   // Assessments submitted in this session, keyed by application ID.
@@ -70,8 +74,9 @@ export function InterviewerHomePage() {
     <div className="interviewer-page">
       <PageHeader title="Lịch phỏng vấn của tôi" eyebrow="Người phỏng vấn">
         <p className="interviewer-page__lead">
-          Danh sách chỉ gồm các buổi phỏng vấn đã được Ban điều hành xác nhận và phân công cho bạn. Mỗi buổi nhận
-          một đánh giá; sau khi gửi, đánh giá không thể sửa.
+          Danh sách chỉ gồm các buổi phỏng vấn đã được Ban điều hành xác nhận và
+          phân công cho bạn. Mỗi buổi nhận một đánh giá; sau khi gửi, đánh giá
+          không thể sửa.
         </p>
       </PageHeader>
 
@@ -84,7 +89,11 @@ export function InterviewerHomePage() {
         emptyMessage="Buổi phỏng vấn sẽ xuất hiện ở đây sau khi Ban điều hành xác nhận lịch phỏng vấn và phân công bạn."
       >
         {groupByDate(list).map(([date, items]) => (
-          <section key={date} className="interviewer-day" aria-labelledby={`interview-day-${date}`}>
+          <section
+            key={date}
+            className="interviewer-day"
+            aria-labelledby={`interview-day-${date}`}
+          >
             <h2 id={`interview-day-${date}`}>{formatCalendarDate(date)}</h2>
             <ol className="interviewer-list">
               {items.map((interview) => (
@@ -92,14 +101,25 @@ export function InterviewerHomePage() {
                   <InterviewCard
                     api={api}
                     interview={interview}
-                    assessment={submitted[interview.applicationId] ?? interview.assessment}
+                    assessment={
+                      submitted[interview.applicationId] ?? interview.assessment
+                    }
                     justSubmitted={Boolean(submitted[interview.applicationId])}
-                    alreadySubmitted={Boolean(alreadySubmitted[interview.applicationId])}
+                    alreadySubmitted={Boolean(
+                      alreadySubmitted[interview.applicationId],
+                    )}
                     onSubmitted={(assessment) => {
-                      setSubmitted((current) => ({ ...current, [interview.applicationId]: assessment }));
-                      requestFocus(`interview-${interview.applicationId}-assessment`);
+                      setSubmitted((current) => ({
+                        ...current,
+                        [interview.applicationId]: assessment,
+                      }));
+                      requestFocus(
+                        `interview-${interview.applicationId}-assessment`,
+                      );
                     }}
-                    onAlreadySubmitted={() => handleAlreadySubmitted(interview.applicationId)}
+                    onAlreadySubmitted={() =>
+                      handleAlreadySubmitted(interview.applicationId)
+                    }
                   />
                 </li>
               ))}
@@ -111,7 +131,15 @@ export function InterviewerHomePage() {
   );
 }
 
-function InterviewCard({ api, interview, assessment, justSubmitted, alreadySubmitted, onSubmitted, onAlreadySubmitted }) {
+function InterviewCard({
+  api,
+  interview,
+  assessment,
+  justSubmitted,
+  alreadySubmitted,
+  onSubmitted,
+  onAlreadySubmitted,
+}) {
   const id = interview.applicationId;
   const headingId = `interview-${id}`;
 
@@ -119,8 +147,13 @@ function InterviewCard({ api, interview, assessment, justSubmitted, alreadySubmi
     <article className="interview-card app-card" aria-labelledby={headingId}>
       <div className="interview-card__head">
         <p className="interview-card__time">
-          <time dateTime={`${interview.date}T${interview.start}`}>{interview.start}</time>–
-          <time dateTime={`${interview.date}T${interview.end}`}>{interview.end}</time>
+          <time dateTime={`${interview.date}T${interview.start}`}>
+            {interview.start}
+          </time>
+          –
+          <time dateTime={`${interview.date}T${interview.end}`}>
+            {interview.end}
+          </time>
         </p>
         <h3 id={headingId}>{interview.applicantName}</h3>
       </div>
@@ -142,19 +175,33 @@ function InterviewCard({ api, interview, assessment, justSubmitted, alreadySubmi
           <dd>{id}</dd>
         </div>
       </dl>
-      <CvButton api={api} applicationId={id} cvFilename={interview.cvFilename} />
+      <CvButton
+        api={api}
+        applicationId={id}
+        cvFilename={interview.cvFilename}
+      />
 
-      <section className="interview-card__assessment" aria-labelledby={`${headingId}-assessment`}>
+      <section
+        className="interview-card__assessment"
+        aria-labelledby={`${headingId}-assessment`}
+      >
         <h4 id={`${headingId}-assessment`} tabIndex={-1}>
           {assessment ? 'Đánh giá đã gửi' : 'Đánh giá buổi phỏng vấn'}
         </h4>
         {assessment ? (
           <>
             {justSubmitted ? (
-              <p className="interview-card__success" role="status">Đã gửi đánh giá cho đơn {id}.</p>
+              <p className="interview-card__success" role="status">
+                Đã gửi đánh giá cho đơn {id}.
+              </p>
             ) : null}
             {alreadySubmitted && !justSubmitted ? (
-              <p id={`interview-${id}-already`} className="interview-card__notice" role="status" tabIndex={-1}>
+              <p
+                id={`interview-${id}-already`}
+                className="interview-card__notice"
+                role="status"
+                tabIndex={-1}
+              >
                 Đánh giá cho đơn này đã được gửi trước đó; đây là bản đã lưu.
               </p>
             ) : null}
@@ -176,16 +223,31 @@ function InterviewCard({ api, interview, assessment, justSubmitted, alreadySubmi
 function validate(values) {
   const errors = {};
   if (!RATINGS.includes(values.rating)) errors.rating = FIELD_MESSAGES.rating;
-  if (!RECOMMENDATIONS.includes(values.recommendation)) errors.recommendation = FIELD_MESSAGES.recommendation;
+  if (!RECOMMENDATIONS.includes(values.recommendation))
+    errors.recommendation = FIELD_MESSAGES.recommendation;
   const commentLength = values.comments.trim().length;
-  if (commentLength < 1 || commentLength > 1000) errors.comments = FIELD_MESSAGES.comments;
+  if (commentLength < 1 || commentLength > 1000)
+    errors.comments = FIELD_MESSAGES.comments;
   return errors;
 }
 
-function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted }) {
+function AssessmentForm({
+  api,
+  applicationId,
+  onSubmitted,
+  onAlreadySubmitted,
+}) {
   const requestFocus = useFocusRequest();
-  const [values, setValues] = useState({ rating: '', recommendation: '', comments: '' });
-  const [state, setState] = useState({ status: 'idle', error: null, fieldErrors: {} });
+  const [values, setValues] = useState({
+    rating: '',
+    recommendation: '',
+    comments: '',
+  });
+  const [state, setState] = useState({
+    status: 'idle',
+    error: null,
+    fieldErrors: {},
+  });
   const prefix = `${applicationId}-`;
   const fieldId = (name) => sharedFieldId(`${prefix}${name}`);
   const errorId = (name) => sharedFieldErrorId(`${prefix}${name}`);
@@ -213,10 +275,17 @@ function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted })
     }
     setState({ status: 'submitting', error: null, fieldErrors: {} });
     try {
-      const response = await api(`/api/me/interviews/${encodeURIComponent(applicationId)}/assessment`, {
-        method: 'PUT',
-        body: { rating: Number(values.rating), recommendation: values.recommendation, comments: values.comments },
-      });
+      const response = await api(
+        `/api/me/interviews/${encodeURIComponent(applicationId)}/assessment`,
+        {
+          method: 'PUT',
+          body: {
+            rating: Number(values.rating),
+            recommendation: values.recommendation,
+            comments: values.comments,
+          },
+        },
+      );
       onSubmitted(response.assessment);
     } catch (error) {
       if (error.code === 'ASSESSMENT_ALREADY_SUBMITTED') {
@@ -224,23 +293,34 @@ function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted })
         setState({ status: 'error', error, fieldErrors: {} });
         return;
       }
-      const serverErrors = localizeFieldErrors(error.fieldErrors, { messages: FIELD_MESSAGES });
+      const serverErrors = localizeFieldErrors(error.fieldErrors, {
+        messages: FIELD_MESSAGES,
+      });
       setState({ status: 'error', error, fieldErrors: serverErrors });
       focusFirstInvalid(serverErrors);
     }
   }
 
   const summaryFieldErrors = Object.fromEntries(
-    Object.entries(fieldErrors).map(([name, message]) => [`${prefix}${name}`, message]),
+    Object.entries(fieldErrors).map(([name, message]) => [
+      `${prefix}${name}`,
+      message,
+    ]),
   );
   const hasFieldErrors = Object.keys(fieldErrors).length > 0;
-  const describedBy = (name, hint) => [hint, fieldErrors[name] ? errorId(name) : null].filter(Boolean).join(' ') || undefined;
+  const describedBy = (name, hint) =>
+    [hint, fieldErrors[name] ? errorId(name) : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <>
       {hasFieldErrors ? (
         <ErrorSummary
-          error={summaryError(describeError(state.error ?? { code: 'VALIDATION_FAILED' }), summaryFieldErrors)}
+          error={summaryError(
+            describeError(state.error ?? { code: 'VALIDATION_FAILED' }),
+            summaryFieldErrors,
+          )}
           fieldLabels={{
             [`${prefix}rating`]: 'Điểm đánh giá',
             [`${prefix}recommendation`]: 'Đề xuất',
@@ -249,11 +329,17 @@ function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted })
         />
       ) : null}
       <form className="assessment-form" onSubmit={submit} noValidate>
-        <fieldset className="assessment-form__rating" aria-describedby={describedBy('rating')}>
+        <fieldset
+          className="assessment-form__rating"
+          aria-describedby={describedBy('rating')}
+        >
           <legend>Điểm đánh giá (1 = thấp nhất, 5 = cao nhất)</legend>
           <div className="assessment-form__options">
             {RATINGS.map((rating, index) => {
-              const inputId = index === 0 ? fieldId('rating') : `${fieldId('rating')}-${rating}`;
+              const inputId =
+                index === 0
+                  ? fieldId('rating')
+                  : `${fieldId('rating')}-${rating}`;
               return (
                 <div className="assessment-form__option" key={rating}>
                   <input
@@ -284,10 +370,15 @@ function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted })
           >
             <option value="">Chọn mức đề xuất</option>
             {RECOMMENDATIONS.map((value) => (
-              <option key={value} value={value}>{RECOMMENDATION_LABELS[value]}</option>
+              <option key={value} value={value}>
+                {RECOMMENDATION_LABELS[value]}
+              </option>
             ))}
           </select>
-          <FieldError name={`${prefix}recommendation`} message={fieldErrors.recommendation} />
+          <FieldError
+            name={`${prefix}recommendation`}
+            message={fieldErrors.recommendation}
+          />
         </div>
 
         <div className="app-field">
@@ -299,23 +390,38 @@ function AssessmentForm({ api, applicationId, onSubmitted, onAlreadySubmitted })
             maxLength={1000}
             value={values.comments}
             aria-invalid={Boolean(fieldErrors.comments) || undefined}
-            aria-describedby={describedBy('comments', `${fieldId('comments')}-hint`)}
+            aria-describedby={describedBy(
+              'comments',
+              `${fieldId('comments')}-hint`,
+            )}
             onChange={(event) => update('comments', event.target.value)}
           />
           <p id={`${fieldId('comments')}-hint`} className="app-field__hint">
             Từ 1 đến 1000 ký tự ({values.comments.length}/1000).
           </p>
-          <FieldError name={`${prefix}comments`} message={fieldErrors.comments} />
+          <FieldError
+            name={`${prefix}comments`}
+            message={fieldErrors.comments}
+          />
         </div>
 
-        <button type="submit" className="app-button" aria-disabled={submitting || undefined}>
+        <button
+          type="submit"
+          className="app-button"
+          aria-disabled={submitting || undefined}
+        >
           {submitting ? 'Đang gửi đánh giá…' : 'Gửi đánh giá'}
         </button>
         <p className="assessment-form__status" role="status" aria-live="polite">
           {submitting ? 'Đang gửi đánh giá…' : ''}
         </p>
         {state.status === 'error' && state.error && !hasFieldErrors ? (
-          <p id={alertId} className="app-field__error assessment-form__alert" role="alert" tabIndex={-1}>
+          <p
+            id={alertId}
+            className="app-field__error assessment-form__alert"
+            role="alert"
+            tabIndex={-1}
+          >
             {describeError(state.error, ASSESSMENT_ERROR_MESSAGES)}
           </p>
         ) : null}

@@ -2,7 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useApi } from '../../auth/AuthContext.jsx';
-import { AsyncState, ErrorSummary, FieldError, fieldErrorId, useApiResource } from '../../components/AsyncState.jsx';
+import {
+  AsyncState,
+  ErrorSummary,
+  FieldError,
+  fieldErrorId,
+  useApiResource,
+} from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { formatCalendarDate, formatDateTime } from '../../components/format.js';
 import { executiveRoutes } from '../../routes.js';
@@ -76,7 +82,8 @@ function applyFilters(params, filters) {
   if (search) params.set('search', search);
   if (filters.status) params.set('status', filters.status);
   if (filters.positionId) params.set('positionId', filters.positionId);
-  if (filters.sort && filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort);
+  if (filters.sort && filters.sort !== DEFAULT_SORT)
+    params.set('sort', filters.sort);
   return params;
 }
 
@@ -103,30 +110,50 @@ export function ReviewPage({ campaignId }) {
   const filtersActive = hasActiveFilters(searchParams);
   const encodedCampaign = encodeURIComponent(campaignId);
 
-  const campaign = useApiResource(`/api/executive/campaigns/${encodedCampaign}`, { isEmpty: NEVER_EMPTY });
-  const schedule = useApiResource(`/api/executive/campaigns/${encodedCampaign}/schedule`, { isEmpty: NEVER_EMPTY });
+  const campaign = useApiResource(
+    `/api/executive/campaigns/${encodedCampaign}`,
+    { isEmpty: NEVER_EMPTY },
+  );
+  const schedule = useApiResource(
+    `/api/executive/campaigns/${encodedCampaign}/schedule`,
+    { isEmpty: NEVER_EMPTY },
+  );
 
   const listQuery = filterQuery(searchParams);
   if (page > 1) listQuery.set('page', String(page));
-  const listPath = withQuery(`/api/executive/campaigns/${encodedCampaign}/applications`, listQuery);
-  const exportPath = withQuery(`/api/executive/campaigns/${encodedCampaign}/applications/export`, filterQuery(searchParams));
+  const listPath = withQuery(
+    `/api/executive/campaigns/${encodedCampaign}/applications`,
+    listQuery,
+  );
+  const exportPath = withQuery(
+    `/api/executive/campaigns/${encodedCampaign}/applications/export`,
+    filterQuery(searchParams),
+  );
   const list = useApiResource(listPath, { isEmpty: NEVER_EMPTY });
 
   const [lockedByServer, setLockedByServer] = useState(false);
   // Detail id opened by a click; only then does the panel take focus (not on reload).
   const [focusDetailId, setFocusDetailId] = useState('');
-  const confirmedSchedule = schedule.data?.schedule?.status === 'Confirmed' ? schedule.data.schedule : null;
+  const confirmedSchedule =
+    schedule.data?.schedule?.status === 'Confirmed'
+      ? schedule.data.schedule
+      : null;
   const locked = Boolean(confirmedSchedule) || lockedByServer;
 
   const campaignData = campaign.data?.campaign ?? null;
   const departments = campaignData?.departments ?? [];
   const slotsById = useMemo(
-    () => new Map((campaignData?.availabilitySlots ?? []).map((slot) => [slot.id, slot])),
+    () =>
+      new Map(
+        (campaignData?.availabilitySlots ?? []).map((slot) => [slot.id, slot]),
+      ),
     [campaignData],
   );
 
   // Filter draft mirrors the URL; it resets whenever the URL filters change (reset link, back/forward).
-  const filterKey = FILTER_KEYS.map((key) => searchParams.get(key) ?? '').join('\u0000');
+  const filterKey = FILTER_KEYS.map((key) => searchParams.get(key) ?? '').join(
+    '\u0000',
+  );
   const [draft, setDraft] = useState(() => readFilters(searchParams));
   useEffect(() => {
     setDraft(readFilters(searchParams));
@@ -137,7 +164,10 @@ export function ReviewPage({ campaignId }) {
 
   const listFieldErrors =
     list.status === 'error' && list.error?.code === 'VALIDATION_FAILED'
-      ? localizeFieldErrors(list.error.fieldErrors, { keys: FILTER_FIELD_KEYS, messages: FILTER_FIELD_MESSAGES })
+      ? localizeFieldErrors(list.error.fieldErrors, {
+          keys: FILTER_FIELD_KEYS,
+          messages: FILTER_FIELD_MESSAGES,
+        })
       : {};
   const hasListFieldErrors = Object.keys(listFieldErrors).length > 0;
 
@@ -193,33 +223,49 @@ export function ReviewPage({ campaignId }) {
 
   return (
     <div className="review-page">
-      <PageHeader title="Duyệt đơn ứng tuyển" eyebrow={campaignData?.name ?? 'Ban điều hành'}>
+      <PageHeader
+        title="Duyệt đơn ứng tuyển"
+        eyebrow={campaignData?.name ?? 'Ban điều hành'}
+      >
         <p className="review-page__lead">
-          Mỗi đơn được xét riêng theo vị trí. Chỉ đơn Shortlisted được chuyển sang xếp lịch phỏng vấn.
+          Mỗi đơn được xét riêng theo vị trí. Chỉ đơn Shortlisted được chuyển
+          sang xếp lịch phỏng vấn.
         </p>
         <ul className="review-page__links">
           <li>
-            <Link to={executiveRoutes.schedule(campaignId)}>Xếp lịch phỏng vấn</Link>
+            <Link to={executiveRoutes.schedule(campaignId)}>
+              Xếp lịch phỏng vấn
+            </Link>
           </li>
           <li>
-            <Link to={executiveRoutes.results(campaignId)}>Kết quả phỏng vấn</Link>
+            <Link to={executiveRoutes.results(campaignId)}>
+              Kết quả phỏng vấn
+            </Link>
           </li>
         </ul>
       </PageHeader>
 
       {schedule.status === 'error' ? (
-        <AsyncState status="error" error={schedule.error} onRetry={schedule.retry} />
+        <AsyncState
+          status="error"
+          error={schedule.error}
+          onRetry={schedule.retry}
+        />
       ) : null}
       {locked ? (
         <p className="review-locked" role="status">
           {confirmedSchedule?.confirmedAt
             ? `Lịch phỏng vấn đã được xác nhận lúc ${formatDateTime(confirmedSchedule.confirmedAt)}. `
             : 'Lịch phỏng vấn đã được xác nhận. '}
-          Dữ liệu xét duyệt đã khóa: bạn vẫn xem được đơn nhưng không thể đổi trạng thái hay ghi chú nội bộ.
+          Dữ liệu xét duyệt đã khóa: bạn vẫn xem được đơn nhưng không thể đổi
+          trạng thái hay ghi chú nội bộ.
         </p>
       ) : null}
 
-      <section className="review-section" aria-labelledby="review-stats-heading">
+      <section
+        className="review-section"
+        aria-labelledby="review-stats-heading"
+      >
         <h2 id="review-stats-heading">Thống kê toàn chiến dịch</h2>
         {statistics ? (
           <ul className="review-stats">
@@ -245,31 +291,59 @@ export function ReviewPage({ campaignId }) {
             </li>
           </ul>
         ) : list.status === 'error' ? (
-          <p className="review-hint">Thống kê sẽ hiển thị khi danh sách đơn tải lại thành công.</p>
+          <p className="review-hint">
+            Thống kê sẽ hiển thị khi danh sách đơn tải lại thành công.
+          </p>
         ) : (
           <AsyncState status="loading" loadingLabel="Đang tải thống kê…" />
         )}
       </section>
 
-      <section className="review-section app-card" aria-labelledby="review-filter-heading">
+      <section
+        className="review-section app-card"
+        aria-labelledby="review-filter-heading"
+      >
         <h2 id="review-filter-heading">Lọc và xuất danh sách</h2>
         {hasListFieldErrors ? (
-          <ErrorSummary error={summaryError(describeError(list.error), listFieldErrors)} fieldLabels={FILTER_LABELS} />
+          <ErrorSummary
+            error={summaryError(describeError(list.error), listFieldErrors)}
+            fieldLabels={FILTER_LABELS}
+          />
         ) : null}
-        <form className="review-filters" role="search" onSubmit={submitFilters} noValidate>
+        <form
+          className="review-filters"
+          role="search"
+          onSubmit={submitFilters}
+          noValidate
+        >
           <div className="app-field">
-            <label htmlFor="field-review-search">Tìm theo tên hoặc mã đơn</label>
+            <label htmlFor="field-review-search">
+              Tìm theo tên hoặc mã đơn
+            </label>
             <input
               id="field-review-search"
               name="search"
               type="search"
               value={draft.search}
               maxLength={100}
-              aria-invalid={draftSearchTooLong || Boolean(listFieldErrors['review-search']) || undefined}
-              aria-describedby={listFieldErrors['review-search'] ? fieldErrorId('review-search') : undefined}
-              onChange={(event) => setDraft({ ...draft, search: event.target.value })}
+              aria-invalid={
+                draftSearchTooLong ||
+                Boolean(listFieldErrors['review-search']) ||
+                undefined
+              }
+              aria-describedby={
+                listFieldErrors['review-search']
+                  ? fieldErrorId('review-search')
+                  : undefined
+              }
+              onChange={(event) =>
+                setDraft({ ...draft, search: event.target.value })
+              }
             />
-            <FieldError name="review-search" message={listFieldErrors['review-search']} />
+            <FieldError
+              name="review-search"
+              message={listFieldErrors['review-search']}
+            />
           </div>
           <div className="app-field">
             <label htmlFor="field-review-status">Trạng thái</label>
@@ -277,16 +351,29 @@ export function ReviewPage({ campaignId }) {
               id="field-review-status"
               name="status"
               value={draft.status}
-              aria-invalid={Boolean(listFieldErrors['review-status']) || undefined}
-              aria-describedby={listFieldErrors['review-status'] ? fieldErrorId('review-status') : undefined}
-              onChange={(event) => setDraft({ ...draft, status: event.target.value })}
+              aria-invalid={
+                Boolean(listFieldErrors['review-status']) || undefined
+              }
+              aria-describedby={
+                listFieldErrors['review-status']
+                  ? fieldErrorId('review-status')
+                  : undefined
+              }
+              onChange={(event) =>
+                setDraft({ ...draft, status: event.target.value })
+              }
             >
               <option value="">Tất cả trạng thái</option>
               {STATUS_OPTIONS.map((status) => (
-                <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+                <option key={status} value={status}>
+                  {STATUS_LABELS[status]}
+                </option>
               ))}
             </select>
-            <FieldError name="review-status" message={listFieldErrors['review-status']} />
+            <FieldError
+              name="review-status"
+              message={listFieldErrors['review-status']}
+            />
           </div>
           <div className="app-field">
             <label htmlFor="field-review-position">Vị trí</label>
@@ -294,20 +381,33 @@ export function ReviewPage({ campaignId }) {
               id="field-review-position"
               name="positionId"
               value={draft.positionId}
-              aria-invalid={Boolean(listFieldErrors['review-position']) || undefined}
-              aria-describedby={listFieldErrors['review-position'] ? fieldErrorId('review-position') : undefined}
-              onChange={(event) => setDraft({ ...draft, positionId: event.target.value })}
+              aria-invalid={
+                Boolean(listFieldErrors['review-position']) || undefined
+              }
+              aria-describedby={
+                listFieldErrors['review-position']
+                  ? fieldErrorId('review-position')
+                  : undefined
+              }
+              onChange={(event) =>
+                setDraft({ ...draft, positionId: event.target.value })
+              }
             >
               <option value="">Tất cả vị trí</option>
               {departments.map((department) => (
                 <optgroup key={department.id} label={department.name}>
                   {department.positions.map((position) => (
-                    <option key={position.id} value={position.id}>{position.title}</option>
+                    <option key={position.id} value={position.id}>
+                      {position.title}
+                    </option>
                   ))}
                 </optgroup>
               ))}
             </select>
-            <FieldError name="review-position" message={listFieldErrors['review-position']} />
+            <FieldError
+              name="review-position"
+              message={listFieldErrors['review-position']}
+            />
           </div>
           <div className="app-field">
             <label htmlFor="field-review-sort">Sắp xếp</label>
@@ -315,42 +415,80 @@ export function ReviewPage({ campaignId }) {
               id="field-review-sort"
               name="sort"
               value={draft.sort}
-              aria-invalid={Boolean(listFieldErrors['review-sort']) || undefined}
-              aria-describedby={listFieldErrors['review-sort'] ? fieldErrorId('review-sort') : undefined}
-              onChange={(event) => setDraft({ ...draft, sort: event.target.value })}
+              aria-invalid={
+                Boolean(listFieldErrors['review-sort']) || undefined
+              }
+              aria-describedby={
+                listFieldErrors['review-sort']
+                  ? fieldErrorId('review-sort')
+                  : undefined
+              }
+              onChange={(event) =>
+                setDraft({ ...draft, sort: event.target.value })
+              }
             >
               {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
             </select>
-            <FieldError name="review-sort" message={listFieldErrors['review-sort']} />
+            <FieldError
+              name="review-sort"
+              message={listFieldErrors['review-sort']}
+            />
           </div>
           <div className="review-filters__actions">
-            <button type="submit" className="app-button">Áp dụng bộ lọc</button>
+            <button type="submit" className="app-button">
+              Áp dụng bộ lọc
+            </button>
             {filtersActive ? (
-              <Link className="app-button app-button--secondary" to={resetLink}>Xóa bộ lọc</Link>
+              <Link className="app-button app-button--secondary" to={resetLink}>
+                Xóa bộ lọc
+              </Link>
             ) : null}
           </div>
         </form>
         {campaign.status === 'error' ? (
           <div className="review-inline-state">
             <p>Không tải được danh sách vị trí để lọc.</p>
-            <AsyncState status="error" error={campaign.error} onRetry={campaign.retry} />
+            <AsyncState
+              status="error"
+              error={campaign.error}
+              onRetry={campaign.retry}
+            />
           </div>
         ) : null}
-        <ExportCsv api={api} path={exportPath} filename={`${campaignId}-applications.csv`} />
+        <ExportCsv
+          api={api}
+          path={exportPath}
+          filename={`${campaignId}-applications.csv`}
+        />
       </section>
 
-      <div className={selected ? 'review-layout review-layout--with-detail' : 'review-layout'}>
-        <section className="review-section review-list" aria-labelledby="review-list-heading">
-          <h2 id="review-list-heading" tabIndex={-1}>Danh sách đơn</h2>
+      <div
+        className={
+          selected
+            ? 'review-layout review-layout--with-detail'
+            : 'review-layout'
+        }
+      >
+        <section
+          className="review-section review-list"
+          aria-labelledby="review-list-heading"
+        >
+          <h2 id="review-list-heading" tabIndex={-1}>
+            Danh sách đơn
+          </h2>
           {list.status === 'success' ? (
             applications.length === 0 ? (
               <ListEmpty
                 totalApplications={statistics?.totalApplications ?? 0}
                 filtersActive={filtersActive}
                 resetLink={resetLink}
-                firstPageLink={page > 1 ? linkWith((next) => next.delete('page')) : null}
+                firstPageLink={
+                  page > 1 ? linkWith((next) => next.delete('page')) : null
+                }
               />
             ) : (
               <ApplicationTable
@@ -374,7 +512,8 @@ export function ReviewPage({ campaignId }) {
                 <Link
                   className="app-button app-button--secondary"
                   to={linkWith((next) => {
-                    if (pagination.page - 1 > 1) next.set('page', String(pagination.page - 1));
+                    if (pagination.page - 1 > 1)
+                      next.set('page', String(pagination.page - 1));
                     else next.delete('page');
                   })}
                 >
@@ -387,7 +526,9 @@ export function ReviewPage({ campaignId }) {
               {pagination.page < pagination.totalPages ? (
                 <Link
                   className="app-button app-button--secondary"
-                  to={linkWith((next) => next.set('page', String(pagination.page + 1)))}
+                  to={linkWith((next) =>
+                    next.set('page', String(pagination.page + 1)),
+                  )}
                 >
                   Trang sau
                 </Link>
@@ -438,14 +579,24 @@ function ApplicationTable({ applications, pagination, selected, onOpen }) {
           {applications.map((application) => (
             <tr
               key={application.id}
-              className={application.id === selected ? 'review-table__row--selected' : undefined}
+              className={
+                application.id === selected
+                  ? 'review-table__row--selected'
+                  : undefined
+              }
               aria-current={application.id === selected ? 'true' : undefined}
             >
               <th scope="row">{application.id}</th>
-              <td className="review-table__name">{application.applicantName}</td>
-              <td className="review-table__position">{application.positionTitle}</td>
+              <td className="review-table__name">
+                {application.applicantName}
+              </td>
+              <td className="review-table__position">
+                {application.positionTitle}
+              </td>
               <td>
-                <time dateTime={application.submittedAt}>{formatDateTime(application.submittedAt)}</time>
+                <time dateTime={application.submittedAt}>
+                  {formatDateTime(application.submittedAt)}
+                </time>
               </td>
               <td>
                 <StatusBadge status={application.status} />
@@ -458,7 +609,10 @@ function ApplicationTable({ applications, pagination, selected, onOpen }) {
                   onClick={() => onOpen(application.id)}
                 >
                   Xem chi tiết
-                  <span className="app-visually-hidden"> đơn {application.id}</span>
+                  <span className="app-visually-hidden">
+                    {' '}
+                    đơn {application.id}
+                  </span>
                 </button>
               </td>
             </tr>
@@ -469,13 +623,20 @@ function ApplicationTable({ applications, pagination, selected, onOpen }) {
   );
 }
 
-function ListEmpty({ totalApplications, filtersActive, resetLink, firstPageLink }) {
+function ListEmpty({
+  totalApplications,
+  filtersActive,
+  resetLink,
+  firstPageLink,
+}) {
   if (filtersActive) {
     return (
       <div className="review-empty">
         <h3>Không có đơn phù hợp</h3>
         <p>Không có đơn nào khớp với bộ lọc hiện tại.</p>
-        <Link className="app-button app-button--secondary" to={resetLink}>Xóa bộ lọc</Link>
+        <Link className="app-button app-button--secondary" to={resetLink}>
+          Xóa bộ lọc
+        </Link>
       </div>
     );
   }
@@ -484,7 +645,9 @@ function ListEmpty({ totalApplications, filtersActive, resetLink, firstPageLink 
       <div className="review-empty">
         <h3>Trang này không có đơn</h3>
         <p>Danh sách có ít trang hơn số trang đang mở.</p>
-        <Link className="app-button app-button--secondary" to={firstPageLink}>Về trang đầu</Link>
+        <Link className="app-button app-button--secondary" to={firstPageLink}>
+          Về trang đầu
+        </Link>
       </div>
     );
   }
@@ -522,15 +685,33 @@ function ExportCsv({ api, path, filename }) {
 
   return (
     <div className="review-export">
-      <p>Tệp CSV chứa mọi đơn khớp bộ lọc đang áp dụng (không gồm ghi chú nội bộ).</p>
-      <button type="button" className="app-button app-button--secondary" onClick={download} aria-disabled={busy || undefined}>
-        {busy ? 'Đang xuất CSV…' : state.status === 'error' ? 'Thử xuất CSV lại' : 'Xuất CSV'}
+      <p>
+        Tệp CSV chứa mọi đơn khớp bộ lọc đang áp dụng (không gồm ghi chú nội
+        bộ).
+      </p>
+      <button
+        type="button"
+        className="app-button app-button--secondary"
+        onClick={download}
+        aria-disabled={busy || undefined}
+      >
+        {busy
+          ? 'Đang xuất CSV…'
+          : state.status === 'error'
+            ? 'Thử xuất CSV lại'
+            : 'Xuất CSV'}
       </button>
       <p className="review-export__status" role="status" aria-live="polite">
-        {state.status === 'done' ? `Đã tải xuống ${filename}.` : busy ? 'Đang chuẩn bị tệp CSV…' : ''}
+        {state.status === 'done'
+          ? `Đã tải xuống ${filename}.`
+          : busy
+            ? 'Đang chuẩn bị tệp CSV…'
+            : ''}
       </p>
       {state.status === 'error' ? (
-        <p className="app-field__error" role="alert">{describeError(state.error)}</p>
+        <p className="app-field__error" role="alert">
+          {describeError(state.error)}
+        </p>
       ) : null}
     </div>
   );
@@ -542,10 +723,21 @@ const DETAIL_ERROR_MESSAGES = {
   APPLICATION_NOT_FOUND: 'Không tìm thấy đơn này.',
 };
 
-function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, focusOnMount, onLocked, onChanged, onClose }) {
+function ApplicationDetail({
+  api,
+  applicationId,
+  campaign,
+  slotsById,
+  locked,
+  focusOnMount,
+  onLocked,
+  onChanged,
+  onClose,
+}) {
   const detailPath = `/api/executive/applications/${encodeURIComponent(applicationId)}`;
   const detail = useApiResource(detailPath, { isEmpty: NEVER_EMPTY });
-  const application = detail.status === 'success' ? detail.data?.application ?? null : null;
+  const application =
+    detail.status === 'success' ? (detail.data?.application ?? null) : null;
   const requestFocus = useFocusRequest();
   const headingRef = useRef(null);
 
@@ -556,8 +748,17 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
   }, []);
 
   const [noteDraft, setNoteDraft] = useState('');
-  const [noteState, setNoteState] = useState({ status: 'idle', error: null, fieldErrors: {} });
-  const [decisionState, setDecisionState] = useState({ status: 'idle', error: null, fieldErrors: {}, message: '' });
+  const [noteState, setNoteState] = useState({
+    status: 'idle',
+    error: null,
+    fieldErrors: {},
+  });
+  const [decisionState, setDecisionState] = useState({
+    status: 'idle',
+    error: null,
+    fieldErrors: {},
+    message: '',
+  });
 
   const savedNote = application?.internalNote;
   useEffect(() => {
@@ -575,7 +776,11 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
     event.preventDefault();
     if (locked || noteState.status === 'saving') return;
     if (noteDraft.length > 2000) {
-      setNoteState({ status: 'error', error: null, fieldErrors: { internalNote: NOTE_FIELD_MESSAGES.internalNote } });
+      setNoteState({
+        status: 'error',
+        error: null,
+        fieldErrors: { internalNote: NOTE_FIELD_MESSAGES.internalNote },
+      });
       requestFocus('field-internalNote');
       return;
     }
@@ -585,15 +790,24 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
       setNoteState({ status: 'saved', error: null, fieldErrors: {} });
     } catch (error) {
       if (error.code === 'CAMPAIGN_LOCKED') onLocked();
-      const fieldErrors = localizeFieldErrors(error.fieldErrors, { messages: NOTE_FIELD_MESSAGES });
+      const fieldErrors = localizeFieldErrors(error.fieldErrors, {
+        messages: NOTE_FIELD_MESSAGES,
+      });
       setNoteState({ status: 'error', error, fieldErrors });
-      requestFocus(fieldErrors.internalNote ? 'field-internalNote' : 'review-note-error');
+      requestFocus(
+        fieldErrors.internalNote ? 'field-internalNote' : 'review-note-error',
+      );
     }
   }
 
   async function decide(status) {
     if (locked || decisionState.status === 'saving') return;
-    setDecisionState({ status: 'saving', error: null, fieldErrors: {}, message: '' });
+    setDecisionState({
+      status: 'saving',
+      error: null,
+      fieldErrors: {},
+      message: '',
+    });
     try {
       const updated = await patch({ status });
       setDecisionState({
@@ -604,7 +818,9 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
       });
     } catch (error) {
       if (error.code === 'CAMPAIGN_LOCKED') onLocked();
-      const fieldErrors = localizeFieldErrors(error.fieldErrors, { messages: DECISION_FIELD_MESSAGES });
+      const fieldErrors = localizeFieldErrors(error.fieldErrors, {
+        messages: DECISION_FIELD_MESSAGES,
+      });
       setDecisionState({ status: 'error', error, fieldErrors, message: '' });
       requestFocus('review-decision-error');
     }
@@ -613,10 +829,19 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
   const otherIds = application?.otherApplicationIds ?? [];
 
   return (
-    <section className="review-section review-detail app-card" aria-labelledby="review-detail-heading">
+    <section
+      className="review-section review-detail app-card"
+      aria-labelledby="review-detail-heading"
+    >
       <div className="review-detail__top">
-        <h2 id="review-detail-heading" ref={headingRef} tabIndex={-1}>Chi tiết đơn {applicationId}</h2>
-        <button type="button" className="app-button app-button--secondary" onClick={onClose}>
+        <h2 id="review-detail-heading" ref={headingRef} tabIndex={-1}>
+          Chi tiết đơn {applicationId}
+        </h2>
+        <button
+          type="button"
+          className="app-button app-button--secondary"
+          onClick={onClose}
+        >
           Đóng chi tiết
         </button>
       </div>
@@ -628,7 +853,8 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
           </p>
           {otherIds.length > 0 ? (
             <p className="review-detail__note">
-              Ứng viên còn có đơn {otherIds.join(', ')} — mỗi đơn được xét riêng.
+              Ứng viên còn có đơn {otherIds.join(', ')} — mỗi đơn được xét
+              riêng.
             </p>
           ) : null}
 
@@ -654,7 +880,9 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
               <div>
                 <dt>Số điện thoại</dt>
                 <dd>
-                  <a href={`tel:${application.student.phone}`}>{application.student.phone}</a>
+                  <a href={`tel:${application.student.phone}`}>
+                    {application.student.phone}
+                  </a>
                 </dd>
               </div>
             </dl>
@@ -670,13 +898,17 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
               <div>
                 <dt>Ngày nộp</dt>
                 <dd>
-                  <time dateTime={application.submittedAt}>{formatDateTime(application.submittedAt)}</time>
+                  <time dateTime={application.submittedAt}>
+                    {formatDateTime(application.submittedAt)}
+                  </time>
                 </dd>
               </div>
               <div>
                 <dt>
                   Khung giờ rảnh
-                  {campaign?.interviewDate ? ` (${formatCalendarDate(campaign.interviewDate)})` : ''}
+                  {campaign?.interviewDate
+                    ? ` (${formatCalendarDate(campaign.interviewDate)})`
+                    : ''}
                 </dt>
                 <dd>
                   {application.availabilitySlotIds.length === 0 ? (
@@ -685,7 +917,11 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
                     <ul className="review-slots">
                       {application.availabilitySlotIds.map((slotId) => {
                         const slot = slotsById.get(slotId);
-                        return <li key={slotId}>{slot ? `${slot.start}–${slot.end}` : slotId}</li>;
+                        return (
+                          <li key={slotId}>
+                            {slot ? `${slot.start}–${slot.end}` : slotId}
+                          </li>
+                        );
                       })}
                     </ul>
                   )}
@@ -696,15 +932,23 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
 
           <section aria-labelledby="review-profile-heading">
             <h3 id="review-profile-heading">Hồ sơ</h3>
-            <CvButton api={api} applicationId={application.id} cvFilename={application.cvFilename} />
+            <CvButton
+              api={api}
+              applicationId={application.id}
+              cvFilename={application.cvFilename}
+            />
             <dl className="app-facts review-facts--wide">
               <div>
                 <dt>Kinh nghiệm</dt>
-                <dd className="review-text">{application.experience || 'Không khai báo.'}</dd>
+                <dd className="review-text">
+                  {application.experience || 'Không khai báo.'}
+                </dd>
               </div>
               <div>
                 <dt>Kỹ năng</dt>
-                <dd className="review-text">{application.skills || 'Không khai báo.'}</dd>
+                <dd className="review-text">
+                  {application.skills || 'Không khai báo.'}
+                </dd>
               </div>
               <div>
                 <dt>Lý do ứng tuyển</dt>
@@ -715,15 +959,23 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
 
           <section aria-labelledby="review-note-heading">
             <h3 id="review-note-heading">Ghi chú nội bộ</h3>
-            {noteState.status === 'error' && Object.keys(noteState.fieldErrors).length > 0 ? (
+            {noteState.status === 'error' &&
+            Object.keys(noteState.fieldErrors).length > 0 ? (
               <ErrorSummary
-                error={summaryError(describeError(noteState.error ?? { code: 'VALIDATION_FAILED' }), noteState.fieldErrors)}
+                error={summaryError(
+                  describeError(
+                    noteState.error ?? { code: 'VALIDATION_FAILED' },
+                  ),
+                  noteState.fieldErrors,
+                )}
                 fieldLabels={{ internalNote: 'Ghi chú nội bộ' }}
               />
             ) : null}
             <form className="review-note" onSubmit={saveNote} noValidate>
               <div className="app-field">
-                <label htmlFor="field-internalNote">Ghi chú nội bộ (chỉ Executive xem)</label>
+                <label htmlFor="field-internalNote">
+                  Ghi chú nội bộ (chỉ Executive xem)
+                </label>
                 <textarea
                   id="field-internalNote"
                   name="internalNote"
@@ -731,26 +983,50 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
                   maxLength={2000}
                   value={noteDraft}
                   readOnly={locked}
-                  aria-invalid={Boolean(noteState.fieldErrors.internalNote) || undefined}
+                  aria-invalid={
+                    Boolean(noteState.fieldErrors.internalNote) || undefined
+                  }
                   aria-describedby={`review-note-hint${noteState.fieldErrors.internalNote ? ` ${fieldErrorId('internalNote')}` : ''}`}
                   onChange={(event) => {
                     setNoteDraft(event.target.value);
-                    if (noteState.status === 'saved') setNoteState({ status: 'idle', error: null, fieldErrors: {} });
+                    if (noteState.status === 'saved')
+                      setNoteState({
+                        status: 'idle',
+                        error: null,
+                        fieldErrors: {},
+                      });
                   }}
                 />
                 <p id="review-note-hint" className="app-field__hint">
-                  Ứng viên và người phỏng vấn không thấy ghi chú này. Tối đa 2000 ký tự ({noteDraft.length}/2000).
+                  Ứng viên và người phỏng vấn không thấy ghi chú này. Tối đa
+                  2000 ký tự ({noteDraft.length}/2000).
                 </p>
-                <FieldError name="internalNote" message={noteState.fieldErrors.internalNote} />
+                <FieldError
+                  name="internalNote"
+                  message={noteState.fieldErrors.internalNote}
+                />
               </div>
-              <button type="submit" className="app-button" disabled={locked || noteState.status === 'saving'}>
-                {noteState.status === 'saving' ? 'Đang lưu ghi chú…' : 'Lưu ghi chú'}
+              <button
+                type="submit"
+                className="app-button"
+                disabled={locked || noteState.status === 'saving'}
+              >
+                {noteState.status === 'saving'
+                  ? 'Đang lưu ghi chú…'
+                  : 'Lưu ghi chú'}
               </button>
               <p className="review-hint" role="status" aria-live="polite">
                 {noteState.status === 'saved' ? 'Đã lưu ghi chú.' : ''}
               </p>
-              {noteState.status === 'error' && noteState.error && Object.keys(noteState.fieldErrors).length === 0 ? (
-                <p id="review-note-error" className="app-field__error" role="alert" tabIndex={-1}>
+              {noteState.status === 'error' &&
+              noteState.error &&
+              Object.keys(noteState.fieldErrors).length === 0 ? (
+                <p
+                  id="review-note-error"
+                  className="app-field__error"
+                  role="alert"
+                  tabIndex={-1}
+                >
                   {describeError(noteState.error)}
                 </p>
               ) : null}
@@ -761,13 +1037,19 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
             <h3 id="review-decision-heading">Quyết định xét duyệt</h3>
             <p className="review-hint">
               Quyết định chỉ áp dụng cho đơn {application.id}
-              {otherIds.length > 0 ? `; đơn ${otherIds.join(', ')} giữ nguyên trạng thái.` : '.'}
+              {otherIds.length > 0
+                ? `; đơn ${otherIds.join(', ')} giữ nguyên trạng thái.`
+                : '.'}
             </p>
             <div className="review-decision">
               <button
                 type="button"
                 className="app-button"
-                disabled={locked || decisionState.status === 'saving' || application.status === 'Shortlisted'}
+                disabled={
+                  locked ||
+                  decisionState.status === 'saving' ||
+                  application.status === 'Shortlisted'
+                }
                 onClick={() => decide('Shortlisted')}
               >
                 Shortlist Candidate
@@ -775,23 +1057,36 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
               <button
                 type="button"
                 className="app-button app-button--danger"
-                disabled={locked || decisionState.status === 'saving' || application.status === 'Rejected'}
+                disabled={
+                  locked ||
+                  decisionState.status === 'saving' ||
+                  application.status === 'Rejected'
+                }
                 onClick={() => decide('Rejected')}
               >
                 Reject
               </button>
             </div>
             <p className="review-hint" role="status" aria-live="polite">
-              {decisionState.status === 'saving' ? 'Đang lưu quyết định…' : decisionState.message}
+              {decisionState.status === 'saving'
+                ? 'Đang lưu quyết định…'
+                : decisionState.message}
             </p>
             {decisionState.status === 'error' ? (
-              <div id="review-decision-error" className="app-field__error review-alert" role="alert" tabIndex={-1}>
+              <div
+                id="review-decision-error"
+                className="app-field__error review-alert"
+                role="alert"
+                tabIndex={-1}
+              >
                 <p>{describeError(decisionState.error)}</p>
                 {Object.entries(decisionState.fieldErrors).length > 0 ? (
                   <ul>
-                    {Object.entries(decisionState.fieldErrors).map(([key, message]) => (
-                      <li key={key}>{message}</li>
-                    ))}
+                    {Object.entries(decisionState.fieldErrors).map(
+                      ([key, message]) => (
+                        <li key={key}>{message}</li>
+                      ),
+                    )}
                   </ul>
                 ) : null}
               </div>
@@ -824,7 +1119,14 @@ function ApplicationDetail({ api, applicationId, campaign, slotsById, locked, fo
       ) : (
         <AsyncState
           status={detail.status === 'error' ? 'error' : 'loading'}
-          error={detail.error ? { ...detail.error, message: describeError(detail.error, DETAIL_ERROR_MESSAGES) } : null}
+          error={
+            detail.error
+              ? {
+                  ...detail.error,
+                  message: describeError(detail.error, DETAIL_ERROR_MESSAGES),
+                }
+              : null
+          }
           onRetry={detail.retry}
           loadingLabel={`Đang tải đơn ${applicationId}…`}
         />

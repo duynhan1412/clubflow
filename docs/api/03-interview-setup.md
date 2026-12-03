@@ -6,16 +6,16 @@ Owner: Trịnh Duy Nhân. Status: contract and direct-call mock handler are impl
 
 Both endpoints return `{ interviewSetup: InterviewSetup }`. All listed properties are present. This is an Executive configuration response, never a public campaign response.
 
-| InterviewSetup field | Type and meaning |
-| --- | --- |
-| campaignId | Non-empty campaign ID. |
-| interviewDate | YYYY-MM-DD or null before configuration. |
-| interviewWindow | { start: HH:mm, end: HH:mm } or null before configuration. |
-| durationMinutes | 15, 20 or 30; default 20. |
-| roomIds | Selected existing room IDs, string[]. |
-| interviewers | All existing interviewers, ordered by ID: { id, name, positionIds: string[], availability: { start, end }[] }. Assignments and availability are campaign-scoped. Omitted interviewers in a PUT have empty assignments and availability. |
-| rooms | Read-only existing-room catalogue ordered by ID: { id, name, availability: { start, end }[] }. |
-| positions | Read-only campaign position catalogue ordered by department/position array order: { id, title }[]. |
+| InterviewSetup field | Type and meaning                                                                                                                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| campaignId           | Non-empty campaign ID.                                                                                                                                                                                                                  |
+| interviewDate        | YYYY-MM-DD or null before configuration.                                                                                                                                                                                                |
+| interviewWindow      | { start: HH:mm, end: HH:mm } or null before configuration.                                                                                                                                                                              |
+| durationMinutes      | 15, 20 or 30; default 20.                                                                                                                                                                                                               |
+| roomIds              | Selected existing room IDs, string[].                                                                                                                                                                                                   |
+| interviewers         | All existing interviewers, ordered by ID: { id, name, positionIds: string[], availability: { start, end }[] }. Assignments and availability are campaign-scoped. Omitted interviewers in a PUT have empty assignments and availability. |
+| rooms                | Read-only existing-room catalogue ordered by ID: { id, name, availability: { start, end }[] }.                                                                                                                                          |
+| positions            | Read-only campaign position catalogue ordered by department/position array order: { id, title }[].                                                                                                                                      |
 
 Never include account credentials, applicant records, screening notes, draft schedule assignments or results. Names come from the catalogue, not from PUT. Return all catalogue records even when no room/interviewer is selected; in empty mock mode every array is recursively emptied.
 
@@ -23,13 +23,13 @@ Never include account credentials, applicant records, screening notes, draft sch
 
 PUT replaces the complete campaign setup atomically. All five properties below are required; unknown properties, nulls and incomplete objects return 400. GET has no body. GET remains available after confirmation.
 
-| Field | Type and validation |
-| --- | --- |
-| interviewDate | Real YYYY-MM-DD; after closesOn when closesOn is set. |
+| Field           | Type and validation                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| interviewDate   | Real YYYY-MM-DD; after closesOn when closesOn is set.                                                      |
 | interviewWindow | Exactly { start: HH:mm, end: HH:mm }; local same-day times, start < end, window length >= durationMinutes. |
-| durationMinutes | Integer enum 15, 20, 30. |
-| roomIds | Array of unique existing room IDs; [] is allowed. |
-| interviewers | Array of unique existing interviewer entries with exactly { id, positionIds, availability }. May be []. |
+| durationMinutes | Integer enum 15, 20, 30.                                                                                   |
+| roomIds         | Array of unique existing room IDs; [] is allowed.                                                          |
+| interviewers    | Array of unique existing interviewer entries with exactly { id, positionIds, availability }. May be [].    |
 
 Each interviewer positionIds is an array of unique IDs from this campaign. Each availability is an array of { start, end }; start < end, duplicate/overlapping ranges for one interviewer are invalid. Ranges may extend outside interviewWindow, so narrowing the window never invalidates saved availability; scheduling uses only the part inside the window. Adjacent ranges are allowed and merged when checking appointment coverage. Empty positionIds/availability are allowed for incomplete setup. Availability length need not be a multiple of duration. Selected rooms need not cover the entire window; scheduling must check their catalogue availability for each assignment. PUT cannot create/remove catalogue people or rooms, edit names, or create positions.
 
@@ -43,15 +43,15 @@ A Published campaign must still meet C3's field requirements after setup edits. 
 
 ## Errors and mock modes
 
-| Status | Code | Applies to / condition |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | GET/PUT unknown query; PUT malformed JSON, invalid fields, types or references. |
-| 401 | UNAUTHENTICATED | GET/PUT missing or invalid token. |
-| 403 | FORBIDDEN | GET/PUT authenticated non-Executive. |
-| 404 | CAMPAIGN_NOT_FOUND | GET/PUT unknown campaign after role checks. |
-| 409 | CAMPAIGN_LOCKED | PUT campaign schedule already Confirmed. |
-| 409 | REFERENCED_DATA_LOCKED | PUT attempts to change interview date with applications. |
-| 500 | MOCK_UNAVAILABLE | GET/PUT simulated error mode. |
+| Status | Code                   | Applies to / condition                                                          |
+| ------ | ---------------------- | ------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED      | GET/PUT unknown query; PUT malformed JSON, invalid fields, types or references. |
+| 401    | UNAUTHENTICATED        | GET/PUT missing or invalid token.                                               |
+| 403    | FORBIDDEN              | GET/PUT authenticated non-Executive.                                            |
+| 404    | CAMPAIGN_NOT_FOUND     | GET/PUT unknown campaign after role checks.                                     |
+| 409    | CAMPAIGN_LOCKED        | PUT campaign schedule already Confirmed.                                        |
+| 409    | REFERENCED_DATA_LOCKED | PUT attempts to change interview date with applications.                        |
+| 500    | MOCK_UNAVAILABLE       | GET/PUT simulated error mode.                                                   |
 
 Use the README error envelope with fieldErrors and applicationIds always present; empty collections when not applicable. Invalid JSON has empty fieldErrors. Auth/role checks precede resource lookup; confirmation lock precedes PUT validation. Every refusal leaves configuration and schedule unchanged. Normal/slow schemas are identical (about 150 ms / 2 s); error mode returns 500 and writes nothing; empty mode recursively empties response arrays and has no count fields. The runner applies simulated failure before route checks.
 
@@ -631,9 +631,9 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
-| 2026-11-27 | Defined Executive setup read/full replacement, catalogues, validation, campaign-scoped assignments, stable applicant availability after submissions, Draft rechecks and confirmed locks before implementation. Added ordered examples preserving the seed's draft blockers. |
-| 2026-11-28 | Clarified that a deselected room remains on its conflicting Draft row for C8 to save and repair. Added the cross-resource example for overlapping dates and first publication after the preceding intake closes. |
+| Date       | Change and reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-27 | Defined Executive setup read/full replacement, catalogues, validation, campaign-scoped assignments, stable applicant availability after submissions, Draft rechecks and confirmed locks before implementation. Added ordered examples preserving the seed's draft blockers.                                                                                                                                                                                                                                                                                                                                                     |
+| 2026-11-28 | Clarified that a deselected room remains on its conflicting Draft row for C8 to save and repair. Added the cross-resource example for overlapping dates and first publication after the preceding intake closes.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 2026-11-29 | Removed the rule that interviewer availability must lie inside interviewWindow, so narrowing the window in C8 no longer refuses saved availability; scheduling already checks the window per assignment. Stated that no slots are added after applications exist and added an example of the interview-date lock with its field error and application IDs. Removed the second-campaign PATCH, publication and public reads: they made the public collection return the test campaign for the rest of the checker run, and simultaneous campaigns are out of scope. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
-| 2026-11-29 | Documented the C4 save required before removing or changing the ID of a position still assigned to interviewers in C3. |
+| 2026-11-29 | Documented the C4 save required before removing or changing the ID of a position still assigned to interviewers in C3.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |

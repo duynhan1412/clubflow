@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createApiClient } from '../api/client.js';
 
 const TOKEN_KEY = 'clubflow.token';
@@ -44,7 +52,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const api = useMemo(
-    () => createApiClient({ getToken: () => tokenRef.current, onUnauthorized: clearSession }),
+    () =>
+      createApiClient({
+        getToken: () => tokenRef.current,
+        onUnauthorized: clearSession,
+      }),
     [clearSession],
   );
   // Sign-in never carries a stale token, so a refused sign-in cannot end another session.
@@ -53,15 +65,25 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!tokenRef.current) return undefined;
     let active = true;
-    setState((current) => ({ ...current, status: 'checking', sessionError: null }));
+    setState((current) => ({
+      ...current,
+      status: 'checking',
+      sessionError: null,
+    }));
     api.get('/api/session').then(
       (response) => {
-        if (active) setState({ status: 'signedIn', user: response.user, sessionError: null });
+        if (active)
+          setState({
+            status: 'signedIn',
+            user: response.user,
+            sessionError: null,
+          });
       },
       (error) => {
         if (!active) return;
         // 401 already cleared the session through onUnauthorized; keep the token for other failures.
-        if (error.status !== 401) setState({ status: 'checking', user: null, sessionError: error });
+        if (error.status !== 401)
+          setState({ status: 'checking', user: null, sessionError: error });
       },
     );
     return () => {
@@ -69,11 +91,17 @@ export function AuthProvider({ children }) {
     };
   }, [api, restoreAttempt]);
 
-  const retrySession = useCallback(() => setRestoreAttempt((value) => value + 1), []);
+  const retrySession = useCallback(
+    () => setRestoreAttempt((value) => value + 1),
+    [],
+  );
 
   const signIn = useCallback(
     async (email, password) => {
-      const response = await publicApi.post('/api/session', { email, password });
+      const response = await publicApi.post('/api/session', {
+        email,
+        password,
+      });
       tokenRef.current = response.token;
       storeToken(response.token);
       setState({ status: 'signedIn', user: response.user, sessionError: null });

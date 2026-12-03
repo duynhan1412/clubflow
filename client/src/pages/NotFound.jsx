@@ -32,7 +32,10 @@ export function RouteError() {
     <ShellMain>
       <div className="app-stack">
         <PageHeader title="Trang gặp sự cố" eyebrow="Lỗi hiển thị">
-          <p>Không thể hiển thị trang này. Vui lòng tải lại hoặc quay về trang chủ.</p>
+          <p>
+            Không thể hiển thị trang này. Vui lòng tải lại hoặc quay về trang
+            chủ.
+          </p>
         </PageHeader>
         {error?.message ? <p className="app-muted">{error.message}</p> : null}
         <HomeLink />

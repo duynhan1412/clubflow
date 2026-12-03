@@ -41,12 +41,12 @@ Use 400 for malformed requests and invalid fields, 404 for resources that are mi
 
 Start the runner with `node mock/server.mjs`. It reads `PORT` (default 3001) and `MOCK_MODE` (default `normal`) from the environment. Restart the runner to change modes. Vite forwards `/api` to `http://localhost:3001` in both development and preview.
 
-| Mode | Behavior |
-| --- | --- |
-| `normal` | Return the ordinary response after about 150 ms. |
-| `slow` | Return the ordinary response after about 2 seconds. |
-| `error` | Return 500 with the shared error shape and code `MOCK_UNAVAILABLE` for every request except sign-in. Apply no writes on simulated failures. |
-| `empty` | Return every JSON list as `[]`, including lists inside objects. Keep single objects available and report zero counts for emptied lists. |
+| Mode     | Behavior                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `normal` | Return the ordinary response after about 150 ms.                                                                                            |
+| `slow`   | Return the ordinary response after about 2 seconds.                                                                                         |
+| `error`  | Return 500 with the shared error shape and code `MOCK_UNAVAILABLE` for every request except sign-in. Apply no writes on simulated failures. |
+| `empty`  | Return every JSON list as `[]`, including lists inside objects. Keep single objects available and report zero counts for emptied lists.     |
 
 Retry reissues the failed request without reloading the page after the mock is restarted in normal mode. The runner keeps changes in memory, resets them at startup and logs method, path and status for each request.
 
@@ -54,37 +54,37 @@ Retry reissues the failed request without reloading the page after the mock is r
 
 Each row is one full method and path. The status column distinguishes initial documented contracts from proposed resources. Keep the table and examples in sync as feature owners add them.
 
-| Method | Path | Access | Contract file | Feature | Status |
-| --- | --- | --- | --- | --- | --- |
-| GET | `/api/campaigns` | Public | `02-campaigns.md` | C1 | Initial contract |
-| GET | `/api/campaigns/:campaignId` | Public | `02-campaigns.md` | C1 | Initial contract |
-| POST | `/api/session` | Public | `01-session.md` | C2 | Initial contract |
-| GET | `/api/session` | Signed in | `01-session.md` | C2 | Initial contract |
-| DELETE | `/api/session` | Signed in | `01-session.md` | C2 | Initial contract |
-| POST | `/api/executive/campaigns` | Executive | `02-campaigns.md` | C3 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId` | Executive | `02-campaigns.md` | C3 | Initial contract |
-| PATCH | `/api/executive/campaigns/:campaignId` | Executive | `02-campaigns.md` | C3 | Initial contract |
-| POST | `/api/executive/campaigns/:campaignId/publish` | Executive | `02-campaigns.md` | C3 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId/interview-setup` | Executive | `03-interview-setup.md` | C4 | Initial contract |
-| PUT | `/api/executive/campaigns/:campaignId/interview-setup` | Executive | `03-interview-setup.md` | C4 | Initial contract |
-| POST | `/api/campaigns/:campaignId/applications` | Applicant | `04-applications.md` | C5 | Initial contract |
-| GET | `/api/me/applications` | Applicant, own records | `04-applications.md` | C6 | Initial contract |
-| GET | `/api/me/applications/:applicationId` | Applicant, own record | `04-applications.md` | C6 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId/applications` | Executive | `04-applications.md` | C7 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId/applications/export` | Executive | `04-applications.md` | C7 | Initial contract |
-| GET | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Initial contract |
-| PATCH | `/api/executive/applications/:applicationId` | Executive | `04-applications.md` | C7 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId/schedule` | Executive | `05-schedules.md` | C8 | Initial contract |
-| PUT | `/api/executive/campaigns/:campaignId/schedule` | Executive | `05-schedules.md` | C8 | Initial contract |
-| POST | `/api/executive/campaigns/:campaignId/schedule/generate` | Executive | `05-schedules.md` | C8 | Initial contract |
-| GET | `/api/executive/campaigns/:campaignId/schedule/export` | Executive | `05-schedules.md` | C8 | Initial contract |
-| POST | `/api/executive/campaigns/:campaignId/schedule/confirm` | Executive | `05-schedules.md` | C9 | Initial contract |
-| GET | `/api/me/interviews` | Interviewer, assigned confirmed interviews | `06-interviews.md` | C10 | Initial contract |
-| PUT | `/api/me/interviews/:applicationId/assessment` | Interviewer, assigned confirmed interview | `06-interviews.md` | C10 | Initial contract |
-| GET | `/api/applications/:applicationId/cv` | Executive or assigned Interviewer after confirmation | `04-applications.md` | C7/C10 | Initial contract |
-| PUT | `/api/executive/applications/:applicationId/result` | Executive | `07-results.md` | C11 | Initial contract |
-| POST | `/api/executive/campaigns/:campaignId/results/publish` | Executive | `07-results.md` | C11 | Initial contract |
-| GET | `/api/me/notifications` | Applicant, own notifications | `08-notifications.md` | C11 | Initial contract |
+| Method | Path                                                       | Access                                               | Contract file           | Feature | Status           |
+| ------ | ---------------------------------------------------------- | ---------------------------------------------------- | ----------------------- | ------- | ---------------- |
+| GET    | `/api/campaigns`                                           | Public                                               | `02-campaigns.md`       | C1      | Initial contract |
+| GET    | `/api/campaigns/:campaignId`                               | Public                                               | `02-campaigns.md`       | C1      | Initial contract |
+| POST   | `/api/session`                                             | Public                                               | `01-session.md`         | C2      | Initial contract |
+| GET    | `/api/session`                                             | Signed in                                            | `01-session.md`         | C2      | Initial contract |
+| DELETE | `/api/session`                                             | Signed in                                            | `01-session.md`         | C2      | Initial contract |
+| POST   | `/api/executive/campaigns`                                 | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId`                     | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
+| PATCH  | `/api/executive/campaigns/:campaignId`                     | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
+| POST   | `/api/executive/campaigns/:campaignId/publish`             | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId/interview-setup`     | Executive                                            | `03-interview-setup.md` | C4      | Initial contract |
+| PUT    | `/api/executive/campaigns/:campaignId/interview-setup`     | Executive                                            | `03-interview-setup.md` | C4      | Initial contract |
+| POST   | `/api/campaigns/:campaignId/applications`                  | Applicant                                            | `04-applications.md`    | C5      | Initial contract |
+| GET    | `/api/me/applications`                                     | Applicant, own records                               | `04-applications.md`    | C6      | Initial contract |
+| GET    | `/api/me/applications/:applicationId`                      | Applicant, own record                                | `04-applications.md`    | C6      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId/applications`        | Executive                                            | `04-applications.md`    | C7      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId/applications/export` | Executive                                            | `04-applications.md`    | C7      | Initial contract |
+| GET    | `/api/executive/applications/:applicationId`               | Executive                                            | `04-applications.md`    | C7      | Initial contract |
+| PATCH  | `/api/executive/applications/:applicationId`               | Executive                                            | `04-applications.md`    | C7      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId/schedule`            | Executive                                            | `05-schedules.md`       | C8      | Initial contract |
+| PUT    | `/api/executive/campaigns/:campaignId/schedule`            | Executive                                            | `05-schedules.md`       | C8      | Initial contract |
+| POST   | `/api/executive/campaigns/:campaignId/schedule/generate`   | Executive                                            | `05-schedules.md`       | C8      | Initial contract |
+| GET    | `/api/executive/campaigns/:campaignId/schedule/export`     | Executive                                            | `05-schedules.md`       | C8      | Initial contract |
+| POST   | `/api/executive/campaigns/:campaignId/schedule/confirm`    | Executive                                            | `05-schedules.md`       | C9      | Initial contract |
+| GET    | `/api/me/interviews`                                       | Interviewer, assigned confirmed interviews           | `06-interviews.md`      | C10     | Initial contract |
+| PUT    | `/api/me/interviews/:applicationId/assessment`             | Interviewer, assigned confirmed interview            | `06-interviews.md`      | C10     | Initial contract |
+| GET    | `/api/applications/:applicationId/cv`                      | Executive or assigned Interviewer after confirmation | `04-applications.md`    | C7/C10  | Initial contract |
+| PUT    | `/api/executive/applications/:applicationId/result`        | Executive                                            | `07-results.md`         | C11     | Initial contract |
+| POST   | `/api/executive/campaigns/:campaignId/results/publish`     | Executive                                            | `07-results.md`         | C11     | Initial contract |
+| GET    | `/api/me/notifications`                                    | Applicant, own notifications                         | `08-notifications.md`   | C11     | Initial contract |
 
 The C3 UI can preview current form values without a separate endpoint. The C7 contract must cover filters, statistics, pagination and export.
 
@@ -148,29 +148,29 @@ For deterministic examples, the mock runner may read `MOCK_DATE` (`YYYY-MM-DD`, 
 
 ### Demo account mapping
 
-| Alias for `FRONTEND.md` and checker | Fixture account ID | Role or assignment |
-| --- | --- | --- |
-| `exec` | `executive-1` | Executive |
-| `studentA` | `applicant-1` | Applicant, owner of A01 and A02 |
-| `int-content` | `interviewer-1` | Đặng Thu Hà, qualified for `pos-content` |
-| `int-comms` | `interviewer-2` | Võ Quốc Khánh, qualified for `pos-communications` and assigned to A02 in the seed |
+| Alias for `FRONTEND.md` and checker | Fixture account ID | Role or assignment                                                                |
+| ----------------------------------- | ------------------ | --------------------------------------------------------------------------------- |
+| `exec`                              | `executive-1`      | Executive                                                                         |
+| `studentA`                          | `applicant-1`      | Applicant, owner of A01 and A02                                                   |
+| `int-content`                       | `interviewer-1`    | Đặng Thu Hà, qualified for `pos-content`                                          |
+| `int-comms`                         | `interviewer-2`    | Võ Quốc Khánh, qualified for `pos-communications` and assigned to A02 in the seed |
 
 The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for A02 and A05. A02 keeps its application ID, applicant and seeded interviewer. A05 remains Rejected. This position is called Sự kiện in the PA#2 snapshot. Copy the PA#3 fixture's `accounts[].alias` values into the Demo accounts table in `FRONTEND.md` and use them in checker requests.
 
 ## Changes
 
-| Date | Change |
-| --- | --- |
-| 2026-11-26 | Proposed shared authorization, error format, mock mode selection, route map and seed conventions. |
-| 2026-11-26 | Updated endpoint rows and example rules for the official checker. Aligned validation errors, mock modes and demo token lifetime with the PA#3 rubric. |
-| 2026-11-27 | Documented the shared handler boundary, session and duplicate submission responses, scheduling inputs and confirmed views, demo account mapping and checker scenario so both owners can draft compatible resource contracts. |
-| 2026-11-27 | Specified route registration and JSON, CSV and PDF responses. Updated the PA#3 demo account and position mapping to match the rubric's Communications example. |
-| 2026-11-27 | Located fixtures under `mock/data/seed.mjs` while preserving the `mock/data.mjs` import. Distinguished internal store records from resource responses; preserved the seed's business data and intentional draft blockers. |
-| 2026-11-27 | Added initial C1/C3 and C4 resource contracts and route status. Recorded response views, Draft coexistence, constrained Published edits, full setup replacement and checker ordering before implementation. |
-| 2026-11-27 | Added the initial C8/C9 schedule contract and marked its five routes documented. Specified complete Draft saves, response labels/summary, generation order, confirmation gates/locks and the ordered cross-resource checker scenario before implementation. |
-| 2026-11-28 | Adopted non-overlapping campaign intakes with continued access to closed campaigns. Allowed Draft saves with a deselected catalogue room so unrelated edits can be preserved. Updated the shared checker scenario for both rules. |
+| Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-26 | Proposed shared authorization, error format, mock mode selection, route map and seed conventions.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2026-11-26 | Updated endpoint rows and example rules for the official checker. Aligned validation errors, mock modes and demo token lifetime with the PA#3 rubric.                                                                                                                                                                                                                                                                                                                                             |
+| 2026-11-27 | Documented the shared handler boundary, session and duplicate submission responses, scheduling inputs and confirmed views, demo account mapping and checker scenario so both owners can draft compatible resource contracts.                                                                                                                                                                                                                                                                      |
+| 2026-11-27 | Specified route registration and JSON, CSV and PDF responses. Updated the PA#3 demo account and position mapping to match the rubric's Communications example.                                                                                                                                                                                                                                                                                                                                    |
+| 2026-11-27 | Located fixtures under `mock/data/seed.mjs` while preserving the `mock/data.mjs` import. Distinguished internal store records from resource responses; preserved the seed's business data and intentional draft blockers.                                                                                                                                                                                                                                                                         |
+| 2026-11-27 | Added initial C1/C3 and C4 resource contracts and route status. Recorded response views, Draft coexistence, constrained Published edits, full setup replacement and checker ordering before implementation.                                                                                                                                                                                                                                                                                       |
+| 2026-11-27 | Added the initial C8/C9 schedule contract and marked its five routes documented. Specified complete Draft saves, response labels/summary, generation order, confirmation gates/locks and the ordered cross-resource checker scenario before implementation.                                                                                                                                                                                                                                       |
+| 2026-11-28 | Adopted non-overlapping campaign intakes with continued access to closed campaigns. Allowed Draft saves with a deselected catalogue room so unrelated edits can be preserved. Updated the shared checker scenario for both rules.                                                                                                                                                                                                                                                                 |
 | 2026-11-29 | Review by Tạ Đức Dũng, pending Nhân's agreement. Moved interviewer qualifications and availability into `campaign.interviewers` so a C4 write to one campaign cannot change another, and pinned the stored schedule row shape with derived status/reason. Passed `mode` to handlers for empty-mode counts. Recorded the interview-date product-owner decision. Kept contract-draft as a Draft so the public collection stays on fall-2026, and fixed the application count that 04 leaves for 05. |
-| 2026-11-29 | Required a Published campaign for schedule confirmation. Documented the campaignStatus error and the cross-resource checker scenario for an unpublished campaign with a saved Draft schedule. |
-| 2026-11-29 | Recorded the C3/C4 decision to remove interviewer assignments in C4 before removing or changing a referenced position ID in C3. |
-| 2026-11-29 | Marked direct-call C8/C9 handlers complete; the shared HTTP runner remains pending. |
-| 2026-11-30 | Added the C2, C5–C7, C10 and C11 resource contracts (01, 04, 06, 07, 08) and marked every route as an initial contract. Added request `headers` and the multipart `{ fields, files }` body to the handler context for C5 uploads and the mock-only date header. |
+| 2026-11-29 | Required a Published campaign for schedule confirmation. Documented the campaignStatus error and the cross-resource checker scenario for an unpublished campaign with a saved Draft schedule.                                                                                                                                                                                                                                                                                                     |
+| 2026-11-29 | Recorded the C3/C4 decision to remove interviewer assignments in C4 before removing or changing a referenced position ID in C3.                                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-11-29 | Marked direct-call C8/C9 handlers complete; the shared HTTP runner remains pending.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2026-11-30 | Added the C2, C5–C7, C10 and C11 resource contracts (01, 04, 06, 07, 08) and marked every route as an initial contract. Added request `headers` and the multipart `{ fields, files }` body to the handler context for C5 uploads and the mock-only date header.                                                                                                                                                                                                                                   |

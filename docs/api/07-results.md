@@ -22,16 +22,16 @@ Executive only. No request body. Publishes every recorded, unpublished result in
 
 ## Errors and mock modes
 
-| Status | Code | When |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON, unknown properties, a body on publish, or `result` not Pass/Fail. |
-| 401 | UNAUTHENTICATED | Missing or invalid token. |
-| 403 | FORBIDDEN | Not an Executive. |
-| 404 | APPLICATION_NOT_FOUND / CAMPAIGN_NOT_FOUND | Unknown ID. |
-| 409 | SCHEDULE_NOT_CONFIRMED | The campaign schedule is not Confirmed. |
-| 409 | APPLICATION_NOT_SHORTLISTED | The application was not Shortlisted. |
-| 409 | RESULT_ALREADY_PUBLISHED | The result was already published. |
-| 500 | MOCK_UNAVAILABLE | Simulated error mode; nothing is written. |
+| Status | Code                                       | When                                                                            |
+| ------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED                          | Invalid JSON, unknown properties, a body on publish, or `result` not Pass/Fail. |
+| 401    | UNAUTHENTICATED                            | Missing or invalid token.                                                       |
+| 403    | FORBIDDEN                                  | Not an Executive.                                                               |
+| 404    | APPLICATION_NOT_FOUND / CAMPAIGN_NOT_FOUND | Unknown ID.                                                                     |
+| 409    | SCHEDULE_NOT_CONFIRMED                     | The campaign schedule is not Confirmed.                                         |
+| 409    | APPLICATION_NOT_SHORTLISTED                | The application was not Shortlisted.                                            |
+| 409    | RESULT_ALREADY_PUBLISHED                   | The result was already published.                                               |
+| 500    | MOCK_UNAVAILABLE                           | Simulated error mode; nothing is written.                                       |
 
 All errors use the README envelope. Empty mode returns `publishedApplicationIds: []` and `notificationsCreated: 0` in the response only; the write still uses real data.
 
@@ -328,6 +328,6 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C11 result contract before the mock handlers and UI: per-application Pass/Fail for Shortlisted applications after confirmation, one-shot publication that creates notifications, and refusal to change published results. |

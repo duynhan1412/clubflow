@@ -1,8 +1,8 @@
-# ClubFlow PA#3 implementation brief
+# ClubFlow implementation brief
 
-## Prompts already sent
+## PA#3 prompts
 
-These prompts are recorded verbatim in order. Append each implementation prompt here when it is actually sent. Record what changed and how it was checked in `AI-LOG.md`.
+Record the original wording of prompts here in chronological order. Record the work and checks in `AI-LOG.md`.
 
 ### 2026-11-25 · Tạ Đức Dũng · Task planning
 
@@ -149,6 +149,10 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > Triển khai UI C1/C3/C4 trong `client/` theo `AGENTS.md`, dùng prototype PA#2 làm tham chiếu giao diện và `docs/api/02-campaigns.md`, `docs/api/03-interview-setup.md` làm nguồn contract.
 
+### 2026-11-29 - C1/C3/C4 UI review request
+
+> kiểm tra UI C1/C3/C4 theo prototype PA2
+
 ### 2026-11-29 · C1/C3/C4 prototype comparison and safeguards
 
 > Sửa và đối chiếu prototype PA#2 tại index.html, schedule.html và styles.css.
@@ -169,6 +173,84 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 > **[P2] C4 ghép lỗi API sai checkbox:** dùng index danh mục thay vì index mảng đã chọn; có thể đánh dấu nhầm phòng hoặc vị trí.
 >
 > Điều chỉnh nhận xét trước: link `href` bỏ qua hộp thoại React Router, nhưng **vẫn có cảnh báo `beforeunload`**; chưa đủ cơ sở coi đây là lỗi mất dữ liệu.
+
+### 2026-11-30 · C8/C9 schedule UI
+
+> Triển khai UI C8/C9 của Nhân trong `client/` theo `AGENTS.md` và `docs/api/05-schedules.md`. Dùng `schedule.html` của PA#2 làm tham chiếu giao diện. Hoàn thành màn hình lịch nháp và luồng xác nhận, tích hợp với C4 và nền React/API client của Dũng.
+>
+> Nếu nền chung chưa sẵn sàng, làm trước các component thuộc phạm vi Nhân và ghi rõ điểm tích hợp còn chờ. Giữ nguyên contract, mock và các file Dũng sở hữu. Khi chạy được app, kiểm tra luồng sửa lịch → bị chặn xác nhận → sửa lỗi → xác nhận thành công → chỉ đọc. Báo rõ phần đã xác minh. Không commit, push hoặc mở PR.
+
+### 2026-11-30 - C8/C9 UI review request
+
+> kiểm tra UI C8/C9
+
+### 2026-11-30 · C8/C9 review follow-up
+
+> **[P2] Ẩn lỗi chi tiết API:** chỉ render lỗi `rows.<index>.*`, bỏ qua `rows`, `interviewDate`, `schedule`… Người dùng có thể không biết nguyên nhân lưu/xác nhận thất bại.
+>
+> **[P2] “Gán khung giờ” lưu luôn các đơn khác:** sửa A01 rồi gán A04 sẽ gửi toàn bộ bản nháp, lưu cả A01 dù chưa bấm “Lưu thay đổi”.
+>
+> **[P2] Tạo lại ghi đè lịch đã chỉnh:** thao tác thay toàn bộ lịch đã lưu ngay, thiếu cảnh báo hoặc xác nhận thay thế.
+>
+> **Chưa xác minh trên trình duyệt:** checkout thiếu nền Vite/router/package và mock runner, nên chưa kiểm tra được 360/768/1280 px hay luồng xác nhận thực tế.
+
+### 2026-11-30 - C8/C9 UI re-review request
+
+> kiểm tra lại
+
+### 2026-11-30 · Tạ Đức Dũng · Remaining C2/C5–C7/C10/C11 work and integration
+
+> (screenshot of Nhân's chat message, no typed text) "t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"
+
+> (answers to the assistant's form) scope: do all of Dũng's remaining work, integrate Nhân's modules, plus a short PR #3 review; commits: commit in contract → mock → UI order on `pa3/dung-frontend` and push, no merge; contract checker path: not available.
+
+### 2026-11-30 · Tạ Đức Dũng · Submission readiness and Nhân's remaining tasks
+
+> đủ để nộp bài chưa
+
+> nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi
+
+## PA#4 and PA#5 prompts
+
+### 2026-12-02 · Tạ Đức Dũng · Rubric review and task planning
+
+> sắp tới tôi sẽ phải vấn đáp pa4 và pa5, chia việc cho bọn tôi làm với nhé
+
+> bạn thấy được pa4 và pa5 yêu cầu làm gì không
+
+> Đọc PA4 trước đi, xong rồi thì bảo tôi gửi PA5
+
+> PA5 đây
+
+> lên plan chia việc cho tôi và Nhân, sau đó push lên github đi
+
+> mới chia cho pa4 thôi à
+
+### 2026-12-02 · CI contract review, setup and audit
+
+> đọc các contract, lên ý tưởng dựng gateway ci
+
+> dựng format và lint trước, không commit và push
+
+> kiểm tra ci dựng hiện tại đã phù hợp với contract và các task của nhân chưa
+
+### 2026-12-03 · Prompt log synchronization
+
+> đưa các log ai ghi prompt vào brief.md, theo thứ tự thời gian
+
+> gộp các log cùng một đầu việc vào chung một mục. Cột **“Asked for”** chỉ ghi ngắn gọn mình đã yêu cầu gì, không chép nguyên văn prompt.
+>
+> Cụ thể, thay vì viết nguyên prompt vào **“Asked for”**, tìm các mục cùng chủ đề hoặc cùng task rồi gộp lại thành một mục duy nhất với phần **“Asked for”** mô tả ngắn yêu cầu.
+
+### 2026-12-03 · Format and lint checks
+
+> kiểm tra các format check và lint cho các file
+
+> sửa tệp định dạng prettier
+
+> push lên
+
+> giải thích từng file, tại sao lại báo lỗi lint, khi push lên thì ci không còn báo lỗi lint
 
 ## Handoff for future implementation prompts
 
@@ -211,42 +293,3 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 2. Start the mock in `normal`, `slow`, `error` and `empty` via `MOCK_MODE`. Check loading, visible errors, Retry after restart, empty list messages and zero counts. Use the request log to check repeated requests and compare the frontend's request paths with the contract.
 3. Open and reload every browser route listed in `FRONTEND.md` directly on the production preview. Check 360, 768 and 1280 px with no page overflow or clipping. Check long Vietnamese names, 44 px standalone controls at 360 px, visible keyboard focus, meaningful landmarks, one logical `h1`, ordered headings, labelled inputs and links versus buttons. Validate the rendered HTML of the main screens in the W3C checker.
 4. Run the Classroom contract checker against a fresh normal-mode mock. Build a fresh `client/dist/` and check the preview with external network access off. Record actual results and remaining gaps in `AI-LOG.md`, `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md`.
-### 2026-11-29 - C1/C3/C4 UI review request
-
-> kiểm tra UI C1/C3/C4 theo prototype PA2
-
-### 2026-11-30 · C8/C9 schedule UI
-
-> Triển khai UI C8/C9 của Nhân trong `client/` theo `AGENTS.md` và `docs/api/05-schedules.md`. Dùng `schedule.html` của PA#2 làm tham chiếu giao diện. Hoàn thành màn hình lịch nháp và luồng xác nhận, tích hợp với C4 và nền React/API client của Dũng.
->
-> Nếu nền chung chưa sẵn sàng, làm trước các component thuộc phạm vi Nhân và ghi rõ điểm tích hợp còn chờ. Giữ nguyên contract, mock và các file Dũng sở hữu. Khi chạy được app, kiểm tra luồng sửa lịch → bị chặn xác nhận → sửa lỗi → xác nhận thành công → chỉ đọc. Báo rõ phần đã xác minh. Không commit, push hoặc mở PR.
-
-### 2026-11-30 · C8/C9 review follow-up
-
-> **[P2] Ẩn lỗi chi tiết API:** chỉ render lỗi `rows.<index>.*`, bỏ qua `rows`, `interviewDate`, `schedule`… Người dùng có thể không biết nguyên nhân lưu/xác nhận thất bại.
->
-> **[P2] “Gán khung giờ” lưu luôn các đơn khác:** sửa A01 rồi gán A04 sẽ gửi toàn bộ bản nháp, lưu cả A01 dù chưa bấm “Lưu thay đổi”.
->
-> **[P2] Tạo lại ghi đè lịch đã chỉnh:** thao tác thay toàn bộ lịch đã lưu ngay, thiếu cảnh báo hoặc xác nhận thay thế.
->
-> **Chưa xác minh trên trình duyệt:** checkout thiếu nền Vite/router/package và mock runner, nên chưa kiểm tra được 360/768/1280 px hay luồng xác nhận thực tế.
-
-### 2026-11-30 - C8/C9 UI review request
-
-> kiểm tra UI C8/C9
-
-### 2026-11-30 - C8/C9 UI re-review request
-
-> kiểm tra lại
-
-### 2026-11-30 · Tạ Đức Dũng · Remaining C2/C5–C7/C10/C11 work and integration
-
-> (screenshot of Nhân's chat message, no typed text) "t vua tao pr / m coi voi lam not di / 10h toi nay nop a / Khan truong"
-
-> (answers to the assistant's form) scope: do all of Dũng's remaining work, integrate Nhân's modules, plus a short PR #3 review; commits: commit in contract → mock → UI order on `pa3/dung-frontend` and push, no merge; contract checker path: not available.
-
-### 2026-11-30 · Tạ Đức Dũng · Submission readiness and Nhân's remaining tasks
-
-> đủ để nộp bài chưa
-
-> nhân bảo tôi làm luôn việc của nhân, nên bạn làm luôn đi

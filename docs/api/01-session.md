@@ -14,10 +14,10 @@ Demo credentials are listed in the `Demo accounts` table of [`FRONTEND.md`](../.
 
 Public. Request `{ email: string, password: string }`, both required non-empty strings; no other properties. Email matching is case-insensitive after trimming. Returns 200 `{ token: string, user: SessionUser }`.
 
-| Status | Code | When |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON, missing/blank/non-string `email` or `password`, or unknown properties. Field paths `email`, `password`. |
-| 401 | INVALID_CREDENTIALS | No account matches the email and password. `fieldErrors` is empty so the UI does not reveal which value was wrong. |
+| Status | Code                | When                                                                                                                  |
+| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED   | Invalid JSON, missing/blank/non-string `email` or `password`, or unknown properties. Field paths `email`, `password`. |
+| 401    | INVALID_CREDENTIALS | No account matches the email and password. `fieldErrors` is empty so the UI does not reveal which value was wrong.    |
 
 Sign-in is exempt from simulated `error` mode so a signed-in user can reach the Retry states of other screens. In `slow` mode it is delayed like every other request.
 
@@ -178,6 +178,6 @@ HTTP/1.1 204 No Content
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C2 contract before the mock handler and UI: email/password sign-in, safe user record, stateless restart-safe demo token, sign-out acknowledgement, client-side return path and role homes. |

@@ -815,28 +815,45 @@ Checks: Browser re-check after the fixes: the draft save stays on `/executive/ca
 
 ## PA#4
 
-### 2026-12-02 - reading the PA#4/PA#5 rubrics and dividing the work (Tạ Đức Dũng — 24127347)
+### 2026-12-02 - planning PA#4 and PA#5 (Tạ Đức Dũng — 24127347)
 
 Tool: Claude Code (Claude Opus 5.5).
 
-Asked for: `sắp tới tôi sẽ phải vấn đáp pa4 và pa5, chia việc cho bọn tôi làm với nhé`; `bạn thấy được pa4 và pa5 yêu cầu làm gì không`; with the Classroom screenshots and files `Đọc PA4 trước đi, xong rồi thì bảo tôi gửi PA5`, `PA5 đây`; then `lên plan chia việc cho tôi và Nhân, sau đó push lên github đi`.
+Asked for: Divide the PA#4 and PA#5 work by rubric criterion and publish the plan on GitHub.
 
 Kept: PA#3 feature ownership (Nhân C1/C3/C4/C8/C9, Dũng C2/C5–C7/C10/C11) and the contract → test → code order.
 
-Changed: Added `PA4-PA5-PLAN.md` on branch `pa4/plan`: how both milestones are marked, findings that change the work, ownership of R1–R8, S1–S5 and the BACKEND/HARNESS sections, a day-by-day schedule to 2026-12-07, working rules, incidents already on record, human gates and risks.
+Changed: Added `PA4-PA5-PLAN.md` on branch `pa4/plan`. It records how both milestones are marked, ownership of R1–R8, S1–S5 and the BACKEND and HARNESS sections, a schedule through 2026-12-07, working rules, incidents, human gates and risks. The PA#5 follow-up maps all six criteria to owners and evidence, including two incident-driven `AGENTS.md` rules, a red run for each gate and one `Tool: none` task per member.
 
 Rejected: The first plan given in chat, written from `REQUIREMENTS.md` before the rubrics were available: it assumed the contract examples run as one cumulative scenario and kept the mock-only date header, which the PA#4 marking run (fresh seed before each file, `APP_TODAY` in `.env.example`) rules out.
 
-Checks: Ran the official `contract-check.mjs` against a fresh PA#3 mock: almost every example with `{{token:…}}` failed (9 PASS) because `FRONTEND.md`'s Demo accounts header said `Alias`; with the header temporarily renamed to `Name in examples` it reported 85/85 (0 FAIL, 34 value notes); `FRONTEND.md` was restored and nothing was committed from that test. Compared the PA#2 part of `AI-LOG.md` with the PA#2 submission (`5548c61`): 4 "Asked for" lines differ since `c45433e`. Searched every commit on every branch for `.env` files, connection strings with passwords and JWT keys: none.
+Checks: Cross-checked the PA#5 criteria and points. The official checker passed 9 examples on a fresh PA#3 mock with the `Alias` column and 85/85 with `Name in examples` (34 value notes). Restored `FRONTEND.md` after the check. Compared the PA#2 log with submission commit `5548c61` and found four `Asked for` lines changed in `c45433e`. Searched all branch histories for `.env` files, password-bearing connection strings and JWT keys and found none.
 
-### 2026-12-02 - adding the PA#5 division to the plan (Tạ Đức Dũng — 24127347)
+### 2026-12-02 - designing, setting up and reviewing the CI gates
 
-Tool: Claude Code (Claude Opus 5.5).
+Tool: Codex (Classroom rubrics and checker, npm, Git and GitHub CLI).
 
-Asked for: `mới chia cho pa4 thôi à` (the plan seemed to cover only PA#4).
+Asked for: Set up format and lint locally and review CI against the contracts and Nhân's tasks.
 
-Changed: Added "PA#5 by criterion" to `PA4-PA5-PLAN.md`: for each of the six PA#5 criteria, what earns the top band and what Nhân and Dũng each do, including the two incident-driven `AGENTS.md` lines, the red run each gate needs, one `Tool: none` task per member and the `HARNESS.md` section owners.
+Changed: Added root npm tooling, the lockfile, Prettier and ESLint configuration, and independent format and lint jobs on push and pull request. The source files provide the starting baseline. The proposed HTTP contract gate calls for resetting the database and upload directory for each PA#4 file and aggregating endpoint coverage because the Classroom checker omits the global assertion in per-file runs. Backend tests, PostgreSQL and contract replay were pending at the time of the review. The work stayed local without a commit or push.
 
-Rejected: Nothing.
+Checks:
 
-Checks: Re-read the PA#5 rubric criteria and points against the new table.
+- Clean installation with `npm ci --ignore-scripts` passed. Format failed on 57 existing files and lint reported five unused variables or assignments. The new configuration files passed Prettier. In-memory checks confirmed that formatting preserves all 170 executable HTTP and shell blocks and that ESLint tracks JSX references and distinguishes browser and Node globals.
+- The Classroom checker found examples for all 29 endpoints. In the CI audit it passed 8/85 examples on a fresh normal-mode mock with the original demo table and 85/85 on a fresh mock with corrected column names in a temporary copy. The PA#3 examples share state across files, which must be addressed before running them independently for PA#4.
+- GitHub showed zero Actions runs and no branch protection or required status checks on `main`.
+
+- 2026-12-03 follow-up requested a fresh check of repository files. On `codex/pa4-ci` with Node.js 24.22.3, `npm run format:check` flagged 57 files and `npm run lint` reported five errors across four files, with zero warnings. Both commands exited with code 1. Only the prompt and work logs were updated.
+- The next request asked to fix Prettier formatting. Applied the existing configuration to the 57 flagged files. `mock/routes/schedules.mjs` needed a second pass. The final `npm run format:check` and `git diff --check` passed. All 170 executable blocks across the nine API Markdown files match the pre-format versions. ESLint still reports the same five errors.
+- The user requested a push of the formatting work. The current branch tracks `origin/codex/pa4-ci`.
+- The user asked for an explanation of each lint error and for CI to pass on push. Both GitHub Actions runs for `4c6f0b9` passed formatting and failed lint. Removed three unused assignments and one unused catalogue, and omitted the application ID from the fresh assessment view returned by the Executive detail handler without changing the response shape. Both local CI commands passed, and a direct handler check verified the Executive assessment fields and the shared view's application ID.
+
+### 2026-12-03 - synchronizing the prompt log
+
+Tool: Codex.
+
+Asked for: Record prompts in chronological order and group related AI-log entries by task.
+
+Changed: Copied nine PA#4 and PA#5 prompts into `brief.md` in their recorded order. Moved two existing PA#3 review prompts to match the order in this log and placed the PA#3 handoff after the prompt history. Consolidated the active PA#4 log into the planning, CI and prompt-log tasks.
+
+Checks: Verified the prompts against their sources, checked the chronological order, and preserved the PA#2 and PA#3 log, PA#3 prompt text and handoff. `git diff --check` passed.

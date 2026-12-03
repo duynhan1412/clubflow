@@ -1,6 +1,10 @@
 // UI helpers shared by the Executive review/results pages and the Interviewer page.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RESULT_LABELS, formatDateTime, statusBadgeClass } from '../../components/format.js';
+import {
+  RESULT_LABELS,
+  formatDateTime,
+  statusBadgeClass,
+} from '../../components/format.js';
 import './applicationUi.css';
 
 // Filter and statistics labels; badges show the contract value like the applicant pages.
@@ -21,13 +25,18 @@ export function StatusBadge({ status }) {
 }
 
 export function ResultBadge({ value }) {
-  return <span className={statusBadgeClass(value)}>{RESULT_LABELS[value] ?? value}</span>;
+  return (
+    <span className={statusBadgeClass(value)}>
+      {RESULT_LABELS[value] ?? value}
+    </span>
+  );
 }
 
 const COMMON_ERROR_MESSAGES = {
   NETWORK_ERROR: 'Không thể kết nối máy chủ. Vui lòng thử lại.',
   MOCK_UNAVAILABLE: 'Dịch vụ tạm thời không khả dụng. Vui lòng thử lại.',
-  CAMPAIGN_LOCKED: 'Lịch phỏng vấn đã được xác nhận nên dữ liệu xét duyệt đã khóa.',
+  CAMPAIGN_LOCKED:
+    'Lịch phỏng vấn đã được xác nhận nên dữ liệu xét duyệt đã khóa.',
   SCHEDULE_NOT_CONFIRMED: 'Lịch phỏng vấn chưa được xác nhận.',
   VALIDATION_FAILED: 'Vui lòng kiểm tra các trường được đánh dấu.',
   FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
@@ -36,7 +45,12 @@ const COMMON_ERROR_MESSAGES = {
 // Vietnamese message for an ApiError; per-screen overrides win over the common map.
 export function describeError(error, overrides = {}) {
   const code = error?.code;
-  return overrides[code] ?? COMMON_ERROR_MESSAGES[code] ?? error?.message ?? 'Đã xảy ra lỗi. Vui lòng thử lại.';
+  return (
+    overrides[code] ??
+    COMMON_ERROR_MESSAGES[code] ??
+    error?.message ??
+    'Đã xảy ra lỗi. Vui lòng thử lại.'
+  );
 }
 
 // Builds the object ErrorSummary expects. `fieldErrors` keys must match `field-<key>` control ids.
@@ -45,7 +59,10 @@ export function summaryError(message, fieldErrors) {
 }
 
 // Maps server field paths to local field keys and Vietnamese messages; unknown paths keep the server text.
-export function localizeFieldErrors(fieldErrors, { keys = {}, messages = {} } = {}) {
+export function localizeFieldErrors(
+  fieldErrors,
+  { keys = {}, messages = {} } = {},
+) {
   const result = {};
   for (const [path, message] of Object.entries(fieldErrors ?? {})) {
     const key = keys[path] ?? path;
@@ -77,7 +94,8 @@ export function useFocusRequest() {
 }
 
 const CV_ERROR_MESSAGES = {
-  APPLICATION_NOT_FOUND: 'Không tìm thấy CV của đơn này trong phạm vi bạn được xem.',
+  APPLICATION_NOT_FOUND:
+    'Không tìm thấy CV của đơn này trong phạm vi bạn được xem.',
 };
 
 // Opens a CV PDF through the authenticated client; a plain href would not carry the Bearer token.
@@ -91,8 +109,14 @@ export function CvButton({ api, applicationId, cvFilename }) {
     const popup = window.open('', '_blank');
     setState({ status: 'loading', error: null });
     try {
-      const blob = await api(`/api/applications/${encodeURIComponent(applicationId)}/cv`, { responseType: 'blob' });
-      const pdf = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+      const blob = await api(
+        `/api/applications/${encodeURIComponent(applicationId)}/cv`,
+        { responseType: 'blob' },
+      );
+      const pdf =
+        blob.type === 'application/pdf'
+          ? blob
+          : new Blob([blob], { type: 'application/pdf' });
       const url = URL.createObjectURL(pdf);
       if (popup && !popup.closed) {
         popup.opener = null;
@@ -114,15 +138,26 @@ export function CvButton({ api, applicationId, cvFilename }) {
 
   return (
     <div className="cv-open">
-      <button type="button" className="app-button app-button--secondary" onClick={openCv} aria-disabled={busy || undefined}>
-        {busy ? 'Đang mở CV…' : state.status === 'error' ? 'Thử mở lại CV' : 'Mở CV (PDF)'}
+      <button
+        type="button"
+        className="app-button app-button--secondary"
+        onClick={openCv}
+        aria-disabled={busy || undefined}
+      >
+        {busy
+          ? 'Đang mở CV…'
+          : state.status === 'error'
+            ? 'Thử mở lại CV'
+            : 'Mở CV (PDF)'}
       </button>
       {cvFilename ? <span className="cv-open__file">{cvFilename}</span> : null}
       <p className="cv-open__status" role="status" aria-live="polite">
         {busy ? 'Đang tải CV…' : ''}
       </p>
       {state.status === 'error' ? (
-        <p className="cv-open__error" role="alert">{describeError(state.error, CV_ERROR_MESSAGES)}</p>
+        <p className="cv-open__error" role="alert">
+          {describeError(state.error, CV_ERROR_MESSAGES)}
+        </p>
       ) : null}
     </div>
   );
@@ -142,7 +177,10 @@ export function AssessmentView({ assessment }) {
       </div>
       <div>
         <dt>Đề xuất</dt>
-        <dd>{RECOMMENDATION_LABELS[assessment.recommendation] ?? assessment.recommendation}</dd>
+        <dd>
+          {RECOMMENDATION_LABELS[assessment.recommendation] ??
+            assessment.recommendation}
+        </dd>
       </div>
       <div className="assessment-view__wide">
         <dt>Nhận xét</dt>
@@ -151,7 +189,9 @@ export function AssessmentView({ assessment }) {
       <div>
         <dt>Gửi lúc</dt>
         <dd>
-          <time dateTime={assessment.submittedAt}>{formatDateTime(assessment.submittedAt)}</time>
+          <time dateTime={assessment.submittedAt}>
+            {formatDateTime(assessment.submittedAt)}
+          </time>
         </dd>
       </div>
     </dl>
