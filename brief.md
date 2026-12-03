@@ -292,6 +292,10 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > push lên nhánh
 
+### 2026-12-03 · Trịnh Duy Nhân · PostgreSQL demo seed
+
+> tạo seed cho tài liệu database hiện tại, giải thích các quyết định
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.

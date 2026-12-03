@@ -1,6 +1,6 @@
 # ClubFlow PA#4 back end
 
-Status as of 2026-12-03. This is a design and marking guide in progress. The Express server, migrations, seed command and HTTP tests are pending.
+Status as of 2026-12-03. The PostgreSQL migrations and demo seed are available. The Express server and HTTP tests are pending.
 
 ## 1. Team
 
@@ -11,7 +11,9 @@ Status as of 2026-12-03. This is a design and marking guide in progress. The Exp
 
 ## 2. How to run it
 
-The target runtime is Node.js 22 and PostgreSQL 17. The marking sequence, once the server exists, is `npm ci --ignore-scripts` in `server/`, copy `.env.example` to `.env`, set the database URL and JWT secret, and run `npm test` against an empty database. Use a fresh demo database for `npm run seed` followed by `npm start`. Seed and restart before each contract file and each rule/security check. Restart without seeding to verify persistence.
+The target runtime is Node.js 22 and PostgreSQL 17. Run `npm ci --ignore-scripts` in `server/`, copy `.env.example` to `.env`, and set `DATABASE_URL` to a dedicated demo database. Set `UPLOAD_DIR` to a directory dedicated to that database or use the default `server/uploads/`. Run `npm run seed` to apply migrations and restore the demo. **Stop Express before seeding. The seed replaces all ClubFlow records in that database.** Use `npm run migrate` to prepare a separate empty database for tests.
+
+Once the Express server and tests are available, set `JWT_SECRET`, run `npm test` against the empty database, then use the demo database for `npm run seed` followed by `npm start`. Seed and restart before each contract file and each rule/security check. Restart without seeding to verify persistence.
 
 | Variable       | Planned use                                                                                                            |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -24,7 +26,7 @@ The target runtime is Node.js 22 and PostgreSQL 17. The marking sequence, once t
 
 ## 3. Demo accounts
 
-These fictional credentials are planned for the PA#4 seed. `studentB` maps to the existing A03 owner.
+The PA#4 seed installs these fictional credentials. `studentB` maps to the existing A03 owner.
 
 | Name in examples | Role        | E-mail                      | Password      |
 | ---------------- | ----------- | --------------------------- | ------------- |
@@ -81,6 +83,6 @@ The links point to the decisions recorded in the repository. Original product-ow
 
 ## 9. Not done
 
-- Express, PostgreSQL migrations, the demo seed command and CV storage are pending. The PA#3 mock is the available API implementation.
+- Express and API upload/download handling are pending. The PA#3 mock is the available API implementation.
 - PA#4 replay still needs independent examples and the R3 duplicate response update in the contract. See the [team plan](PA4-PA5-PLAN.md#2-findings-that-change-the-work).
 - HTTP evidence for R1–R8 and S1–S5, the Classroom checker run, the offline C1–C11 walkthrough, restart persistence and JWT secret-change verification are pending.

@@ -983,3 +983,15 @@ Tool: Codex.
 Asked for: Push the documentation to the current branch.
 
 Checks: Root format and lint checks passed. `git diff --check` passed, and `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-03 - implementing the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: Create a seed for the current database design and explain the decisions.
+
+Changed: Added versioned PostgreSQL migrations and separate migrate and seed commands. The demo reset uses the existing fictional mock fixture, preserves A01's note and the draft schedule, and restores the next application ID to A06. Added bcrypt hashes, generated PDF fixtures and written setup and reset instructions.
+
+Checks: On Node 22.23.5 and a temporary PostgreSQL 17.12 instance, seeded a fresh database, changed stored data, and verified that migration preserved the edits and reseeding restored the baseline. Verified concurrent reseeds, rejection and rollback when an external foreign key blocks the reset, both ID counters, all demo password hashes, and five PDFs with matching metadata. Verified cleanup of an obsolete CV and preservation of an unrelated file. Root format and lint checks passed. Express routes and HTTP tests are pending.
+
+Install check: `npm ci --ignore-scripts` passed under Node 22 after the temporary PostgreSQL instance was stopped.

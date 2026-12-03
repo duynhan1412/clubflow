@@ -1,6 +1,6 @@
 # ClubFlow PA#4 database design
 
-Status as of 2026-12-03. The PA#4 PostgreSQL 17 design has 17 business tables plus `schema_migrations`. The migrations and data access layer are pending. [The API contract](api/README.md) defines the external response shapes and [the backend guide](../BACKEND.md) describes verification.
+Status as of 2026-12-03. The PA#4 PostgreSQL 17 design has 17 business tables plus `schema_migrations`. The migrations and demo seed are available. The API data access layer is pending. [The API contract](api/README.md) defines the external response shapes and [the backend guide](../BACKEND.md) describes verification.
 
 ## Entity relationships
 
@@ -351,15 +351,17 @@ The existing duplicate check index also supports C7 filters by campaign and posi
 
 | Order | Migration scope                                                                           |
 | ----- | ----------------------------------------------------------------------------------------- |
+| `000` | Migration history.                                                                        |
 | `001` | Accounts, campaigns, departments, positions, rooms, candidate slots and C4 configuration. |
 | `002` | Applications, the ID allocator, selected slots and CV metadata.                           |
 | `003` | Schedules, assignments, assessments, results and notifications.                           |
 
-Track migration versions in `schema_migrations(version text PK, applied_at timestamptz)`. Apply each unapplied migration in a transaction and serialize concurrent migration runs. The test suite can apply the same migrations to an empty database and create its own data. Use restrictive references for positions and slots that are already in use. Replace owned data and clean up dependencies explicitly within transactions.
+The runner tracks migration versions in `schema_migrations(version text PK, applied_at timestamptz)`. It applies pending versions in order in a transaction and uses a PostgreSQL advisory lock to serialize migration and seed runs. `npm run migrate` prepares an empty schema for tests to create their own data. Position and slot references stay restrictive. Migration `002` supplies `application_id_seq`; format its values with an `A` prefix and at least two digits when allocating application IDs.
 
-The proposed demo seed runs migrations first and restores the [mock fixture's PA#4 baseline](../mock/data/seed.mjs) in the marking database:
+The demo seed runs migrations first and restores the marking database using the [PA#3 mock fixture](../mock/data/seed.mjs).
 
 - Published `fall-2026` accepts applications from 2026-10-20 through 2026-11-05. Interviews are on 2026-11-10 in a 09:00–11:00 window with 20-minute appointments.
 - A01 and A02 belong to `studentA`. A03 belongs to `studentB` using the existing `applicant-2` account. A01–A04 are Shortlisted, A05 is Rejected and A01 retains the screening note documented in the [backend guide](../BACKEND.md#3-demo-accounts).
 - The Draft produces A01/A02 Conflict, A03 Proposed and A04 Unassigned. Assessment, results and notifications start empty. The next application ID after each demo seed is A06.
-- Hash the fictional account passwords and generate the demo PDFs offline. Stage the replacement PDFs before committing their database metadata. After a successful reset, clean obsolete files in the demo upload directory. A normal server start leaves demo and user-created records in place.
+- The seed clears the 17 ClubFlow business tables in one transaction. It explicitly lists those tables so PostgreSQL refuses the reset if a table outside that list references them. The reset preserves migration history and restores both ID counters.
+- The seed stores bcrypt hashes with fresh salts and generates five one-page fictional PDFs offline. Each PDF key is derived from its contents, and the seed installs the files before committing their metadata. A retry can safely reuse identical files. After commit, the seed removes obsolete PDF files referenced by the previous database state.

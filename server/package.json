@@ -1,0 +1,16 @@
+{
+  "name": "clubflow-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "migrate": "node src/db/migrate.mjs",
+    "seed": "node src/db/seed.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "pg": "8.16.3"
+  }
+}
