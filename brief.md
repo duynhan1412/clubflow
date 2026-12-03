@@ -250,6 +250,8 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > push lên
 
+> giải thích từng file, tại sao lại báo lỗi lint, khi push lên thì ci không còn báo lỗi lint
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.

@@ -139,9 +139,8 @@ function validateSetup(body, campaign, store) {
     fieldErrors.durationMinutes = 'Choose 15, 20 or 30 minutes.';
   }
 
-  let windowValid = false;
   if (Object.hasOwn(body, 'interviewWindow')) {
-    windowValid = checkTimeRange(
+    const windowValid = checkTimeRange(
       body.interviewWindow,
       'interviewWindow',
       fieldErrors,

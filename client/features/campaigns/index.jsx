@@ -1232,7 +1232,6 @@ export function CampaignEditorPage({
     }
 
     setBusy(true);
-    let savedCampaignId = currentId;
     try {
       const payload = campaignPayload(form, !currentId);
       const campaignResponse = await requestApi(
@@ -1242,7 +1241,7 @@ export function CampaignEditorPage({
           : '/api/executive/campaigns',
         { method: currentId ? 'PATCH' : 'POST', body: payload },
       );
-      savedCampaignId = campaignResponse.campaign.id;
+      const savedCampaignId = campaignResponse.campaign.id;
       if (!currentId) setSavedId(savedCampaignId);
       setStatus(campaignResponse.campaign.status);
       const savedInterviewDate = setup?.interviewDate ?? '';

@@ -846,6 +846,7 @@ Checks:
 - 2026-12-03 follow-up requested a fresh check of repository files. On `codex/pa4-ci` with Node.js 24.22.3, `npm run format:check` flagged 57 files and `npm run lint` reported five errors across four files, with zero warnings. Both commands exited with code 1. Only the prompt and work logs were updated.
 - The next request asked to fix Prettier formatting. Applied the existing configuration to the 57 flagged files. `mock/routes/schedules.mjs` needed a second pass. The final `npm run format:check` and `git diff --check` passed. All 170 executable blocks across the nine API Markdown files match the pre-format versions. ESLint still reports the same five errors.
 - The user requested a push of the formatting work. The current branch tracks `origin/codex/pa4-ci`.
+- The user asked for an explanation of each lint error and for CI to pass on push. Both GitHub Actions runs for `4c6f0b9` passed formatting and failed lint. Removed three unused assignments and one unused catalogue, and omitted the application ID from the fresh assessment view returned by the Executive detail handler without changing the response shape. Both local CI commands passed, and a direct handler check verified the Executive assessment fields and the shared view's application ID.
 
 ### 2026-12-03 - synchronizing the prompt log
 

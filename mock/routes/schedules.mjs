@@ -128,7 +128,7 @@ function validateSetup(campaign) {
   }
 
   const window = campaign.interviewWindow;
-  let validWindow =
+  const validWindow =
     isRecord(window) &&
     isTime(window.start) &&
     isTime(window.end) &&
@@ -148,7 +148,6 @@ function validateSetup(campaign) {
   ) {
     fieldErrors.interviewWindow =
       'The interview window must fit at least one full interview.';
-    validWindow = false;
   }
 
   return { valid: Object.keys(fieldErrors).length === 0, fieldErrors };
@@ -922,7 +921,6 @@ function unassignedFromContext(
 
 function generateAssignments(store, campaign, schedule) {
   const applications = shortlistedApplications(store, campaign.id);
-  const interviewerCatalogue = catalogueMap(store.interviewers);
   const roomCatalogue = catalogueMap(store.rooms);
   const qualified = interviewerAssignments(campaign);
   const rooms = [...new Set(campaign.roomIds ?? [])]

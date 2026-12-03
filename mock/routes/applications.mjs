@@ -144,6 +144,7 @@ function executiveRow(store, application) {
 
 function executiveDetail(store, application) {
   const assessment = assessmentView(store, application.id);
+  if (assessment) delete assessment.applicationId;
   return {
     id: application.id,
     campaignId: application.campaignId,
@@ -168,8 +169,7 @@ function executiveDetail(store, application) {
       )
       .map((other) => other.id)
       .sort(),
-    assessment:
-      assessment && (({ applicationId, ...rest }) => rest)(assessment),
+    assessment,
     result: executiveResult(store, application.id),
   };
 }
