@@ -22,14 +22,14 @@ Processing order: authenticate, require Interviewer, find the assigned confirmed
 
 ## Errors and mock modes
 
-| Status | Code | When |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON, unknown properties, rating/recommendation/comments rules. |
-| 401 | UNAUTHENTICATED | Missing or invalid token. |
-| 403 | FORBIDDEN | Not an Interviewer. |
-| 404 | APPLICATION_NOT_FOUND | Not an assigned interview in a Confirmed schedule. |
-| 409 | ASSESSMENT_ALREADY_SUBMITTED | A second assessment for the same interview. |
-| 500 | MOCK_UNAVAILABLE | Simulated error mode; nothing is written. |
+| Status | Code                         | When                                                                    |
+| ------ | ---------------------------- | ----------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED            | Invalid JSON, unknown properties, rating/recommendation/comments rules. |
+| 401    | UNAUTHENTICATED              | Missing or invalid token.                                               |
+| 403    | FORBIDDEN                    | Not an Interviewer.                                                     |
+| 404    | APPLICATION_NOT_FOUND        | Not an assigned interview in a Confirmed schedule.                      |
+| 409    | ASSESSMENT_ALREADY_SUBMITTED | A second assessment for the same interview.                             |
+| 500    | MOCK_UNAVAILABLE             | Simulated error mode; nothing is written.                               |
 
 All errors use the README envelope. Empty mode returns `interviews: []`; writes still use real data.
 
@@ -384,6 +384,6 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                                                                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C10 contract before the mock handlers and UI: confirmed, assignment-scoped interview list, one assessment per interview after confirmation, assignment-scoped CV access, and the post-confirmation C6 and C7 lock reads that cannot run earlier in file order. |

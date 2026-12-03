@@ -85,6 +85,6 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C11 notification contract before the mock handler and UI: one in-app notification per published application, owner-scoped list. |

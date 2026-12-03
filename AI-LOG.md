@@ -843,6 +843,10 @@ Checks:
 - The Classroom checker found examples for all 29 endpoints. In the CI audit it passed 8/85 examples on a fresh normal-mode mock with the original demo table and 85/85 on a fresh mock with corrected column names in a temporary copy. The PA#3 examples share state across files, which must be addressed before running them independently for PA#4.
 - GitHub showed zero Actions runs and no branch protection or required status checks on `main`.
 
+- 2026-12-03 follow-up requested a fresh check of repository files. On `codex/pa4-ci` with Node.js 24.22.3, `npm run format:check` flagged 57 files and `npm run lint` reported five errors across four files, with zero warnings. Both commands exited with code 1. Only the prompt and work logs were updated.
+- The next request asked to fix Prettier formatting. Applied the existing configuration to the 57 flagged files. `mock/routes/schedules.mjs` needed a second pass. The final `npm run format:check` and `git diff --check` passed. All 170 executable blocks across the nine API Markdown files match the pre-format versions. ESLint still reports the same five errors.
+- The user requested a push of the formatting work. The current branch tracks `origin/codex/pa4-ci`.
+
 ### 2026-12-03 - synchronizing the prompt log
 
 Tool: Codex.

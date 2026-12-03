@@ -2,17 +2,27 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { AsyncState, useApiResource } from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
-import { RESULT_LABELS, formatDateTime, formatInterview, statusBadgeClass } from '../../components/format.js';
+import {
+  RESULT_LABELS,
+  formatDateTime,
+  formatInterview,
+  statusBadgeClass,
+} from '../../components/format.js';
 import { applicantRoutes, publicRoutes } from '../../routes.js';
 import './applicant.css';
 
 const hasNoApplications = (data) => !data?.applications?.length;
 
 function CurrentCampaignLinks() {
-  const campaigns = useApiResource('/api/campaigns', { isEmpty: (data) => !data?.campaigns?.length });
+  const campaigns = useApiResource('/api/campaigns', {
+    isEmpty: (data) => !data?.campaigns?.length,
+  });
   const campaign = campaigns.data?.campaigns?.[0];
   return (
-    <section className="app-card app-stack" aria-labelledby="apply-more-heading">
+    <section
+      className="app-card app-stack"
+      aria-labelledby="apply-more-heading"
+    >
       <h2 id="apply-more-heading">Ứng tuyển thêm vị trí</h2>
       <AsyncState
         status={campaigns.status}
@@ -25,13 +35,20 @@ function CurrentCampaignLinks() {
         {campaign ? (
           <>
             <p>
-              Mỗi vị trí được xét riêng. Bạn có thể xem các vị trí của <strong>{campaign.name}</strong> và nộp đơn cho vị trí khác.
+              Mỗi vị trí được xét riêng. Bạn có thể xem các vị trí của{' '}
+              <strong>{campaign.name}</strong> và nộp đơn cho vị trí khác.
             </p>
             <div className="app-actions">
-              <Link className="app-button" to={applicantRoutes.apply(campaign.id)}>
+              <Link
+                className="app-button"
+                to={applicantRoutes.apply(campaign.id)}
+              >
                 Nộp đơn mới
               </Link>
-              <Link className="app-button app-button--secondary" to={publicRoutes.campaign(campaign.id)}>
+              <Link
+                className="app-button app-button--secondary"
+                to={publicRoutes.campaign(campaign.id)}
+              >
                 Xem các vị trí
               </Link>
             </div>
@@ -51,7 +68,9 @@ function ApplicationCard({ application }) {
           Đơn {application.id} · {application.campaignName}
         </p>
         <h3>{application.positionTitle}</h3>
-        <span className={statusBadgeClass(application.status)}>{application.status}</span>
+        <span className={statusBadgeClass(application.status)}>
+          {application.status}
+        </span>
       </div>
       <dl className="app-facts">
         <div>
@@ -66,13 +85,19 @@ function ApplicationCard({ application }) {
           <div>
             <dt>Kết quả</dt>
             <dd>
-              <span className={statusBadgeClass(application.result)}>{RESULT_LABELS[application.result] ?? application.result}</span>
+              <span className={statusBadgeClass(application.result)}>
+                {RESULT_LABELS[application.result] ?? application.result}
+              </span>
             </dd>
           </div>
         ) : null}
       </dl>
-      <Link className="app-button app-button--secondary" to={applicantRoutes.application(application.id)}>
-        Xem chi tiết<span className="app-visually-hidden"> đơn {application.id}</span>
+      <Link
+        className="app-button app-button--secondary"
+        to={applicantRoutes.application(application.id)}
+      >
+        Xem chi tiết
+        <span className="app-visually-hidden"> đơn {application.id}</span>
       </Link>
     </li>
   );
@@ -80,12 +105,17 @@ function ApplicationCard({ application }) {
 
 export function ApplicantHomePage() {
   const { user } = useAuth();
-  const applications = useApiResource('/api/me/applications', { isEmpty: hasNoApplications });
+  const applications = useApiResource('/api/me/applications', {
+    isEmpty: hasNoApplications,
+  });
 
   return (
     <div className="app-stack">
       <PageHeader title="Đơn ứng tuyển của tôi" eyebrow={user?.name}>
-        <p>Theo dõi trạng thái, lịch phỏng vấn đã xác nhận và kết quả của từng đơn.</p>
+        <p>
+          Theo dõi trạng thái, lịch phỏng vấn đã xác nhận và kết quả của từng
+          đơn.
+        </p>
         <p>
           <Link to={applicantRoutes.notifications}>Xem thông báo kết quả</Link>
         </p>

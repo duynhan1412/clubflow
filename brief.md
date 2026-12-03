@@ -242,6 +242,14 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 >
 > Cụ thể, thay vì viết nguyên prompt vào **“Asked for”**, tìm các mục cùng chủ đề hoặc cùng task rồi gộp lại thành một mục duy nhất với phần **“Asked for”** mô tả ngắn yêu cầu.
 
+### 2026-12-03 · Format and lint checks
+
+> kiểm tra các format check và lint cho các file
+
+> sửa tệp định dạng prettier
+
+> push lên
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.

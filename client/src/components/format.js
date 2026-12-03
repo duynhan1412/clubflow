@@ -24,7 +24,9 @@ const calendarDateFormat = new Intl.DateTimeFormat('vi-VN', {
 export function formatDateTime(value) {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? String(value) : dateTimeFormat.format(date);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : dateTimeFormat.format(date);
 }
 
 /** Calendar date "YYYY-MM-DD" -> "Thứ Ba, 10/11/2026" without time-zone shifts. */

@@ -1,19 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { ROLE_HOMES, useAuth } from '../auth/AuthContext.jsx';
-import { ErrorSummary, FieldError, fieldErrorId, fieldId } from '../components/AsyncState.jsx';
+import {
+  ErrorSummary,
+  FieldError,
+  fieldErrorId,
+  fieldId,
+} from '../components/AsyncState.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 
 const FIELD_LABELS = { email: 'Email', password: 'Mật khẩu' };
 
 /** Returns `next` only when the signed-in role may open it. */
 export function allowedReturnPath(next, role) {
-  if (typeof next !== 'string' || !next.startsWith('/') || next.startsWith('//')) return null;
+  if (
+    typeof next !== 'string' ||
+    !next.startsWith('/') ||
+    next.startsWith('//')
+  )
+    return null;
   const pathname = next.split(/[?#]/)[0];
-  const within = (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+  const within = (prefix) =>
+    pathname === prefix || pathname.startsWith(`${prefix}/`);
   if (role === 'Executive' && within('/executive')) return next;
   if (role === 'Interviewer' && within('/interviewer')) return next;
-  if (role === 'Applicant' && (within('/applicant') || /^\/campaigns\/[^/]+\/apply$/.test(pathname))) return next;
+  if (
+    role === 'Applicant' &&
+    (within('/applicant') || /^\/campaigns\/[^/]+\/apply$/.test(pathname))
+  )
+    return next;
   return null;
 }
 
@@ -39,7 +54,12 @@ export function SignInPage() {
   }, [error]);
 
   if (status === 'signedIn' && user) {
-    return <Navigate to={allowedReturnPath(next, user.role) ?? ROLE_HOMES[user.role] ?? '/'} replace />;
+    return (
+      <Navigate
+        to={allowedReturnPath(next, user.role) ?? ROLE_HOMES[user.role] ?? '/'}
+        replace
+      />
+    );
   }
 
   function update(event) {
@@ -52,7 +72,11 @@ export function SignInPage() {
     if (submitting) return;
     const fieldErrors = validate(values);
     if (Object.keys(fieldErrors).length) {
-      setError({ code: 'VALIDATION_FAILED', message: 'Vui lòng kiểm tra các trường được đánh dấu.', fieldErrors });
+      setError({
+        code: 'VALIDATION_FAILED',
+        message: 'Vui lòng kiểm tra các trường được đánh dấu.',
+        fieldErrors,
+      });
       return;
     }
     setSubmitting(true);
@@ -62,7 +86,11 @@ export function SignInPage() {
       // The signed-in state above redirects to `next` or the role home.
     } catch (caught) {
       if (caught.code === 'INVALID_CREDENTIALS') {
-        setError({ code: caught.code, message: 'Email hoặc mật khẩu không đúng. Vui lòng thử lại.', fieldErrors: {} });
+        setError({
+          code: caught.code,
+          message: 'Email hoặc mật khẩu không đúng. Vui lòng thử lại.',
+          fieldErrors: {},
+        });
         setValues((current) => ({ ...current, password: '' }));
       } else {
         setError(caught);
@@ -72,15 +100,28 @@ export function SignInPage() {
   }
 
   const fieldErrors = error?.fieldErrors ?? {};
-  const describedBy = (name) => (fieldErrors[name] ? fieldErrorId(name) : undefined);
+  const describedBy = (name) =>
+    fieldErrors[name] ? fieldErrorId(name) : undefined;
 
   return (
     <div className="signin-page">
       <PageHeader title="Đăng nhập" eyebrow="ClubFlow">
-        <p>Đăng nhập bằng tài khoản ClubFlow để ứng tuyển, duyệt đơn hoặc xem lịch phỏng vấn.</p>
+        <p>
+          Đăng nhập bằng tài khoản ClubFlow để ứng tuyển, duyệt đơn hoặc xem
+          lịch phỏng vấn.
+        </p>
       </PageHeader>
-      <form className="app-card app-form" onSubmit={handleSubmit} noValidate aria-busy={submitting}>
-        <ErrorSummary ref={summaryRef} error={error} fieldLabels={FIELD_LABELS} />
+      <form
+        className="app-card app-form"
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={submitting}
+      >
+        <ErrorSummary
+          ref={summaryRef}
+          error={error}
+          fieldLabels={FIELD_LABELS}
+        />
         <div className="app-field">
           <label htmlFor={fieldId('email')}>Email</label>
           <input

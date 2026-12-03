@@ -10,24 +10,50 @@ const hasNoCampaigns = (data) => !data?.campaigns?.length;
 
 function CampaignTasks({ campaign }) {
   const tasks = [
-    { to: executiveRoutes.campaign(campaign.id), title: 'Chỉnh sửa chiến dịch', text: 'Nội dung, ban, vị trí và công bố.' },
-    { to: executiveRoutes.interviewSetup(campaign.id), title: 'Thiết lập phỏng vấn', text: 'Ngày, thời lượng, người phỏng vấn và phòng.' },
-    { to: executiveRoutes.review(campaign.id), title: 'Duyệt đơn ứng tuyển', text: 'Lọc, xem chi tiết và quyết định từng đơn.' },
-    { to: executiveRoutes.schedule(campaign.id), title: 'Xếp lịch phỏng vấn', text: 'Tạo, sửa và xác nhận lịch.' },
-    { to: executiveRoutes.results(campaign.id), title: 'Kết quả', text: 'Ghi nhận Pass/Fail và công bố cho ứng viên.' },
+    {
+      to: executiveRoutes.campaign(campaign.id),
+      title: 'Chỉnh sửa chiến dịch',
+      text: 'Nội dung, ban, vị trí và công bố.',
+    },
+    {
+      to: executiveRoutes.interviewSetup(campaign.id),
+      title: 'Thiết lập phỏng vấn',
+      text: 'Ngày, thời lượng, người phỏng vấn và phòng.',
+    },
+    {
+      to: executiveRoutes.review(campaign.id),
+      title: 'Duyệt đơn ứng tuyển',
+      text: 'Lọc, xem chi tiết và quyết định từng đơn.',
+    },
+    {
+      to: executiveRoutes.schedule(campaign.id),
+      title: 'Xếp lịch phỏng vấn',
+      text: 'Tạo, sửa và xác nhận lịch.',
+    },
+    {
+      to: executiveRoutes.results(campaign.id),
+      title: 'Kết quả',
+      text: 'Ghi nhận Pass/Fail và công bố cho ứng viên.',
+    },
   ];
   return (
-    <article className="app-card app-stack" aria-labelledby={`campaign-${campaign.id}-heading`}>
+    <article
+      className="app-card app-stack"
+      aria-labelledby={`campaign-${campaign.id}-heading`}
+    >
       <div className="exec-campaign__heading">
         <p className="app-muted">{campaign.hostClub}</p>
         <h2 id={`campaign-${campaign.id}-heading`}>{campaign.name}</h2>
-        <span className="app-badge app-badge--published">{campaign.status}</span>
+        <span className="app-badge app-badge--published">
+          {campaign.status}
+        </span>
       </div>
       <dl className="app-facts">
         <div>
           <dt>Nhận đơn</dt>
           <dd>
-            {formatCalendarDate(campaign.opensOn)} – {formatCalendarDate(campaign.closesOn)}
+            {formatCalendarDate(campaign.opensOn)} –{' '}
+            {formatCalendarDate(campaign.closesOn)}
           </dd>
         </div>
         <div>
@@ -51,7 +77,9 @@ function CampaignTasks({ campaign }) {
         ))}
       </ul>
       <p>
-        <Link to={publicRoutes.campaign(campaign.id)}>Xem trang công khai của chiến dịch</Link>
+        <Link to={publicRoutes.campaign(campaign.id)}>
+          Xem trang công khai của chiến dịch
+        </Link>
       </p>
     </article>
   );
@@ -59,7 +87,9 @@ function CampaignTasks({ campaign }) {
 
 export function ExecutiveHomePage() {
   const { user } = useAuth();
-  const resource = useApiResource('/api/campaigns', { isEmpty: hasNoCampaigns });
+  const resource = useApiResource('/api/campaigns', {
+    isEmpty: hasNoCampaigns,
+  });
 
   return (
     <div className="app-stack">

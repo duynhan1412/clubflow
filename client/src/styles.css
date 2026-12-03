@@ -29,7 +29,9 @@
   --cf-warning-soft: #fff4e0;
   --cf-radius: 0.5rem;
   --cf-radius-lg: 0.75rem;
-  --cf-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cf-font:
+    'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
 }
 
 *,
@@ -109,7 +111,7 @@ svg {
   box-shadow: 0 0 0 2px var(--cf-text);
 }
 
-[tabindex="-1"]:focus:not(:focus-visible) {
+[tabindex='-1']:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -218,7 +220,7 @@ svg {
   background: var(--cf-surface-alt);
 }
 
-.app-nav a[aria-current="page"] {
+.app-nav a[aria-current='page'] {
   background: var(--cf-primary-soft);
   color: var(--cf-primary-dark);
   text-decoration: underline;
@@ -386,7 +388,7 @@ svg {
 }
 
 .app-button:disabled,
-.app-button[aria-disabled="true"] {
+.app-button[aria-disabled='true'] {
   border-color: var(--cf-line);
   background: var(--cf-surface-alt);
   color: var(--cf-muted);
@@ -515,7 +517,7 @@ svg {
   font-weight: 600;
 }
 
-.app-field input:not([type="checkbox"]):not([type="radio"]),
+.app-field input:not([type='checkbox']):not([type='radio']),
 .app-field select,
 .app-field textarea {
   width: 100%;
@@ -531,11 +533,11 @@ svg {
   resize: vertical;
 }
 
-.app-field input[type="file"] {
+.app-field input[type='file'] {
   padding: var(--cf-space-2);
 }
 
-.app-field [aria-invalid="true"] {
+.app-field [aria-invalid='true'] {
   border-color: var(--cf-danger);
   border-width: 2px;
 }

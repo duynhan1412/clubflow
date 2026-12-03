@@ -7,9 +7,13 @@ export function NotAllowed() {
   const home = ROLE_HOMES[user?.role] ?? '/';
   return (
     <div className="app-stack">
-      <PageHeader title="Bạn không có quyền mở trang này" eyebrow="Truy cập bị từ chối">
+      <PageHeader
+        title="Bạn không có quyền mở trang này"
+        eyebrow="Truy cập bị từ chối"
+      >
         <p>
-          Trang này dành cho vai trò khác. Bạn đang đăng nhập với tên <strong>{user?.name}</strong>.
+          Trang này dành cho vai trò khác. Bạn đang đăng nhập với tên{' '}
+          <strong>{user?.name}</strong>.
         </p>
       </PageHeader>
       <p>

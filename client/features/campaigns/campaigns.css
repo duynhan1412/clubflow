@@ -31,7 +31,14 @@
   margin-inline: auto;
   padding: var(--cf-space-5) var(--cf-space-4) var(--cf-space-7);
   color: var(--cf-text);
-  font: 1rem/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font:
+    1rem/1.6 'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -419,9 +426,9 @@
   resize: vertical;
 }
 
-.cf-field input[aria-invalid="true"],
-.cf-field select[aria-invalid="true"],
-.cf-field textarea[aria-invalid="true"] {
+.cf-field input[aria-invalid='true'],
+.cf-field select[aria-invalid='true'],
+.cf-field textarea[aria-invalid='true'] {
   border-color: var(--cf-danger);
 }
 

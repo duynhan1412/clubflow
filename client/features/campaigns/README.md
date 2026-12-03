@@ -7,12 +7,12 @@ other frontend contributor.
 
 ## Route handoff
 
-| Screen | Suggested route | Component props |
-| --- | --- | --- |
-| Public campaign | `/` or `/campaigns/:campaignId` | `api`, optional `campaignId`, optional `isSignedIn`, optional `applyPathForCampaign` |
-| New campaign | `/executive/campaigns/new` | `api`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath` |
-| Edit campaign | `/executive/campaigns/:campaignId` | `api`, `campaignId`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath` |
-| Interview setup | `/executive/campaigns/:campaignId/interview-setup` | `api`, `campaignId`, optional `initialInterviewDate`, `campaignPath` |
+| Screen          | Suggested route                                    | Component props                                                                                                      |
+| --------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Public campaign | `/` or `/campaigns/:campaignId`                    | `api`, optional `campaignId`, optional `isSignedIn`, optional `applyPathForCampaign`                                 |
+| New campaign    | `/executive/campaigns/new`                         | `api`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath`               |
+| Edit campaign   | `/executive/campaigns/:campaignId`                 | `api`, `campaignId`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath` |
+| Interview setup | `/executive/campaigns/:campaignId/interview-setup` | `api`, `campaignId`, optional `initialInterviewDate`, `campaignPath`                                                 |
 
 `campaignUiRoutes` exports route builders. Supply a path prop only when that
 destination is registered in the host router; missing review, schedule,
