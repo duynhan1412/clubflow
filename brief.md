@@ -252,6 +252,10 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > giải thích từng file, tại sao lại báo lỗi lint, khi push lên thì ci không còn báo lỗi lint
 
+### 2026-12-03 · PA#4 rules and self-assessment
+
+> cập nhật AGENTS.md và self_assessment theo yêu cầu PA4
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
