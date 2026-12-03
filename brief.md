@@ -256,6 +256,42 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > cập nhật AGENTS.md và self_assessment theo yêu cầu PA4
 
+### 2026-12-03 · Backend architecture and database documentation
+
+> đọc tài liệu, api contract, đề xuất schema, migration và seed, không sửa, viết code, commit
+
+> cụ thể schema đề xuất, vẽ quan hệ bảng, các thuộc tính của từng bảng, fk, pk, thuộc tính dùng index
+
+> ý nghĩa của từng bảng
+
+> cần có tài liệu về architect và database không, không chỉnh sửa, tạo file, đề xuất tên, location
+
+> cập nhật các tài liệu này
+
+> thêm sơ lược về các bảng: ý nghĩa của các bảng
+
+> kiểm tra contract database, các bảng hiện tại đã hợp lí cho logic, có các bảng thừa, có khả năng gộp bảng không
+
+> vẽ sơ đồ các bảng cùng với fk
+
+> có thể thêm vào database.md không, chưa thêm
+
+> mỗi sơ đồ erd thêm vào sau sơ đồ quan hệ
+
+> ý tôi là er và erd, không phải vẽ chi tiết các bảng
+
+> sửa lại sơ đồ ban đầu và thêm erd
+
+> khôi phục sơ đồ gốc chưa đúng
+
+> những bảng có thế gộp lại được
+
+> gộp bảng
+
+> chi tiết bảng cho erd
+
+> push lên nhánh
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
