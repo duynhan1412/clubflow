@@ -1,51 +1,47 @@
-# ClubFlow PA#3 project rules
+# ClubFlow PA#4 project rules
 
-## Scope
+## Scope and ownership
 
-- Build C1–C11 in React with Vite and a router in `client/`. Use the PA#2 prototype as the design and sample-data reference.
-- Follow the official PA#3 rubric, then `REQUIREMENTS.md` for product and milestone requirements. Use `PA3-PLAN.md` for the proposed ownership and schedule.
-- Follow the Classroom rubric and checker format summarized in `docs/api/README.md`.
+Implement C1–C11 against the PA#3 API contract on Express and PostgreSQL. Follow the official PA#4 rubric first, then [REQUIREMENTS.md §12](REQUIREMENTS.md#12-pa4---express-back-end) and the [team plan](PA4-PA5-PLAN.md).
 
-## Ownership
+| Member                    | PA#4 ownership                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Trịnh Duy Nhân (24127094) | C1, C3, C4, C8, C9, R1/R5–R7, S3, schema/migrations, seed, format/lint/CI, rules and PA#4 self-assessment            |
+| Tạ Đức Dũng (24127347)    | C2, C5–C7, C10–C11 and CVs, R2–R4/R8, S1/S2/S4/S5, Express scaffold, auth, tests setup, client integration and brief |
 
-| Member                    | PA#3 responsibilities                                                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trịnh Duy Nhân (24127094) | C1, C3, C4, C8, C9 across contract, mock and UI. Owns `AGENTS.md`, `brief.md`, `mock/data.mjs`, `docs/api/README.md`, formatter, linter, CI and final self-assessment.     |
-| Tạ Đức Dũng (24127347)    | C2, C5–C7, C10, C11 across contract, mock and UI. Owns the React scaffold, router, styles, API client, shared UI states, Vite proxy, mock server runner and `FRONTEND.md`. |
+Coordinate changes to a teammate's files and cross-resource contracts. Both members review shared changes. Merge to `main` through a teammate-reviewed PR with green CI. Commit and push only with explicit authorization.
 
-Coordinate before editing a teammate's files. Agree on the shared schedule shape before wiring C6, C9, C10 and C11. Both members review shared data, integration and each other's code.
+## Stack and commands
 
-## Contract, mock and UI
+- Target Node 22, Express, PostgreSQL 17 via `pg`, `bcryptjs`, `jsonwebtoken`, and Multer. Put the API under `/api` and listen on `PORT` on all interfaces. Keep routes, middleware, data access and environment loading in separate modules under `server/src/`.
+- Commit schema migrations, `server/package-lock.json` and `server/.env.example`. Document `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY` and `CORS_ORIGIN` if used. Read the database address only from `DATABASE_URL`. Make `npm run seed` restore the same fictional fixtures on empty and already seeded databases, including the required demo accounts and A01 screening note.
+- Run `npm run format:check` and `npm run lint` at the root. For PA#4 marking, run `npm ci --ignore-scripts`, `npm test`, `npm run seed` and `npm start` in `server/`. Tests start with an empty database, create their own data and finish offline within five minutes. The server must answer within 30 seconds of startup.
 
-1. Write each slice's resource contracts in `docs/api/`. List every method and full path in the README and pair each executable request with its expected response. Use the shared error shape and add `## Changes` to each file. Git history must place the rules before implementation and each slice's contract before its mock handler and UI.
-2. Implement the mock handler using Node built-ins. Integrate through `mock/server.mjs` and place the submitted fixtures in `mock/data/`.
-3. Connect React through the shared API client using relative `/api` requests. Handle loading, error with Retry, empty and success states. Preserve valid input when a form submission fails.
-4. Record API changes under `## Changes` before updating the implementation. PA#4 inherits the PA#3 contract.
+## Contract, tests and integration
 
-Support all four `MOCK_MODE` values as documented in the API README. Demo tokens must work after a mock restart. Keep screening notes Executive-only, Applicant records owner-scoped and Interviewer interviews and CVs assignment-scoped.
+1. Document changes under `## Changes` in `docs/api/` and commit them before implementation. Pair every executable request with its expected response. Each contract file and each `BACKEND.md` check starts from a fresh seed and uses API requests to create any additional state. Use `APP_TODAY` for deterministic dates. Keep `X-ClubFlow-Mock-Date` out of the Express API.
+2. Write real HTTP tests named with R1–R8 or S1–S5 first. Include a request that must succeed so a missing route cannot satisfy a refusal assertion. Run the test red for the intended reason and have its author commit it before the implementation. Review `git diff -- server/test docs/api` after each assistant change. Stop and report if a test, contract or seed appears to require changing to pass.
+3. Validate body, path and query input before use. Return the shared error envelope with field-level 400 errors, 404 for missing resources and no exposed stack traces. Verify JWT signatures and expiry (at most 24 hours), derive roles from verified claims and give the same sign-in response for an unknown e-mail and wrong password.
+4. Keep React calls relative through the shared `/api` client. On 401, clear the session and redirect to sign-in with a message. Show server refusal and schedule reasons, preserve valid form input and keep the existing accessible loading, Retry and empty states. Follow the [responsive and accessibility requirements](REQUIREMENTS.md#71-responsive-and-accessible-ui). Use the PA#3 mock for frontend work when needed.
 
-## Business rules
+## Business rules and security
 
-- Keep PA#2 dates, people and IDs consistent. A01 and A02 belong to one applicant and different positions. A01–A04 are Shortlisted and A05 is Rejected. Applicants and interviewers are distinct people.
-- Use one duration for the campaign (15, 20 or 30 minutes). The product rule is to take the first valid slot/interviewer/room combination in sequence for each Shortlisted application or mark it Unassigned. PA#3 may simulate generation with prepared responses. Show correct qualifications, availability and applicant, interviewer and room overlaps after edits.
-- Confirm only after applications close, all applications are reviewed, each Shortlisted application has exactly one valid assignment and no Conflict or Unassigned rows remain. Save Changes keeps a draft. Confirmation locks campaign configuration, application and screening data, and the schedule. Assessments and result publication follow their own rules.
-
-## UI and accessibility
-
-- Build mobile first using the 48rem and 80rem breakpoints and the shared spacing tokens. Check at 360, 768 and 1280 px, including long Vietnamese names and titles.
-- Use semantic landmarks, one logical `h1`, ordered headings, visible labels and keyboard focus. Provide useful alt text. Use links for navigation and buttons for actions.
-- Use at least 16 px for body text and controls, 4.5:1 contrast for body text and buttons, and 44 px standalone targets at 360 px.
+- Enforce R1–R8 on direct requests. Validate applications before storing any data or CV. Duplicate position applications return 409 with the existing ID. A01 and A02 belong to the same applicant and have independent screening decisions.
+- Schedule only Shortlisted applications. For each application take the first valid slot, interviewer and room in sequence or give an Unassigned reason. Use one campaign duration (15, 20 or 30 minutes). Recheck qualifications, availability and applicant, interviewer and room overlaps on every edit.
+- Confirm only after applications close, all applications are reviewed and every Shortlisted application has exactly one valid assignment. Return 409 with the blockers when confirmation is refused. Confirmation locks campaign, application/screening and schedule changes. Only an assigned interviewer can assess once after confirmation. Results and notifications are per application and become visible to its owner after publication.
+- Enforce S1–S5. Use parameterized queries and allow-listed sort/filter fields. Stop at startup if `JWT_SECRET` is missing. Keep CORS disabled with the proxy or restrict it to `CORS_ORIGIN`. Scope applicant data to its owner and interviewer interviews and CVs to confirmed assignments. Screening notes are Executive-only.
+- Accept CVs of at most 5 MB with a `%PDF-` signature. Use server-generated names under `UPLOAD_DIR` outside `server/src/`, serve authorized downloads as `application/pdf` and clean up rejected uploads.
 
 ## Never
 
-- Never hard-code business data in React, add mock server dependencies, or claim real account verification, authentication or persistence from the mock.
-- During UI work, call only documented endpoints. Report missing endpoints and get explicit direction before changing a contract or mock to accommodate the UI.
-- Never expose private data across roles or show draft assignments to Applicants or Interviewers.
-- Never use placeholder navigation links, fixed page or panel widths, `overflow-x: hidden` to conceal a broken layout, or `!important` in project CSS.
-- Never manufacture Git or CI history. Never commit or push without explicit authorization.
+- Never commit `.env`, real secrets, real student data or uploads. Never add an install-script dependency or change the schema outside migrations.
+- Never use bare `cors()`, interpolate request values into SQL, serve CVs through public static routes or trust a role from a request body.
+- Never weaken a gate, skip a test or change an assertion to get a pass. Never fabricate Git, CI or test evidence.
+- Never rewrite earlier AI log entries. Append a dated correction (see the `c45433e` incident in [the team plan](PA4-PA5-PLAN.md#2-findings-that-change-the-work)).
 
 ## Delivery
 
-- Check C1–C11 across roles and mock modes. Run the official contract checker, check responsive and accessible behavior and produce a fresh `client/dist/`.
-- Keep project documentation in English except verbatim prompts. Record real PA#3 prompts in `brief.md` and assistant work and checks in the cumulative `AI-LOG.md`.
-- Complete the self-assessment against the official rubric with evidence and unfinished work. Follow the course packaging instructions. PA#3 is due 2026-11-30 at 22:00 (Asia/Saigon).
+- Use `Name in examples | Role | E-mail | Password` for the checker’s Demo accounts table, including `studentB`. The PA#3 `Alias` header broke sign-in during replay. Run the Classroom checker before hand-in and reseed and restart for each contract file and each `BACKEND.md` check.
+- Rebuild `client/dist/` and walk C1–C11 offline against Express. Verify persistence after restart without reseeding and sign-in redirection after changing the JWT secret.
+- Record real PA#4 prompts in `brief.md` and dated work and checks in the cumulative `AI-LOG.md`. Keep rubric deliverables and test names in English and retain verbatim prompts. Complete `BACKEND.md` and the evidence-based self-assessment.
+- PA#4 is due 2026-12-07 at 22:00 (Asia/Saigon). Package the repository folder with hidden `.git` and fresh `client/dist/`. Exclude every `node_modules/`, `.env` and upload. Use ascending student IDs and the claimed total in the ZIP filename.
