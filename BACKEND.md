@@ -15,6 +15,8 @@ The target runtime is Node.js 22 and PostgreSQL 17. Run `npm ci --ignore-scripts
 
 Once the Express server and tests are available, set `JWT_SECRET`, run `npm test` against the empty database, then use the demo database for `npm run seed` followed by `npm start`. Seed and restart before each contract file and each rule/security check. Restart without seeding to verify persistence.
 
+Run `npm run check:seed` from `server/` with `DATABASE_URL` set to a disposable PostgreSQL database and `pdfinfo` and `pdftotext` available on `PATH`. The database account needs permission to create a schema. The check creates and removes a temporary schema and upload directory. It verifies the application fields, ordered slots, readable PDF fixtures, rollback after a CV write failure and successful reseeding.
+
 | Variable       | Planned use                                                                                                            |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `PORT`         | Express listens on all interfaces and serves the API under `/api`. The marker uses `3001`.                             |
@@ -63,6 +65,12 @@ The matrix records planned HTTP coverage. Implementation file paths, actual test
 | S3  | Send the rubric's cross-origin request and confirm the route succeeds without an allow-all or reflected origin header.                           |
 | S4  | Verify allowed and refused application, interview and CV reads. Check the A01 note across Applicant and Interviewer responses.                   |
 | S5  | Refuse an oversized CV and a non-PDF payload. Store a valid PDF with a server-generated name and serve it as `application/pdf`.                  |
+
+Additional replay details for the HTTP tests:
+
+- **R6** uses the seeded A01/A02 overlap for an applicant conflict. After moving A02 to 09:20, put A02 and A03 in the same room to isolate a room conflict. For an interviewer conflict, create a separate campaign with intake open on `APP_TODAY`, submit and shortlist two applications from distinct students with the same two available slots, and assign both to the same qualified interviewer at the same time in different rooms. Each test also saves a valid assignment and checks that the corresponding conflict clears.
+- **R7** first checks blockers A01, A02 and A04. Move A02 to 09:20, extend the content interviewer's availability and assign A04 at 10:00. Confirm the repaired draft and verify the write locks.
+- **R4 and S4** change A01's note as Executive and read A02 to verify its own note and decision. Sign in as `studentB`, read A03, then request A01 through the applicant route. Check allowed and refused CV downloads with the roles and schedule state defined by the contract.
 
 ## 6. Uploads
 

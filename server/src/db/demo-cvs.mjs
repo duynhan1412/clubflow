@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serverDirectory } from './database.mjs';
@@ -49,32 +49,53 @@ function createDemoPdf(applicationId) {
 export async function stageDemoCvs(directory, applications) {
   await mkdir(directory, { recursive: true });
   const cvs = new Map();
-  for (const { id } of applications) {
-    const pdf = createDemoPdf(id);
-    const digest = createHash('sha256').update(pdf).digest('hex');
-    const key = `demo-${digest}.pdf`;
-    const temporaryPath = join(directory, `.seed-${randomUUID()}.tmp`);
-    try {
-      await writeFile(temporaryPath, pdf, { flag: 'wx' });
-      await rename(temporaryPath, join(directory, key));
-    } finally {
-      await rm(temporaryPath, { force: true });
+  const newKeys = [];
+  try {
+    for (const { id } of applications) {
+      const pdf = createDemoPdf(id);
+      const digest = createHash('sha256').update(pdf).digest('hex');
+      const key = `demo-${digest}.pdf`;
+      const destination = join(directory, key);
+      const existing = await lstat(destination).catch((error) => {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+      });
+      const temporaryPath = join(directory, `.seed-${randomUUID()}.tmp`);
+      try {
+        await writeFile(temporaryPath, pdf, { flag: 'wx' });
+        await rename(temporaryPath, destination);
+        if (!existing) newKeys.push(key);
+      } finally {
+        await rm(temporaryPath, { force: true });
+      }
+      cvs.set(id, { key, size: pdf.length });
     }
-    cvs.set(id, { key, size: pdf.length });
+  } catch (error) {
+    await removeCvs(
+      directory,
+      newKeys,
+      'A newly staged CV could not be removed.',
+    );
+    throw error;
   }
   return cvs;
 }
 
 export async function removeObsoleteCvs(directory, keys) {
+  await removeCvs(
+    directory,
+    keys,
+    'Demo data restored. An obsolete CV could not be removed.',
+  );
+}
+
+async function removeCvs(directory, keys, warning) {
   for (const key of keys) {
     if (!/^[a-zA-Z0-9_-]+\.pdf$/.test(key)) continue;
     try {
       await rm(join(directory, key), { force: true });
     } catch (error) {
-      console.warn(
-        'Demo data restored. An obsolete CV could not be removed.',
-        error.code,
-      );
+      console.warn(warning, error.code);
     }
   }
 }

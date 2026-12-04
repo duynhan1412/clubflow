@@ -995,3 +995,21 @@ Changed: Added versioned PostgreSQL migrations and separate migrate and seed com
 Checks: On Node 22.23.5 and a temporary PostgreSQL 17.12 instance, seeded a fresh database, changed stored data, and verified that migration preserved the edits and reseeding restored the baseline. Verified concurrent reseeds, rejection and rollback when an external foreign key blocks the reset, both ID counters, all demo password hashes, and five PDFs with matching metadata. Verified cleanup of an obsolete CV and preservation of an unrelated file. Root format and lint checks passed. Express routes and HTTP tests are pending.
 
 Install check: `npm ci --ignore-scripts` passed under Node 22 after the temporary PostgreSQL instance was stopped.
+
+### 2026-12-04 - verifying the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: `kiểm tra seed`.
+
+Checks: On Node 22.23.5 and a temporary loopback PostgreSQL 17.12 instance, `npm run seed` initialized an empty database. Verified all fixture passwords, A01's screening note, ownership of A01–A05 including studentB's A03, the draft schedule assignments, and five PDFs with matching metadata. `npm run migrate` preserved deliberate edits. A second `npm run seed` restored all tables with fresh password salts, reset the next application ID to A06 and the next notification ID to N1, and removed the obsolete CV. Root format and lint checks passed. The temporary PostgreSQL instance was stopped. HTTP verification awaits Express routes.
+
+### 2026-12-04 - strengthening the PostgreSQL seed check
+
+Tool: Codex.
+
+Asked for: `cập nhật theo đề xuất`. The [brief](brief.md#2026-12-04--postgresql-demo-seed-verification) records the preceding requests.
+
+Changed: Added `npm run check:seed` to verify application fields, ordered slots, original CV filenames, distinct storage keys and PDF content on a temporary PostgreSQL schema. Added cleanup of newly staged PDFs if staging fails. Documented concrete follow-ups for HTTP rules and permissions in `BACKEND.md`.
+
+Checks: The failure case initially reproduced one extra PDF after the second destination was blocked. After the cleanup change, the same case verified rollback, preserved previously referenced PDFs and reseeded successfully using Node 22.23.5 and PostgreSQL 17.12. `pdfinfo` opened all five single-page files and `pdftotext` returned the matching application ID. Express HTTP checks remain pending.

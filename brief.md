@@ -296,6 +296,20 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > tạo seed cho tài liệu database hiện tại, giải thích các quyết định
 
+### 2026-12-04 · PostgreSQL demo seed verification
+
+> kiểm tra seed
+
+> liệt kê các kịch bản kiểm tra
+
+> chi tiết về kiểm tra các đơn, lịch và dữ liệu ban đầu, 5 cv mẫu
+
+> về lí do chọn kịch bản cho những trường hợp gì, có trường hợp bị bỏ sót không
+
+> đề xuất cập nhật seed mới
+
+> cập nhật theo đề xuất
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.

@@ -6,6 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
+    "check:seed": "node checks/seed.mjs",
     "migrate": "node src/db/migrate.mjs",
     "seed": "node src/db/seed.mjs"
   },
