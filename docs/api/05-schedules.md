@@ -107,7 +107,7 @@ POST confirm has no client-supplied confirmation flags or rows. It rechecks the 
 
 All of these conditions must hold: the campaign is Published; applications are closed; every application is reviewed; valid interview setup exists; a saved Draft schedule exists; each current Shortlisted application has exactly one complete valid assignment; there is no Conflict or Unassigned row. A Draft campaign may save, generate and export its Draft schedule before publication. An empty Shortlisted set does not itself add a new gate, but every other condition still applies. Missing assignments block the affected application. Unreviewed applications are also included in blockers. Respond 409 SCHEDULE_CONFIRMATION_BLOCKED with the shared envelope, all distinct affected applicationIds in ascending order, and fieldErrors for campaign-wide issues: campaignStatus (campaign is not Published), closesOn (applications still open/missing close date), applications (reviews incomplete), interviewDate/interviewWindow/durationMinutes (setup invalid), or schedule (no saved Draft). Use multiple fields when multiple campaign-wide gates fail. Row-level reasons remain in GET schedule; do not add extra fields to the shared error object. When only campaign-wide conditions block confirmation, applicationIds is []. A failure writes nothing.
 
-Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the effective MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh. The application-close gate uses the same local date, which defaults to 2026-11-06. The interview date does not impose a confirmation deadline. The example time is illustrative (normal checker mode reports value differences as notes). No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses its server clock for both the closing gate and the confirmation timestamp.
+Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the effective MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh. The application-close gate uses the same local date, which defaults to 2026-11-06. The interview date does not impose a confirmation deadline. The example time is illustrative (normal checker mode reports value differences as notes). No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses APP_TODAY for the application-close gate. The server assigns confirmedAt.
 
 After confirmation, PUT schedule, generate and repeat confirm return 409 CAMPAIGN_LOCKED without modification. C3 campaign edits/publish, C4 setup and application/screening writes are also locked; their handlers must enforce the same campaign state. GET schedule and CSV export remain available. A retry after an uncertain successful confirm should GET the schedule to discover its Confirmed state. C6 joins own confirmed rows into interview { date, start, end, roomName }; C10 exposes only the caller's assigned confirmed rows/CVs. Confirmation itself neither creates assessments nor publishes Pass/Fail or notifications; those follow their own C10/C11 operations.
 
@@ -135,7 +135,7 @@ Runner-level simulated error takes precedence. Otherwise authenticate and author
 
 ## Executable examples — one ordered scenario
 
-Use a fresh normal-mode mock with default MOCK_DATE=2026-11-06. The checker runs README, 01-session.md, 02-campaigns.md, 03-interview-setup.md, then 04-applications.md before this file. C2 must establish exec, studentA and the FRONTEND.md Demo accounts table. 04 leaves exactly six applications: A01–A04 Shortlisted, A05 Rejected, and its one new submission Rejected, with none Submitted and the seed setup/schedule unchanged. Summaries below therefore report 6 total and 6 reviewed applications. If 04 changes that count, update these summaries in the same commit; do not add a fake application to this contract or silently reset the shared store.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). Fall-2026 starts with five reviewed applications. This file creates a separate Draft for the missing-schedule and unpublished-campaign checks.
 
 Session/applications contracts, FRONTEND.md and the runner are still pending, so these are static, checker-formatted examples, not a claimed official checker pass. Future C6/C10/C11 confirmed reads belong after this file or in a final scenario file; they cannot assume confirmation earlier in alphabetical order.
 
@@ -256,8 +256,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 1,
     "conflict": 2,
@@ -517,8 +517,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 0,
@@ -670,8 +670,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 0,
@@ -1012,8 +1012,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 1,
@@ -1443,8 +1443,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 4,
     "conflict": 0,
@@ -1479,7 +1479,7 @@ Content-Type: application/json
     },
     "durationMinutes": 20,
     "status": "Confirmed",
-    "confirmedAt": "2026-11-06T09:00:00+07:00",
+    "confirmedAt": "…",
     "rows": [
       {
         "applicationId": "A01",
@@ -1573,8 +1573,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 4,
     "conflict": 0,
@@ -1717,7 +1717,172 @@ Content-Type: application/json
 
 ### Campaign without a saved schedule
 
-contract-draft from 02/03 is still a Draft with closed dates, a valid interview setup and no applications. No schedule has been saved or generated for it, so the read returns schedule: null:
+Create and configure a separate Draft with closed application dates and no applications.
+
+```http
+POST /api/executive/campaigns HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "id": "contract-draft",
+  "name": "Contract example campaign",
+  "hostClub": "CLB Công nghệ và Sáng tạo",
+  "description": "Recruitment example for contract verification.",
+  "instructions": "Select a position and submit a PDF CV.",
+  "opensOn": "2026-10-20",
+  "closesOn": "2026-11-05",
+  "departments": [
+    {
+      "id": "contract-content",
+      "name": "Content",
+      "positions": [
+        {
+          "id": "contract-writer",
+          "title": "Writer",
+          "quota": 1,
+          "description": "Write club news.",
+          "requirements": "Clear writing and teamwork."
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-draft",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Draft",
+    "opensOn": "2026-10-20",
+    "closesOn": "2026-11-05",
+    "interviewDate": null,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": null,
+    "durationMinutes": 20,
+    "availabilitySlots": [],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```http
+PUT /api/executive/campaigns/contract-draft/interview-setup HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "interviewDate": "2026-11-10",
+  "interviewWindow": {
+    "start": "09:00",
+    "end": "11:00"
+  },
+  "durationMinutes": 20,
+  "roomIds": [],
+  "interviewers": []
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "interviewSetup": {
+    "campaignId": "contract-draft",
+    "interviewDate": "2026-11-10",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "roomIds": [],
+    "interviewers": [
+      {
+        "id": "interviewer-1",
+        "name": "Đặng Thu Hà",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-2",
+        "name": "Võ Quốc Khánh",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-3",
+        "name": "Bùi Mai Linh",
+        "positionIds": [],
+        "availability": []
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Lab 1",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-2",
+        "name": "Lab 2",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-3",
+        "name": "Lab 3",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "positions": [
+      {
+        "id": "contract-writer",
+        "title": "Writer"
+      }
+    ]
+  }
+}
+```
+
+No schedule has been saved or generated for contract-draft, so the read returns schedule: null:
 
 ```http
 GET /api/executive/campaigns/contract-draft/schedule HTTP/1.1
@@ -1868,3 +2033,4 @@ Content-Type: application/json
 | 2026-11-29 | Set summaries to 6 total and 6 reviewed applications because 04 adds one rejected submission. Stored rows keep only the assignment and derive status/reason on every read, with defined Unassigned reasons, so A04's reason cannot go stale after C4 changes. Unified bodyless POSTs with C3 publish, dropped unreachable duplicate-row rules and pinned the mock confirmedAt to MOCK_DATE. Replaced the fall-2026 closing-date reopen with campaign-wide and missing-schedule examples on contract-draft, added a 403 example and removed repeated Save, Confirmed-read and locked-write bodies. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
 | 2026-11-29 | Required a Published campaign for C9 confirmation and added examples for an unpublished campaign before and after saving a Draft schedule. Added occupied applicant/interviewer reasons for Unassigned rows. Kept confirmedAt on the effective mock date and clarified that the interview date imposes no confirmation deadline.                                                                                                                                                                                                                                                                                                                               |
 | 2026-11-29 | Updated implementation status after adding the direct-call C8/C9 route module. The API contract is unchanged; runner integration remains pending.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-12-04 | Start independently with five reviewed applications. Create and configure the separate Draft through the API. Use APP_TODAY for the application-close gate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
