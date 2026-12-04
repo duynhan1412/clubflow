@@ -39,16 +39,25 @@ Contract check: start a fresh normal-mode mock, then run `node /path/to/contract
 
 All accounts are fictional local fixtures (`mock/data/seed.mjs`); every password is `clubflow-demo`. The token is a local demo token, not real authentication.
 
-| Alias           | Email                         | Password        | Role        | Notes                                      |
-| --------------- | ----------------------------- | --------------- | ----------- | ------------------------------------------ |
-| `exec`          | `executive@clubflow.test`     | `clubflow-demo` | Executive   | Manages campaign `fall-2026`               |
-| `studentA`      | `applicant-1@clubflow.test`   | `clubflow-demo` | Applicant   | Nguyễn Thị Minh Anh — owns A01 and A02     |
-| `applicant-2`   | `applicant-2@clubflow.test`   | `clubflow-demo` | Applicant   | Trần Quang Huy — owns A03                  |
-| `applicant-3`   | `applicant-3@clubflow.test`   | `clubflow-demo` | Applicant   | Lê Hoàng Phúc — owns A04                   |
-| `applicant-4`   | `applicant-4@clubflow.test`   | `clubflow-demo` | Applicant   | Tôn Nữ Hoàng Phương Thảo Nguyên — owns A05 |
-| `int-content`   | `interviewer-1@clubflow.test` | `clubflow-demo` | Interviewer | Đặng Thu Hà — Content position             |
-| `int-comms`     | `interviewer-2@clubflow.test` | `clubflow-demo` | Interviewer | Võ Quốc Khánh — Communications, A02        |
-| `interviewer-3` | `interviewer-3@clubflow.test` | `clubflow-demo` | Interviewer | Bùi Mai Linh — Design                      |
+| Name in examples | Role        | E-mail                        | Password        |
+| ---------------- | ----------- | ----------------------------- | --------------- |
+| `exec`           | Executive   | `executive@clubflow.test`     | `clubflow-demo` |
+| `studentA`       | Applicant   | `applicant-1@clubflow.test`   | `clubflow-demo` |
+| `studentB`       | Applicant   | `applicant-2@clubflow.test`   | `clubflow-demo` |
+| `applicant-3`    | Applicant   | `applicant-3@clubflow.test`   | `clubflow-demo` |
+| `applicant-4`    | Applicant   | `applicant-4@clubflow.test`   | `clubflow-demo` |
+| `int-content`    | Interviewer | `interviewer-1@clubflow.test` | `clubflow-demo` |
+| `int-comms`      | Interviewer | `interviewer-2@clubflow.test` | `clubflow-demo` |
+| `interviewer-3`  | Interviewer | `interviewer-3@clubflow.test` | `clubflow-demo` |
+
+- `exec` — Manages campaign `fall-2026`
+- `studentA` — Nguyễn Thị Minh Anh — owns A01 and A02
+- `studentB` — Trần Quang Huy — owns A03
+- `applicant-3` — Lê Hoàng Phúc — owns A04
+- `applicant-4` — Tôn Nữ Hoàng Phương Thảo Nguyên — owns A05
+- `int-content` — Đặng Thu Hà — Content position
+- `int-comms` — Võ Quốc Khánh — Communications, A02
+- `interviewer-3` — Bùi Mai Linh — Design
 
 ## Routes and endpoints
 
