@@ -1043,3 +1043,22 @@ Asked for: the PA#4/PA#5 plan task "restore the PA#2 AI-LOG lines" (`PA4-PA5-PLA
 Changed: Commit `c45433e` (2026-11-30, "group AI log entries and summarize requests") had replaced five PA#2 "Asked for" lines with summaries. A line diff against the PA#2 submission (`5548c61`) found exactly these five; they are restored word for word (index.html, schedule.html, repository setup, Dũng's brainstorm, styles.css/review.html). The heading levels and blank lines that `c45433e` also changed are layout only and stay; every PA#2 and submitted PA#3 entry text is otherwise unchanged. From now on a correction is a new dated entry like this one, never an edit of an earlier entry.
 
 Checks: Re-ran the line diff against `5548c61`: only heading levels and blank lines differ. All 392 long lines of the submitted PA#3 log (`5cf210f`) are present.
+
+### 2026-12-05 - C5–C7, C10–C11 routes, R2–R4/R8/S1/S4/S5 tests and the client on the real API (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the same 2026-12-05 task (Nhân's message and the form answers in `brief.md`): continue Dũng's PA#4 work after the skeleton on `pa4/dung-server`, committing and pushing as it goes.
+
+Kept: the 04, 06, 07 and 08 contracts and Nhân's seed as written; every test assertion in the red commits.
+
+Changed:
+- Red tests first, each pushed before its code: `a6fee8f` R3 (with `test/support/fixtures.mjs`), `6365f68` R2, `5450b5b` S5; `3315ccf` R4, `8f3f0b1` S1 on list parameters, `022f19a` S4 for applicants; `9092ed0` R8, `ac26fa6` S4 for interviewers. CI shows the server-test job failing on those pushes and passing after the code commits.
+- `d170abd` C5 apply with Multer (memory storage, PDF signature, 5 MB, `<uuid>.pdf` written only after every check, removed again if the insert fails) and the CV download (Executive, or the interviewer of a confirmed assignment; `application/pdf` with `nosniff`).
+- `cc8b2d5` C6 own applications (owner in the query) and C7 list, CSV, detail and PATCH (status and position checked against allowed values, sort from a fixed list applied in code, `409 CAMPAIGN_LOCKED` after confirmation, one application per update).
+- `bfc06e5` C10 interviews and one assessment per interview, C11 results with `recorded_at`, publication with one notification per result in one transaction, `/me/notifications`.
+- `15bf471` mock C5 answers `409 APPLICATION_ALREADY_EXISTS` as the reworked 04 contract says; `83ce0dc` client: a `401` clears the session and the sign-in page says it expired; Apply opens the existing application from the 409; `08f6f73` rebuilt `client/dist/`.
+
+Incident: two red commits failed for the wrong reason and one check passed without testing anything. (1) `fixtures.mjs` and the S5 test imported server modules before `test/support/setup.mjs`, so the app stored CVs in the `.env` upload folder while the tests looked in the temporary one: R2's "no CV stored" check compared an unused folder, and S5's stored-file check failed. Fixed in `670b0b1` by loading the setup first and reading `config.uploadDir`; `APP_TODAY` is also pinned there because CI has no `.env`. (2) The S1 list test signed in from a top-level `before()` that ran before the app started, so its red run failed on "Invalid URL" instead of 404; fixed in `c3ec38b` and re-run red (404) with the routes stashed. No assertion changed in either fix. Found by the implementation's own test runs. Also: Multer refused a CV of exactly 5,242,880 bytes with 413; the limit is now one byte higher so the S5 boundary holds.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: 37/37 pass after `bfc06e5`, each red commit failing for its intended reason first. Root `format:check` and `lint` pass; `vite build` succeeds. Browser check on the client: a bad stored token on `/applicant` lands on `/signin?next=%2Fapplicant&reason=expired` with the notice and no token left (real API); a second application to `pos-content` shows the existing A01, and `pos-design` creates A06 (mock with `MOCK_DATE=2026-10-25`, because C1 is not on this branch yet). `git diff -- server/test` reviewed after each step. Not run yet: `contract-check.mjs` for 04, 06, 07 and 08, which build state through Nhân's C3/C4/C8/C9 endpoints.
