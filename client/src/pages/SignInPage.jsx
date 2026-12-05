@@ -111,6 +111,12 @@ export function SignInPage() {
           lịch phỏng vấn.
         </p>
       </PageHeader>
+      {searchParams.get('reason') === 'expired' && !error ? (
+        <p className="app-inline-alert" role="status">
+          Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập
+          lại để tiếp tục.
+        </p>
+      ) : null}
       <form
         className="app-card app-form"
         onSubmit={handleSubmit}

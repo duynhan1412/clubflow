@@ -61,10 +61,9 @@ async function readSuccessBody(response, responseType) {
 }
 
 export function createApiClient({ getToken, onUnauthorized } = {}) {
-  // withStatus: true resolves { status, data } so callers can tell 200 from 201.
   async function api(
     path,
-    { method = 'GET', body, responseType, headers, withStatus = false } = {},
+    { method = 'GET', body, responseType, headers } = {},
   ) {
     const token = getToken?.() ?? null;
     const requestHeaders = new Headers(headers ?? {});
@@ -125,8 +124,7 @@ export function createApiClient({ getToken, onUnauthorized } = {}) {
       throw error;
     }
 
-    const data = await readSuccessBody(response, responseType);
-    return withStatus ? { status: response.status, data } : data;
+    return readSuccessBody(response, responseType);
   }
 
   api.request = api;
