@@ -25,3 +25,10 @@ export function today() {
 export function timestamp(date = today()) {
   return `${date}T${timeFormat.format(new Date())}+07:00`;
 }
+
+// A timestamptz read from PostgreSQL, written as campaign-local ISO 8601 (…+07:00), or null.
+export function toLocalIso(value) {
+  if (!value) return null;
+  const shifted = new Date(new Date(value).getTime() + 7 * 60 * 60 * 1000);
+  return `${shifted.toISOString().slice(0, 19)}+07:00`;
+}
