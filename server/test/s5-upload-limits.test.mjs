@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { beforeEach, test } from 'node:test';
+import './support/setup.mjs';
+import { config } from '../src/config/env.mjs';
 import { query } from '../src/db/pool.mjs';
 import {
   applicationForm,
@@ -86,8 +88,8 @@ test('S5 a PDF named ../../index.js is stored under a server-made name and serve
   );
   const key = rows[0].cv_storage_key;
   assert.match(key, /^[0-9a-f-]{36}\.pdf$/);
-  assert.ok(existsSync(join(process.env.UPLOAD_DIR, key)));
-  assert.ok(!existsSync(resolve(process.env.UPLOAD_DIR, '../../index.js')));
+  assert.ok(existsSync(join(config.uploadDir, key)));
+  assert.ok(!existsSync(resolve(config.uploadDir, '../../index.js')));
 
   const download = await request('GET', `/api/applications/${id}/cv`, {
     token: await signIn('exec'),

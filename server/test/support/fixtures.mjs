@@ -1,5 +1,8 @@
 // State the seed does not have, created straight in the test database before the requests.
+// setup.mjs runs first so the server modules below read the tests' UPLOAD_DIR and JWT_SECRET.
+import './setup.mjs';
 import { readdirSync } from 'node:fs';
+import { config } from '../../src/config/env.mjs';
 import { query } from '../../src/db/pool.mjs';
 
 // A Published campaign accepting applications on APP_TODAY (2026-11-06 in the tests).
@@ -46,9 +49,7 @@ export async function countApplications() {
 }
 
 export function uploadedFiles() {
-  return readdirSync(process.env.UPLOAD_DIR).filter(
-    (name) => !name.startsWith('.'),
-  );
+  return readdirSync(config.uploadDir).filter((name) => !name.startsWith('.'));
 }
 
 export function pdf(size = 1024) {

@@ -8,3 +8,5 @@ import { join } from 'node:path';
 process.env.UPLOAD_DIR = mkdtempSync(join(tmpdir(), 'clubflow-test-uploads-'));
 if (!process.env.JWT_SECRET?.trim())
   process.env.JWT_SECRET = randomBytes(32).toString('hex');
+// The fixtures follow the brief's timeline; CI has no server/.env to provide it.
+process.env.APP_TODAY = '2026-11-06';
