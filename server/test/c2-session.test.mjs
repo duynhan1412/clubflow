@@ -77,9 +77,8 @@ test('C2 a missing, foreign, unsigned, expired or edited token gets 401', async 
     Buffer.from(JSON.stringify(value)).toString('base64url');
   const tokens = {
     missing: undefined,
-    'another secret': jwt.sign({ ...claims, exp: undefined }, 'wrong-secret', {
-      expiresIn: '1h',
-    }),
+    // A copy of the real claims (expiry included) signed with another key.
+    'another secret': jwt.sign(claims, 'wrong-secret'),
     'alg none': `${encode({ alg: 'none', typ: 'JWT' })}.${encode(claims)}.`,
     expired: jwt.sign(
       { ...claims, exp: Math.floor(Date.now() / 1000) - 60 },
