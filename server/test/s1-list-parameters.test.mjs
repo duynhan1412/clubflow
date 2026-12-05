@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { before, test } from 'node:test';
+import { test } from 'node:test';
 import { countApplications } from './support/fixtures.mjs';
 import { request, signIn, useApi } from './support/api.mjs';
 
@@ -10,16 +10,12 @@ const payloads = [
   "'; DROP TABLE applications; --",
   '{"$ne": null}',
 ];
-let token;
-before(async () => {
-  token = await signIn('exec');
-});
-
-const list = (query) =>
+// Signs in per request: a top-level before() here ran before useApi() had started the app.
+const list = async (query) =>
   request(
     'GET',
     `/api/executive/campaigns/fall-2026/applications?${new URLSearchParams(query)}`,
-    { token },
+    { token: await signIn('exec') },
   );
 
 test('S1 a real search, filter and sort still work', async () => {
@@ -65,7 +61,7 @@ test('S1 SQL in a filter or sort parameter is refused with 400', async () => {
   const exported = await request(
     'GET',
     `/api/executive/campaigns/fall-2026/applications/export?${new URLSearchParams({ sort: payloads[0] })}`,
-    { token },
+    { token: await signIn('exec') },
   );
   assert.equal(exported.status, 400);
   assert.equal(await countApplications(), 5);
