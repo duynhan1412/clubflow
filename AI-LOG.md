@@ -1013,3 +1013,23 @@ Asked for: `cập nhật theo đề xuất`. The [brief](brief.md#2026-12-04--po
 Changed: Added `npm run check:seed` to verify application fields, ordered slots, original CV filenames, distinct storage keys and PDF content on a temporary PostgreSQL schema. Added cleanup of newly staged PDFs if staging fails. Documented concrete follow-ups for HTTP rules and permissions in `BACKEND.md`.
 
 Checks: The failure case initially reproduced one extra PDF after the second destination was blocked. After the cleanup change, the same case verified rollback, preserved previously referenced PDFs and reseeded successfully using Node 22.23.5 and PostgreSQL 17.12. `pdfinfo` opened all five single-page files and `pdftotext` returned the matching application ID. Express HTTP checks remain pending.
+
+### 2026-12-05 - Express skeleton, JWT sign-in and the HTTP test harness (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), with a read-only reviewer subagent for PR #5.
+
+Asked for: Nhân's message that PR #5 was open and Dũng should do his tasks, then the form answers: skeleton, sign-in and tests first, commit as I go on `pa4/dung-server`, push and open a PR to Nhân's branch without merging.
+
+Kept: Nhân's migrations, seed data and schema; the 01-session contract as written.
+
+Changed:
+- `606415f` Express skeleton: `config/env.mjs` is now the only module that reads the environment (Nhân's `database.mjs` and `demo-cvs.mjs` use it), campaign clock from `APP_TODAY`, pg pool, the shared error class, request validation helpers, one error handler without stack traces and a JSON 404 for unknown `/api` paths. The seed exports `seedDemo()` so tests start from the same data.
+- `e9c263e` test harness: each file seeds the empty `DATABASE_URL`, starts the real app on a free port and sends `fetch` requests; uploads go to a temporary folder.
+- Red tests first: `ebf08fd` S2, `7aa6a30` C2 sign-in/JWT, `bd40e65` S1 on the sign-in fields. Then `85815b3` sign-in with `bcryptjs`, HS256-only `jwt.verify` with a 24 h expiry, role from the verified token, and a startup stop without `JWT_SECRET`.
+- `b46f9eb` CI job running `npm test` against postgres:17 with a passwordless disposable database and a per-run `JWT_SECRET`.
+
+Rejected: An `eslint-disable` comment the assistant first put on the four-argument error handler (it would weaken the lint gate); the handler now uses `next` for responses that already started. Reading `process.env` in more than one module.
+
+Incident: the C2 "foreign secret" case built its token with `exp: undefined`, so `jsonwebtoken` threw before any request was sent. Caught when the implementation ran the suite (one C2 test still red with "exp should be a number of seconds"). Fixed in the test's construction only (`7e8cdc1`); the assertions are unchanged, and the stashed-code run confirmed the test is still red without the session routes.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: red commits 2 pass / 8 fail for the intended reasons (404 on `/api/session`, server running without a secret); after `85815b3`, 10/10 pass. `npm ci --ignore-scripts` succeeds and no installed package has an install script. Root `format:check` and `lint` pass. Official `contract-check.mjs --only 01-session.md` against a freshly seeded server: 8/8. `git diff -- server/test` reviewed after each step.
