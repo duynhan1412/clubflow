@@ -278,10 +278,13 @@ function apply({ store, user, params, query, body, headers }) {
       item.positionId === positionId,
   );
   if (existing)
-    return {
-      status: 200,
-      body: { application: applicantDetail(store, existing) },
-    };
+    return error(
+      409,
+      'APPLICATION_ALREADY_EXISTS',
+      'The Applicant already has an application for this position.',
+      {},
+      [existing.id],
+    );
 
   const override = headers?.['x-clubflow-mock-date'];
   const today = isDate(override) ? override : mockDate();
