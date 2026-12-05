@@ -21,3 +21,33 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run ${{ matrix.check }}
+
+  test:
+    name: server tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: clubflow_test
+          # Disposable CI database with no password, so no credential is ever committed.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Generate a throwaway JWT_SECRET
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm test
+        env:
+          DATABASE_URL: postgres://postgres@localhost:5432/clubflow_test
