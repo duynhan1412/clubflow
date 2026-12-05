@@ -2,7 +2,9 @@
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middleware/errors.mjs';
 import { applicationsRouter } from './routes/applications.mjs';
+import { interviewsRouter } from './routes/interviews.mjs';
 import { myApplicationsRouter } from './routes/my-applications.mjs';
+import { resultsRouter } from './routes/results.mjs';
 import { reviewRouter } from './routes/review.mjs';
 import { sessionRouter } from './routes/session.mjs';
 
@@ -11,6 +13,8 @@ const routers = [
   applicationsRouter,
   myApplicationsRouter,
   reviewRouter,
+  interviewsRouter,
+  resultsRouter,
 ];
 
 export function createApp() {
