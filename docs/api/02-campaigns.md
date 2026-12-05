@@ -20,7 +20,7 @@ Public collection: `{ campaigns: PublicCampaign[] }`. Public detail: `{ campaign
 
 ExecutiveCampaign contains every public field, with status Draft or Published, plus `interviewWindow: { start, end } | null`, `durationMinutes: 15 | 20 | 30`, and `roomIds: string[]`. Dates and interviewWindow may be null in an incomplete Draft; required text may be empty there. Availability slots are empty until interview setup is configured. The Executive shape is a configuration view, not permission to PATCH its server-owned properties.
 
-Department: `{ id: string, name: string, positions: Position[] }`. Position: `{ id: string, title: string, quota: integer | null, description: string, requirements: string }`. Department IDs are unique within the campaign; position IDs are unique across all its departments. IDs are non-empty strings without surrounding whitespace. Referenced position IDs identify the same position across updates. Input text is stored as supplied; required-text checks use trimmed text. No additional text-length limits are imposed.
+Department: `{ id: string, name: string, positions: Position[] }`. Position: `{ id: string, title: string, quota: integer | null, description: string, requirements: string }`. Department IDs are unique within the campaign. Position IDs are unique across all its departments. IDs are non-empty strings without surrounding whitespace. Referenced position IDs identify the same position across updates. Input text is stored as supplied and required-text checks use trimmed text. Free-text fields have no additional length limits.
 
 ## Write fields and lifecycle
 
@@ -32,6 +32,8 @@ Department: `{ id: string, name: string, positions: Position[] }`. Position: `{ 
 | departments                               | Optional    | Optional  | Full replacement array; default []; no implicit merge of department/position rows. |
 
 POST and PATCH accept only the fields in this table. Nested department/position objects accept exactly the documented properties; all are required when their row is supplied. Row text may be empty in Draft, but row IDs must be valid. Draft quota may be null or an integer (including a non-positive integer while editing); other types are refused. Empty PATCH is a successful no-op unless locked. Omitted PATCH fields remain unchanged. Null text or null arrays are invalid.
+
+Campaign IDs supplied on POST and department and position IDs supplied on POST or PATCH each accept up to 255 UTF-8 bytes. Count bytes for each ID, including multibyte characters. An oversized ID returns `400 VALIDATION_FAILED` at `error.fieldErrors.id`, `error.fieldErrors.departments.<departmentIndex>.id` or `error.fieldErrors.departments.<departmentIndex>.positions.<positionIndex>.id`. Nested indices start at zero. A refused write leaves the campaign and its configuration unchanged.
 
 New campaigns always have status Draft, timeZone Asia/Ho_Chi_Minh, interviewDate null, interviewWindow null, durationMinutes 20, roomIds [] and availabilitySlots []. C4 owns interviewDate, interviewWindow, durationMinutes, roomIds and interviewer configuration. The status and timeZone are server-owned. Preview renders current form state locally and makes no additional API request.
 
@@ -66,6 +68,10 @@ All errors use the envelope in [README](README.md#error-shape); no refused write
 Normal and slow modes return the same schemas after about 150 ms and 2 seconds respectively. Error mode returns 500 without writing. Empty mode empties every JSON array recursively, keeps objects and scalar fields, and reports zero for list counts (these endpoints expose no count fields). Normal validation rules are not relaxed for writes in empty mode.
 
 For protected routes authenticate and authorize before looking up the campaign. For writes, check the confirmation lock before body validation, then validate fields/references, then check publishing conflicts. Simulated error mode is applied by the runner first. Public endpoints do not require a token.
+
+## PA#4 regression coverage
+
+The [campaign audit](../../checks/pa4/campaign-edge-cases.md) tracks checks beyond the executable examples below. C1 coverage includes public selection with several Published campaigns and the inclusive opening and closing days. C3 coverage includes the [255-byte ID boundary](../../checks/pa4/campaign-edge-cases.md#a-campaign-department-or-position-id-exceeds-the-database-key-limit), [concurrent publication and overlap](../../checks/pa4/campaign-edge-cases.md#c3-publishes-or-edits-overlapping-intakes), [position references](../../checks/pa4/campaign-edge-cases.md#c3-removes-a-referenced-position) and [writes after confirmation](../../checks/pa4/campaign-edge-cases.md#c9-confirmation-locks-c3-and-c4-writes). The audit records proposed behavior for requests already in flight when a C3 edit commits.
 
 ## Executable examples and endpoint errors
 
@@ -894,3 +900,5 @@ Content-Type: application/json
 | 2026-11-29 | Required Executives to remove interviewer assignments in C4 before deleting a position or changing its ID in C3, so Interview Setup always references current campaign positions.                                                                               |
 | 2026-12-04 | Documented APP_TODAY for PA#4 date decisions. From a fresh seed, this file creates contract-draft, checks that an incomplete Draft cannot be published, saves its interview setup after moving its intake dates, and demonstrates successful first publication. |
 | 2026-12-05 | Clarified the R1 publication error paths for a missing interview date, reversed intake dates, and an unset or non-positive position quota. The fresh-seed replay sequence is unchanged.                                                                         |
+| 2026-12-05 | Defined a 255-byte UTF-8 limit for campaign, department and position IDs in C3 writes so oversized keys return field errors. Existing fresh-seed examples still use the same IDs.                                                                               |
+| 2026-12-05 | Linked the PA#4 regression coverage for public campaign selection, write boundaries, concurrent publication, position references and confirmation locks.                                                                                                        |
