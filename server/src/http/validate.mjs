@@ -27,16 +27,15 @@ export function requireNoBody(req) {
   }
 }
 
-// Requires a JSON object body whose keys are all in `allowed`.
-export function readObjectBody(req, allowed) {
+// Requires a JSON object body. Unknown keys are added to fieldErrors so the caller can report
+// them together with its own field checks through throwIfAny().
+export function readObjectBody(req, allowed, fieldErrors) {
   if (!isRecord(req.body))
     throw validationError({ body: 'Send a JSON object.' });
-  const fieldErrors = {};
   for (const key of Object.keys(req.body)) {
     if (!allowed.includes(key))
       fieldErrors[key] = 'This field is not supported.';
   }
-  if (Object.keys(fieldErrors).length) throw validationError(fieldErrors);
   return req.body;
 }
 

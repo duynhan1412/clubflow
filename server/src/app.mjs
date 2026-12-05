@@ -1,9 +1,9 @@
 // Builds the Express app: JSON parsing, the /api routers, one 404 and one error handler.
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middleware/errors.mjs';
+import { sessionRouter } from './routes/session.mjs';
 
-const routers = [];
-
+const routers = [sessionRouter];
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
