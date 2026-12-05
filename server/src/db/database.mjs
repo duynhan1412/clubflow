@@ -1,24 +1,9 @@
-import { loadEnvFile } from 'node:process';
-import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-
-export const serverDirectory = new URL('../../', import.meta.url);
+import { requireDatabaseUrl } from '../config/env.mjs';
 
 export async function withDatabaseTransaction(operation) {
-  try {
-    loadEnvFile(fileURLToPath(new URL('.env', serverDirectory)));
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-
-  const connectionString = process.env.DATABASE_URL?.trim();
-  if (!connectionString)
-    throw new Error(
-      'Set DATABASE_URL before running ClubFlow database commands.',
-    );
-
   const client = new pg.Client({
-    connectionString,
+    connectionString: requireDatabaseUrl(),
     connectionTimeoutMillis: 5000,
   });
   try {
