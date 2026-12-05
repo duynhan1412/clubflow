@@ -1,7 +1,7 @@
 # Campaigns — C1 and C3
 
 Owner: Trịnh Duy Nhân.
-Status: the C1/C3 mock handlers are implemented in [`mock/routes/campaigns.mjs`](../../mock/routes/campaigns.mjs). Runner integration and the UI are pending.
+Status: PA#4 contract before Express implementation. The PA#3 mock handles the same routes.
 This document adopts the existing README routes. All bodies are JSON; unknown query parameters return 400 VALIDATION_FAILED (field path `query.<name>`). No endpoint here accepts query parameters. Path `campaignId` is a non-empty campaign ID; an unknown ID returns 404. Requests use relative /api URLs.
 
 ## Response schemas
@@ -41,7 +41,7 @@ A Published campaign may be PATCHed before schedule confirmation, provided the r
 
 For Draft and Published campaigns, a PATCH that replaces `departments` must retain every position ID used by that campaign's C4 interviewer assignments. Removing a position or changing its ID requires removing that ID from every affected interviewer's `positionIds` through C4 first. A conflicting PATCH returns 409 `REFERENCED_DATA_LOCKED`. Use `fieldErrors.departments` to list the blocked position IDs and tell the Executive to update Interview Setup. Use `applicationIds: []` when only interviewer assignments block the edit. If the edit also removes positions referenced by applications, report the application references first. A refused PATCH leaves both the campaign and its interview setup unchanged.
 
-Published campaigns retain their status, data and scoped access after applications close. A Draft may become Published when no other Published campaign is accepting applications on the campaign-local date and its own application period does not overlap another Published campaign's period, including closed and future periods. Both endpoints of each period are inclusive: a shared closing/opening date overlaps, and consecutive calendar days do not. Evaluate the current date in Asia/Ho_Chi_Minh (PA#3 uses MOCK_DATE, default 2026-11-06; PA#4 uses the server clock). The application-example date override does not apply here.
+Published campaigns retain their status, data and scoped access after applications close. A Draft may become Published when no other Published campaign is accepting applications on the campaign-local date and its own application period does not overlap another Published campaign's period, including closed and future periods. Both endpoints of each period are inclusive: a shared closing/opening date overlaps, and consecutive calendar days do not. For campaign date decisions, Express uses the configured APP_TODAY in Asia/Ho_Chi_Minh. The PA#3 mock uses MOCK_DATE, default 2026-11-06.
 
 Return 409 ACTIVE_CAMPAIGN_EXISTS on first publication if another campaign is accepting applications or the application periods overlap, and on PATCH of a Published campaign if the resulting periods overlap. For an overlap, return fieldErrors at opensOn and closesOn; for a current-campaign blocker alone, use an empty fieldErrors object. Use an empty applicationIds array in both cases. Validate fields before checking these gates. Check the current Published campaigns and apply the write atomically so concurrent requests cannot create overlapping periods. On success, change only the requested campaign. Publishing an already Published campaign is idempotent (200, unchanged), unless its schedule is Confirmed, in which case the lock takes precedence.
 
@@ -67,7 +67,7 @@ For protected routes authenticate and authorize before looking up the campaign. 
 
 ## Executable examples and endpoint errors
 
-Run on one fresh normal-mode mock in file order. The planned 01-session.md must establish alias exec before this file. Its absence currently prevents an official end-to-end checker run. No real tokens are fabricated here. Examples create only contract-draft; they leave fall-2026 and its assignments unchanged. Every response example contains the full response object, without ellipses.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). The checker signs in as exec using the session example. Run these requests in order within this file. They create, edit and publish their own contract-draft and leave fall-2026 unchanged.
 
 ### GET /api/campaigns — C1
 
@@ -679,10 +679,215 @@ Content-Type: application/json
 }
 ```
 
+### First publication of a valid Draft
+
+After checking that the public endpoint hides the Draft, move its application period to 2026-11-06 through 2026-11-12. This period starts after the seeded intake closes and includes the PA#4 replay date.
+
+```http
+PATCH /api/executive/campaigns/contract-draft HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "opensOn": "2026-11-06",
+  "closesOn": "2026-11-12"
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-draft",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Draft",
+    "opensOn": "2026-11-06",
+    "closesOn": "2026-11-12",
+    "interviewDate": null,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": null,
+    "durationMinutes": 20,
+    "availabilitySlots": [],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Set the interview date and window through the C4 endpoint. No applications exist for this Draft, so the setup creates one applicant availability slot.
+
+```http
+PUT /api/executive/campaigns/contract-draft/interview-setup HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "interviewDate": "2026-11-16",
+  "interviewWindow": {
+    "start": "09:00",
+    "end": "09:20"
+  },
+  "durationMinutes": 20,
+  "roomIds": [],
+  "interviewers": []
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "interviewSetup": {
+    "campaignId": "contract-draft",
+    "interviewDate": "2026-11-16",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "09:20"
+    },
+    "durationMinutes": 20,
+    "roomIds": [],
+    "interviewers": [
+      {
+        "id": "interviewer-1",
+        "name": "Đặng Thu Hà",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-2",
+        "name": "Võ Quốc Khánh",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-3",
+        "name": "Bùi Mai Linh",
+        "positionIds": [],
+        "availability": []
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Lab 1",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-2",
+        "name": "Lab 2",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-3",
+        "name": "Lab 3",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "positions": [
+      {
+        "id": "contract-writer",
+        "title": "Writer"
+      }
+    ]
+  }
+}
+```
+
+Publish the completed Draft. The response shows its first transition to Published.
+
+```http
+POST /api/executive/campaigns/contract-draft/publish HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-draft",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Published",
+    "opensOn": "2026-11-06",
+    "closesOn": "2026-11-12",
+    "interviewDate": "2026-11-16",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "09:20"
+    },
+    "durationMinutes": 20,
+    "availabilitySlots": [
+      {
+        "id": "slot-1",
+        "start": "09:00",
+        "end": "09:20"
+      }
+    ],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
 ## Changes
 
-| Date       | Change and reason                                                                                                                                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-11-27 | Defined C1/C3 resource schemas, partial Draft saves, publication validation, constrained Published edits and ordered checker exchanges before handler/UI work. Drafts can coexist with one Published campaign; confirmation locks configuration. |
-| 2026-11-28 | Allowed first publication after the preceding intake closes when application periods do not overlap. Kept previous Published records accessible and defined which campaign the public collection selects.                                        |
-| 2026-11-29 | Required Executives to remove interviewer assignments in C4 before deleting a position or changing its ID in C3, so Interview Setup always references current campaign positions.                                                                |
+| Date       | Change and reason                                                                                                                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-27 | Defined C1/C3 resource schemas, partial Draft saves, publication validation, constrained Published edits and ordered checker exchanges before handler/UI work. Drafts can coexist with one Published campaign; confirmation locks configuration.                |
+| 2026-11-28 | Allowed first publication after the preceding intake closes when application periods do not overlap. Kept previous Published records accessible and defined which campaign the public collection selects.                                                       |
+| 2026-11-29 | Required Executives to remove interviewer assignments in C4 before deleting a position or changing its ID in C3, so Interview Setup always references current campaign positions.                                                                               |
+| 2026-12-04 | Documented APP_TODAY for PA#4 date decisions. From a fresh seed, this file creates contract-draft, checks that an incomplete Draft cannot be published, saves its interview setup after moving its intake dates, and demonstrates successful first publication. |

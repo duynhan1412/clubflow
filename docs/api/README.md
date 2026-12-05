@@ -1,6 +1,6 @@
-# ClubFlow PA#3 API conventions
+# ClubFlow API conventions
 
-Status: shared conventions aligned with the official PA#3 rubric and checker. Every endpoint row has an initial resource contract (01–08). C1/C3, C4 and C8/C9 feature modules are ready for runner registration; the shared runner and the C2/C5–C7/C10/C11 handlers follow these contracts.
+PA#4 implements the existing routes on Express and PostgreSQL. Use the replay procedure below for PA#4. Each resource file prepares its own state from a fresh seed.
 
 ## Shared implementation decisions
 
@@ -15,8 +15,8 @@ Use these defaults when drafting the resource contracts. Nhân maintains the end
 
 ## Requests and authorization
 
-- React makes same-origin requests to relative `/api` URLs. Vite forwards those requests to the local Node mock. Feature docs specify each request body, response body, status and content type.
-- Use `Authorization: Bearer <token>` on protected requests. For the C2 contract, use `POST /api/session` with a `200` response containing `{ token, user }`, `GET /api/session` with `200` and `{ user }`, and `DELETE /api/session` with `204` and no body on success. Use `id`, `name` and `role` for the safe user record. Match the seed's role values exactly: `Executive`, `Applicant` and `Interviewer`. The demo token remains usable after a mock restart so Retry works when the mode changes. The mock sign-out acknowledges the request. The client clears its session even if the mock is unavailable. Use 401 for missing or invalid authentication and 403 for authenticated requests outside the permitted role.
+- React makes same-origin requests to relative `/api` URLs through the Vite proxy. Use Express for PA#4 replay and the PA#3 mock for frontend development as needed.
+- Use `Authorization: Bearer <token>` on protected requests. The [session contract](01-session.md) defines signed JWTs for Express, the safe user record, and the unchanged sign-in, session read and sign-out routes. Return 401 for missing or invalid authentication and 403 for authenticated requests outside the permitted role.
 - Public reads return only published campaign information. Scope private reads to the caller's role and ownership or assignment. Use 404 for private resource IDs outside the caller's visible set. Never send account passwords or Executive-only notes to other roles.
 - Use JSON by default. Document upload, PDF and CSV content types in their feature contracts. Document success and failure exchanges with fenced `http` examples.
 
@@ -92,7 +92,7 @@ The C3 UI can preview current form values without a separate endpoint. The C7 co
 
 - C1 campaign detail returns `availabilitySlots` with `id`, `start` and `end` for C5 to select from. These are applicant input windows. Once a campaign has applications, preserve those windows and IDs. Changing interview duration or the scheduling window recalculates appointments against saved availability. Applicants' original selections still refer to the same time ranges.
 - Store each application's `id`, `campaignId`, `positionId`, `applicantId`, `availabilitySlotIds` and `status` alongside its other details. C7 changes screening status by application ID. C8 takes only Shortlisted applications and uses applicant ID to detect overlaps across separate applications.
-- C5 checks for an existing application for the signed-in applicant, campaign and position first. Return `200` with that application so the UI can reopen it, even after closing. A new valid submission returns `201` with the same response shape. For a new submission to a closed campaign, return `409` with `CAMPAIGN_CLOSED` in the shared error shape. Preserve form input. Neither a refused submission nor reopening a record writes a new application.
+- Under PA#4 R3, a duplicate C5 submission returns `409` with the existing application ID so the UI can open it. The PA#3 mock still returns `200`. See [04-applications.md](04-applications.md) for the PA#4 error code and envelope. A new valid submission returns `201`. A new submission to a closed campaign returns `409 CAMPAIGN_CLOSED`. Refused submissions preserve entered form values and create no new application.
 
 ### Confirmed schedule and result visibility
 
@@ -107,7 +107,7 @@ The C3 UI can preview current form values without a separate endpoint. The C7 co
 - C3 owns recruitment content; C4 owns interview date/window, duration, selected rooms and campaign-scoped interviewer configuration. PUT setup is full replacement, permits incomplete empty selections, and rechecks an existing Draft schedule without moving assignments. Before applications exist, input slots follow the configured duration/window; after applications exist, their IDs/time ranges and interview date remain protected. See the resource files for exact schemas and validation.
 - Before removing a position or changing its ID in C3, remove that ID from every affected interviewer's `positionIds` and save C4. C3 refuses a department replacement that would leave an interviewer assignment pointing to a removed position. Application references still block removal independently.
 - Product-owner decision for C3/C4/C8 (record it in `FRONTEND.md`): the interview date is chosen before applications arrive. The C3 form's interview-date control saves through C4 PUT interview-setup, because C3 PATCH does not accept `interviewDate` while publication requires it. Once the campaign has an application, applicants' availability refers to that date, so C4 refuses date changes; C8 shows the date read-only whenever `summary.totalApplications > 0` and edits only window and duration through C4.
-- Checker examples in 02-campaigns.md create an isolated contract-draft. After setting its interview date in 03-interview-setup.md, they show that publishing it is refused while its application dates overlap fall-2026. It stays a Draft, so the public collection keeps returning fall-2026. 05-schedules.md also uses it for the no-saved-schedule examples. The seed campaign and its assignments remain available by the explicit fall-2026 ID for C5–C11 examples. The 01-session.md sign-in contract and FRONTEND.md aliases remain dependencies owned by C2.
+- Each PA#4 example file that needs a separate Draft creates it with `POST /api/executive/campaigns` and configures it through C4 as needed. Use `fall-2026` by ID for checks against the seeded campaign.
 
 ### C8/C9 schedule contract decisions
 
@@ -115,24 +115,22 @@ The C3 UI can preview current form values without a separate endpoint. The C7 co
 - C4 remains the configuration write boundary. Save date/window/duration there before generating. Schedule PUT accepts the complete set of Shortlisted assignment rows only; Edit, Resolve and Assign Slot use the same method. Well-formed invalid assignments are saved as Conflict, including a known catalogue room deselected in C4. Malformed/incomplete assignment tuples and unknown room IDs return 400. Save and generate keep Draft.
 - Generation processes application IDs, then duration-aligned start times, interviewer IDs and selected room IDs in ascending order, choosing the first valid combination. The seed Conflict snapshot follows a manual edit; fresh generation resolves that overlap and leaves A04 Unassigned until its qualified interviewer's availability is extended.
 - Confirmation rechecks all gates against stored data, stamps and locks the schedule atomically, and leaves assessment/result publication separate. Repeat confirmation and all configuration/schedule writes after confirmation return 409 CAMPAIGN_LOCKED; read/export remain available. C6/C10 must use only confirmed rows through their own scoped endpoints. Review this shared shape with the other owner before wiring those consumers.
-- The checker scenario in 05-schedules.md reads/refuses the original seed, saves/resolves/regenerates, then extends C4 availability and deselects Lab 2. It saves A04 while A03 retains its deselected room as Conflict, checks the unknown-room error and confirms only after repairing the conflicts. It leaves the confirmed seed available for later C10/C11 files, then shows missing-schedule and unpublished-campaign refusals on contract-draft. Generating an empty Draft schedule for contract-draft leaves publication as its only confirmation blocker. Session/application examples and FRONTEND.md remain integration dependencies.
+- The PA#4 schedule examples start with the five seeded applications. Each later file that needs a confirmed schedule must repair and confirm the seeded Draft within that file using C4 and C8/C9 requests.
 
 ## Executable examples
 
 - Write one Markdown contract per resource. For each endpoint, document access, path and query parameters, request fields with types, required fields and limits, the success response and every applicable error response. Include at least one executable example per endpoint.
 - Pair each fenced `http` request with a fenced `http` response. Include the HTTP status and show all expected JSON fields, including nested fields. A non-JSON response such as PDF or CSV can omit the body in the example. Use a fenced `sh` block with one `curl` command for multipart uploads.
-- Use `Authorization: Bearer {{token:<name>}}` with the name from the `Demo accounts` table in `FRONTEND.md`. Provide a sign-in example whose response contains a token. The checker sends real example requests, so request bodies need concrete values.
-- Start a fresh normal-mode mock, then run `node /path/to/contract-check.mjs --base http://localhost:3001` from the repository root with the Classroom script. It runs README examples first and other files alphabetically, top to bottom, against one instance. Order state-changing examples accordingly. The checker compares HTTP status and JSON field names and reports value differences as notes unless `--strict-values` is enabled.
-- Add a `## Changes` section to every contract file. Record the date, what changed and why before changing implementation.
+- Use `Authorization: Bearer {{token:<name>}}` with a name from the Demo accounts table. The checker reads [FRONTEND.md](../../FRONTEND.md) first and fills missing names from [BACKEND.md](../../BACKEND.md). Use the columns `Name in examples | Role | E-mail | Password`. The checker finds the sign-in example in [01-session.md](01-session.md) even with `--only`. Request bodies need concrete values.
+- Record the date, the change, and how the examples prepare their state in each file's `## Changes` before implementation.
 
-### Shared checker scenario
+### PA#4 replay from a fresh seed
 
-1. Establish sign-in, published campaign access and interview setup. Show that the isolated Draft cannot be published while its dates overlap fall-2026, then use fall-2026 explicitly for the rest of the shared scenario.
-2. Exercise duplicate application, new submission, closed-campaign refusal and review. Use different unused applicant/position pairs for the new submission and closed refusal. Reject the new application during review so it adds no interview to the PA#2 schedule scenario. 04 therefore leaves exactly six applications (A01–A04 Shortlisted, A05 and the new one Rejected, none Submitted); 05 summaries report 6 total and 6 reviewed.
-3. Read the seeded draft and show refused confirmation. Resolve A02 by moving it to 09:20–09:40. Extend the qualified content interviewer's availability through 10:20 and assign A04 at 10:00–10:20 in Lab 1 while saving A03 with its deselected room. Repair the conflict, recheck the schedule and confirm.
-4. Read the now-visible C6 and C10 interviews, record the assessment, then publish and read results and notifications.
+1. Set up Express and a dedicated demo database as described in [BACKEND.md](../../BACKEND.md#2-how-to-run-it). Use the configured `APP_TODAY` (`YYYY-MM-DD`) in Asia/Ho_Chi_Minh for campaign date decisions. The planned marking date is `2026-11-06`, when the seeded `fall-2026` intake has closed. For a check that needs an open intake, create, configure and publish a separate campaign whose dates include `APP_TODAY`, then send the application request. The closing day is inclusive.
+2. Before each contract file or each `BACKEND.md` check, stop Express, run `npm run seed` in `server/`, then start Express again with `npm start`. Each file or check starts from those fixtures and uses its own preceding API requests to create any additional state. For example, confirm the schedule in a file before reading confirmed interviews, and publish results in that file before reading notifications.
+3. From the repository root, run `node /path/to/contract-check.mjs --base http://localhost:3001 --only 01-session.md`. Repeat the previous step and use the next filename. Replay each `BACKEND.md` check separately after its own reset. Review the status and response fields, plus value differences such as IDs and counts. The checker reports value differences as notes unless `--strict-values` is enabled.
 
-For deterministic examples, the mock runner may read `MOCK_DATE` (`YYYY-MM-DD`, default `2026-11-06` for the closed seed). In the checker scenario use the mock-only request header `X-ClubFlow-Mock-Date` on eligible application examples that need a different date. Use `2026-10-25` for a new submission while open, then use the default date for a closed submission. Evaluate dates in `Asia/Ho_Chi_Minh` with the closing day included. The header does not change the store clock for later requests. Keep it out of the React client and the PA#4 business API. Use numbered resource filenames so the examples execute in the order above. Put cross-resource reads that need confirmed or published data in a final scenario file if their resource file runs earlier.
+For PA#3 mock development, `MOCK_DATE` and the application-only `X-ClubFlow-Mock-Date` header remain mock controls. Express and the React client do not use the header. Running the checker without `--only` sends all files to one running instance and does not reseed between them.
 
 ## Shared mock data
 
@@ -148,14 +146,15 @@ For deterministic examples, the mock runner may read `MOCK_DATE` (`YYYY-MM-DD`, 
 
 ### Demo account mapping
 
-| Alias for `FRONTEND.md` and checker | Fixture account ID | Role or assignment                                                                |
-| ----------------------------------- | ------------------ | --------------------------------------------------------------------------------- |
-| `exec`                              | `executive-1`      | Executive                                                                         |
-| `studentA`                          | `applicant-1`      | Applicant, owner of A01 and A02                                                   |
-| `int-content`                       | `interviewer-1`    | Đặng Thu Hà, qualified for `pos-content`                                          |
-| `int-comms`                         | `interviewer-2`    | Võ Quốc Khánh, qualified for `pos-communications` and assigned to A02 in the seed |
+| Name in examples | Fixture account ID | Role or assignment                                                                |
+| ---------------- | ------------------ | --------------------------------------------------------------------------------- |
+| `exec`           | `executive-1`      | Executive                                                                         |
+| `studentA`       | `applicant-1`      | Applicant, owner of A01 and A02                                                   |
+| `studentB`       | `applicant-2`      | Applicant, owner of A03                                                           |
+| `int-content`    | `interviewer-1`    | Đặng Thu Hà, qualified for `pos-content`                                          |
+| `int-comms`      | `interviewer-2`    | Võ Quốc Khánh, qualified for `pos-communications` and assigned to A02 in the seed |
 
-The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for A02 and A05. A02 keeps its application ID, applicant and seeded interviewer. A05 remains Rejected. This position is called Sự kiện in the PA#2 snapshot. Copy the PA#3 fixture's `accounts[].alias` values into the Demo accounts table in `FRONTEND.md` and use them in checker requests.
+The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for A02 and A05. A02 keeps its application ID, applicant and seeded interviewer. A05 remains Rejected. This position is called Sự kiện in the PA#2 snapshot. Use the names above in PA#4 checker requests. The fixture account ID still appears in API responses.
 
 ## Changes
 
@@ -174,3 +173,5 @@ The PA#3 fixture uses Communications (Điều phối viên Truyền thông) for 
 | 2026-11-29 | Recorded the C3/C4 decision to remove interviewer assignments in C4 before removing or changing a referenced position ID in C3.                                                                                                                                                                                                                                                                                                                                                                   |
 | 2026-11-29 | Marked direct-call C8/C9 handlers complete; the shared HTTP runner remains pending.                                                                                                                                                                                                                                                                                                                                                                                                               |
 | 2026-11-30 | Added the C2, C5–C7, C10 and C11 resource contracts (01, 04, 06, 07, 08) and marked every route as an initial contract. Added request `headers` and the multipart `{ fields, files }` body to the handler context for C5 uploads and the mock-only date header.                                                                                                                                                                                                                                   |
+| 2026-12-03 | Documented PA#4 replay with a fresh seed per file or check, API requests for additional state, the `APP_TODAY` convention and `studentB` mapping. Recorded the required R3 status and linked the PA#4 session contract. This README contains no executable exchanges.                                                                                                                                                                                                                             |
+| 2026-12-04 | Linked the PA#4 C5 duplicate response and completed separate replay setup in each resource file.                                                                                                                                                                                                                                                                                                                                                                                                  |

@@ -1,6 +1,6 @@
 # Interview setup — C4
 
-Owner: Trịnh Duy Nhân. Status: contract and direct-call mock handler are implemented; runner integration and UI are pending. Executive only. JSON requests/responses. Path campaignId is a non-empty ID of a Draft or Published campaign. No query parameters are supported; unknown ones return 400 VALIDATION_FAILED with query.<name> field paths.
+Owner: Trịnh Duy Nhân. Status: PA#4 contract before Express implementation. The PA#3 mock handles the same routes. Executive only. JSON requests/responses. Path campaignId is a non-empty ID of a Draft or Published campaign. No query parameters are supported; unknown ones return 400 VALIDATION_FAILED with query.<name> field paths.
 
 ## Response schema
 
@@ -57,7 +57,7 @@ Use the README error envelope with fieldErrors and applicationIds always present
 
 ## Executable examples
 
-Run after 01-session.md and 02-campaigns.md on the same fresh normal-mode mock with default MOCK_DATE=2026-11-06. Alias exec must already be signed in and contract-draft must exist. C2's contract, runner and official checker execution are pending. These exchanges preserve the seed setup and A01/A02/A04 blockers. The isolated Draft receives its interview date and then shows the overlapping-period publication refusal; it stays a Draft.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). The checker signs in as exec using the session example. Run these requests in order within this file. Use fall-2026 for the seeded setup checks, then create and configure an independent contract-draft for the overlap check. The publication check uses APP_TODAY as described in the C3 contract.
 
 ### GET /api/executive/campaigns/:campaignId/interview-setup
 
@@ -507,7 +507,81 @@ Content-Type: application/json
 }
 ```
 
-Set only the isolated Draft's setup; empty selections are allowed:
+### Create the Draft used in the overlap check
+
+Create a complete recruitment Draft with the same application dates as the seeded fall-2026 campaign. The C4 request below supplies the interview date before the publication check.
+
+```http
+POST /api/executive/campaigns HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "id": "contract-draft",
+  "name": "Contract example campaign",
+  "hostClub": "CLB Công nghệ và Sáng tạo",
+  "description": "Recruitment example for contract verification.",
+  "instructions": "Select a position and submit a PDF CV.",
+  "opensOn": "2026-10-20",
+  "closesOn": "2026-11-05",
+  "departments": [
+    {
+      "id": "contract-content",
+      "name": "Content",
+      "positions": [
+        {
+          "id": "contract-writer",
+          "title": "Writer",
+          "quota": 1,
+          "description": "Write club news.",
+          "requirements": "Clear writing and teamwork."
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-draft",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Draft",
+    "opensOn": "2026-10-20",
+    "closesOn": "2026-11-05",
+    "interviewDate": null,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": null,
+    "durationMinutes": 20,
+    "availabilitySlots": [],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Set the isolated Draft’s interview configuration. Empty room and interviewer selections are allowed.
 
 ```http
 PUT /api/executive/campaigns/contract-draft/interview-setup HTTP/1.1
@@ -637,3 +711,4 @@ Content-Type: application/json
 | 2026-11-28 | Clarified that a deselected room remains on its conflicting Draft row for C8 to save and repair. Added the cross-resource example for overlapping dates and first publication after the preceding intake closes.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | 2026-11-29 | Removed the rule that interviewer availability must lie inside interviewWindow, so narrowing the window in C8 no longer refuses saved availability; scheduling already checks the window per assignment. Stated that no slots are added after applications exist and added an example of the interview-date lock with its field error and application IDs. Removed the second-campaign PATCH, publication and public reads: they made the public collection return the test campaign for the rest of the checker run, and simultaneous campaigns are out of scope. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
 | 2026-11-29 | Documented the C4 save required before removing or changing the ID of a position still assigned to interviewers in C3.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 2026-12-04 | Made replay independent of 02-campaigns.md. From a fresh seed, this file creates its own contract-draft with overlapping intake dates, configures its interview date through C4, and verifies the publication conflict.                                                                                                                                                                                                                                                                                                                                                                                                         |

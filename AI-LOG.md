@@ -857,3 +857,159 @@ Asked for: Record prompts in chronological order and group related AI-log entrie
 Changed: Copied nine PA#4 and PA#5 prompts into `brief.md` in their recorded order. Moved two existing PA#3 review prompts to match the order in this log and placed the PA#3 handoff after the prompt history. Consolidated the active PA#4 log into the planning, CI and prompt-log tasks.
 
 Checks: Verified the prompts against their sources, checked the chronological order, and preserved the PA#2 and PA#3 log, PA#3 prompt text and handoff. `git diff --check` passed.
+
+### 2026-12-03 - updating the PA#4 rules and self-assessment
+
+Tool: Codex.
+
+Asked for: Update the project rules and self-assessment for PA#4.
+
+Changed: Updated `AGENTS.md` for the Express and PostgreSQL stack, documented the contract-first and test-first sequence, and recorded the PA#4 verification and submission requirements. Replaced the PA#3 self-assessment with a provisional PA#4 score for the current branch, with evidence and unfinished work for all ten criteria.
+
+Rejected: Carrying the PA#3 score or mock-replay evidence over to the real API criteria. The branch has no `server/`, HTTP tests or `BACKEND.md`.
+
+Checks: Compared the rules and all ten assessment weights with the official rubric and report template. Reviewed `git diff -- server/test docs/api` and found no changes there.
+
+### 2026-12-03 - reviewing and documenting the PA#4 backend design
+
+Tool: Codex.
+
+Asked for: `đọc tài liệu, api contract, đề xuất schema, migration và seed, không sửa, viết code, commit`; follow-up requests asked for the ER diagram, columns, keys, indexes, table purposes and document locations. The final request was `cập nhật các tài liệu này`. The [brief](brief.md#2026-12-03--backend-architecture-and-database-documentation) records all five prompts verbatim.
+
+Changed: After the documentation request, added `BACKEND.md`, `docs/ARCHITECTURE.md` and `docs/DATABASE.md`. The documents capture the planned marking process, module boundaries, the 18-table PostgreSQL proposal, two ER diagrams, keys and indexes, and the migration and seed strategy. The earlier design review was read-only.
+
+Checks: `npm run format:check` and `npm run lint` passed. Static checks verified 15 local links, all 18 ER diagram entities against the schema tables, the 13 rubric check rows, the demo-account header, and the A01 note against the mock seed. `git diff --check` passed and `git diff -- server/test docs/api` showed no changes. Express, database, HTTP and Classroom checker evidence for PA#4 is pending.
+
+### 2026-12-03 - summarizing the database tables
+
+Tool: Codex.
+
+Asked for: `thêm sơ lược về các bảng: ý nghĩa của các bảng`
+
+Changed: Added a one-row-per-table overview to `docs/DATABASE.md` and linked it from the data model section of `BACKEND.md`.
+
+Checks: Matched the overview to all 18 business tables and `schema_migrations` and verified the link from `BACKEND.md`. The targeted Prettier check and `git diff --check` passed. `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-03 - reviewing schema coverage and table consolidation
+
+Tool: Codex.
+
+Asked for: Review the proposed database against the API and identify tables that could be merged.
+
+Findings: C11 requires `recordedAt`, which the proposed result table lacks. The planned R3 uniqueness constraint fits PA#4, while the PA#3 contract still returns 200 for a duplicate. CV metadata can live on the application. A single publication notification can live on the result if its identity and response fields are preserved. The saved schedule row distinguishes an empty saved draft from an absent schedule.
+
+Checks: Compared the schema proposal with the PA#3 resource contracts, mock handlers and PA#4 project rules. The current branch has no server migrations to execute. This was a static design review.
+
+### 2026-12-03 - diagramming the proposed database foreign keys
+
+Tool: Codex.
+
+Asked for: Draw the database tables and their foreign keys.
+
+Delivered: Two ER diagrams showing the 17 proposed business tables after folding CV metadata into applications. Included foreign key columns, composite references and optional relationships. Identified `schema_migrations` as a standalone table.
+
+### 2026-12-03 - adding the foreign key diagrams to the database design
+
+Tool: Codex.
+
+Asked for: Add the database diagrams to `docs/DATABASE.md`.
+
+Changed: Updated both ER diagrams with foreign key column labels and added a table of composite references. Moved CV metadata into `applications` in the documented schema to align with the diagrams.
+
+Checks: Matched all 17 business tables and 22 relationships across the two diagrams to the proposed design. Verified seven composite foreign keys and confirmed that the separate CV table was removed from the document.
+
+### 2026-12-03 - placing detailed ERDs after the relationship diagrams
+
+Tool: Codex.
+
+Asked for: Place each detailed ERD immediately after its relationship diagram.
+
+Changed: Added separate detailed ERDs for campaign setup and for applications, schedules and results. The detailed diagrams show column types, nullable fields and PK, FK and UK markers. Reference tables in the second ERD show their primary-key columns.
+
+Checks: Verified the order of all four diagrams, matched the relationship lines within each pair, and matched all 90 documented columns across the 17 business tables.
+
+### 2026-12-03 - distinguishing conceptual ER diagrams from database ERDs
+
+Tool: Codex.
+
+Asked for: Show ER and ERD diagrams without detailed table columns.
+
+Changed: Each section now starts with a conceptual ER diagram of business entities and their relationships, followed by the corresponding database ERD with table names and foreign-key labels. The column definitions remain in the schema reference.
+
+### 2026-12-03 - restoring the original ER diagram notation
+
+Tool: Codex.
+
+Asked for: Revise the original relationship diagrams and add an ERD after each.
+
+Changed: Restored the original left-to-right Mermaid ER notation for both business diagrams. Each is followed by its corresponding table-level ERD with foreign-key labels and no column lists.
+
+### 2026-12-03 - restoring the original Mermaid blocks verbatim
+
+Tool: Codex.
+
+Asked for: Correct the restoration of the original diagrams.
+
+Changed: Restored both original Mermaid blocks verbatim, including their table names, relationship labels and cardinalities. Retained the separate foreign-key ERDs and identified the original CV table in the document so the difference from the proposed schema is explicit.
+
+### 2026-12-03 - comparing table consolidation options
+
+Tool: Codex.
+
+Asked for: Identify which tables could be merged.
+
+Findings: CV metadata is the simplest consolidation and is already folded into `applications` in the proposed ERD. Schedule state, assessment, results and publication notifications can also be represented on their respective parent rows if the API states and write rules are preserved. For PA#4, retain those separate tables.
+
+### 2026-12-03 - finalizing the CV table consolidation in the design
+
+Tool: Codex.
+
+Asked for: Apply the table consolidation.
+
+Changed: Finalized the 17-table design with CV metadata on `applications`. Specified the required CV columns, unique storage key, size constraint and API filename mapping for the planned migration. The original diagram remains available as a reference.
+
+### 2026-12-03 - adding table details to the current ERDs
+
+Tool: Codex.
+
+Asked for: Add table details to the ERDs.
+
+Changed: Added column names, PostgreSQL types, key markers and nullability to the two proposed-schema ERDs. The original relationship diagrams remain as reference.
+
+### 2026-12-03 - preparing the PA#4 documentation for the branch
+
+Tool: Codex.
+
+Asked for: Push the documentation to the current branch.
+
+Checks: Root format and lint checks passed. `git diff --check` passed, and `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-03 - implementing the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: Create a seed for the current database design and explain the decisions.
+
+Changed: Added versioned PostgreSQL migrations and separate migrate and seed commands. The demo reset uses the existing fictional mock fixture, preserves A01's note and the draft schedule, and restores the next application ID to A06. Added bcrypt hashes, generated PDF fixtures and written setup and reset instructions.
+
+Checks: On Node 22.23.5 and a temporary PostgreSQL 17.12 instance, seeded a fresh database, changed stored data, and verified that migration preserved the edits and reseeding restored the baseline. Verified concurrent reseeds, rejection and rollback when an external foreign key blocks the reset, both ID counters, all demo password hashes, and five PDFs with matching metadata. Verified cleanup of an obsolete CV and preservation of an unrelated file. Root format and lint checks passed. Express routes and HTTP tests are pending.
+
+Install check: `npm ci --ignore-scripts` passed under Node 22 after the temporary PostgreSQL instance was stopped.
+
+### 2026-12-04 - verifying the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: `kiểm tra seed`.
+
+Checks: On Node 22.23.5 and a temporary loopback PostgreSQL 17.12 instance, `npm run seed` initialized an empty database. Verified all fixture passwords, A01's screening note, ownership of A01–A05 including studentB's A03, the draft schedule assignments, and five PDFs with matching metadata. `npm run migrate` preserved deliberate edits. A second `npm run seed` restored all tables with fresh password salts, reset the next application ID to A06 and the next notification ID to N1, and removed the obsolete CV. Root format and lint checks passed. The temporary PostgreSQL instance was stopped. HTTP verification awaits Express routes.
+
+### 2026-12-04 - strengthening the PostgreSQL seed check
+
+Tool: Codex.
+
+Asked for: `cập nhật theo đề xuất`. The [brief](brief.md#2026-12-04--postgresql-demo-seed-verification) records the preceding requests.
+
+Changed: Added `npm run check:seed` to verify application fields, ordered slots, original CV filenames, distinct storage keys and PDF content on a temporary PostgreSQL schema. Added cleanup of newly staged PDFs if staging fails. Documented concrete follow-ups for HTTP rules and permissions in `BACKEND.md`.
+
+Checks: The failure case initially reproduced one extra PDF after the second destination was blocked. After the cleanup change, the same case verified rollback, preserved previously referenced PDFs and reseeded successfully using Node 22.23.5 and PostgreSQL 17.12. `pdfinfo` opened all five single-page files and `pdftotext` returned the matching application ID. Express HTTP checks remain pending.
