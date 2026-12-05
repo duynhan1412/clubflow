@@ -45,17 +45,18 @@ export function AuthProvider({ children }) {
   }));
   const [restoreAttempt, setRestoreAttempt] = useState(0);
 
-  const clearSession = useCallback(() => {
+  // `expired` marks a session the API refused (401), so the sign-in page can say why.
+  const clearSession = useCallback((expired = false) => {
     tokenRef.current = null;
     storeToken(null);
-    setState({ status: 'signedOut', user: null, sessionError: null });
+    setState({ status: 'signedOut', user: null, sessionError: null, expired });
   }, []);
 
   const api = useMemo(
     () =>
       createApiClient({
         getToken: () => tokenRef.current,
-        onUnauthorized: clearSession,
+        onUnauthorized: () => clearSession(true),
       }),
     [clearSession],
   );
@@ -116,7 +117,7 @@ export function AuthProvider({ children }) {
     } catch {
       // The client discards its session even when the mock is unavailable.
     } finally {
-      clearSession();
+      clearSession(false);
     }
   }, [api, clearSession]);
 

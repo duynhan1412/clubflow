@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { createSeedData } from '../../../mock/data/seed.mjs';
 import { withDatabaseTransaction } from './database.mjs';
@@ -192,12 +193,22 @@ async function restoreDemo(client) {
   return { directory, obsoleteKeys };
 }
 
-try {
+// Restores the demo data; also used by the HTTP tests to start each file from the same state.
+export async function seedDemo() {
   const { directory, obsoleteKeys } =
     await withDatabaseTransaction(restoreDemo);
   await removeObsoleteCvs(directory, obsoleteKeys);
-  console.log('ClubFlow demo restored. The next application ID is A06.');
-} catch (error) {
-  console.error('ClubFlow demo seed failed.', error.message);
-  process.exitCode = 1;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  try {
+    await seedDemo();
+    console.log('ClubFlow demo restored. The next application ID is A06.');
+  } catch (error) {
+    console.error('ClubFlow demo seed failed.', error.message);
+    process.exitCode = 1;
+  }
 }

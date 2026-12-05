@@ -93,7 +93,7 @@ Rejected: Marking the current conflicting draft Confirmed or adding a second tim
 
 Tool: Codex (file editing, static checks, attempted local browser capture).
 
-Asked for: Create the public campaign prototype in `index.html`.
+Asked for: create `index.html`.
 
 Kept: The three-screen order, one-campaign timeline (20 October to 5 November 2026; interviews on 10 November 2026), static HTML/CSS constraints, required-field guidance, and a relative link toward application review.
 
@@ -107,7 +107,7 @@ Checks: Confirmed one H1, seven visible labels for seven form controls, and the 
 
 Tool: Codex.
 
-Asked for: Create the interview scheduling prototype in `schedule.html`.
+Asked for: `tạo schedule.html` (create `schedule.html`).
 
 Kept: The same campaign, club, dates, positions, application IDs, and shortlisted applicants shown on the first two screens. A05 remains Rejected and is absent from scheduling.
 
@@ -147,7 +147,7 @@ Checks: The current repository has separate local commits for the brief, `index.
 ### 2026-11-09 — setting up the repository (Tạ Đức Dũng — 24127347)
 
 Tool: Claude Code (Claude Opus 5.5).
-Asked for: Connect the local project folder to the empty ClubFlow repository.
+Asked for: `setup cho toi` — connect a local folder to the empty `duynhan1412/clubflow` repository.
 Kept: The clone and the `README.md` commit `b91bc8f`, which Nhân later merged into his history.
 Changed: When Nhân's history arrived with `AGENTS.md`, the assistant dropped its own `CLAUDE.md` rules-file commit (kept only on the local branch `backup/dung-claude-md`) so the team has one rules file. Set the repository's `user.name` to Tạ Đức Dũng; the README commit still shows the machine's global name "Junta".
 Rejected: The assistant's plan to rewrite the first commit with `git push --force` so that it holds the rules file; the force push was blocked and the team history was kept as it is.
@@ -156,7 +156,7 @@ Checks: `git log --all --graph` after `git fetch` showed both histories joined a
 ### 2026-11-09 — planning Dũng's part
 
 Tool: Claude Code (`/ak:brainstorm`).
-Asked for: Brainstorm Dũng’s implementation using the assignment, rubric and team task screenshots.
+Asked for: `brainstorm đề bài này cho tôi`, with the assignment, rubric and team task screenshots.
 Kept: Static HTML with plain CSS custom properties; `<details>` for each application's CV and motivation so they open without JavaScript; a GET form for search/filter/sort documented as not wired; list and detail stacked on a phone and side by side at 1280 px.
 Changed: The assistant could not open the ClubFlow brief on Google Drive (sign-in required, HTTP 401); the screen features and *Fix these* list were then taken from the repository's `brief.md`.
 Rejected: Switching to React (no extra marks, plus a `dist/` folder to hand in).
@@ -165,7 +165,7 @@ Checks: None — planning only.
 ### 2026-11-09 — creating `styles.css` and `review.html`
 
 Tool: Claude Code.
-Asked for: Implement the review screen and shared styles after Nhân’s commit, following the project rules and brief.
+Asked for: `repo mới được bạn kia commit đó, xử lý đi` — make Dũng's files against `AGENTS.md` and `brief.md`.
 Kept: One stylesheet for all three pages using the classes Nhân's pages already use; spacing tokens `--space-1`…`--space-7` (4–48 px), breakpoints 48rem/80rem, `--tap` 44 px. `review.html` with the same campaign, dates, positions and A01–A04 people as Nhân's pages, a long-named applicant for A05 (Tôn Nữ Hoàng Phương Thảo Nguyên, Rejected), statistics 5/4/4/1, CV + motivation + internal note + Shortlist/Reject for every application, and a relative link to `schedule.html`. The top navigation wraps to full width at 360 px, which removes the nav item past the right edge that Nhân's earlier review noted.
 Changed: Replaced the hard-coded `4px` accent borders with `var(--space-1)` so the stylesheet stays on the scale.
 Rejected: A table for the application list (it would need a horizontal scroll wrapper at 360 px); cards were used instead.
@@ -1013,3 +1013,52 @@ Asked for: `cập nhật theo đề xuất`. The [brief](brief.md#2026-12-04--po
 Changed: Added `npm run check:seed` to verify application fields, ordered slots, original CV filenames, distinct storage keys and PDF content on a temporary PostgreSQL schema. Added cleanup of newly staged PDFs if staging fails. Documented concrete follow-ups for HTTP rules and permissions in `BACKEND.md`.
 
 Checks: The failure case initially reproduced one extra PDF after the second destination was blocked. After the cleanup change, the same case verified rollback, preserved previously referenced PDFs and reseeded successfully using Node 22.23.5 and PostgreSQL 17.12. `pdfinfo` opened all five single-page files and `pdftotext` returned the matching application ID. Express HTTP checks remain pending.
+
+### 2026-12-05 - Express skeleton, JWT sign-in and the HTTP test harness (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), with a read-only reviewer subagent for PR #5.
+
+Asked for: Nhân's message that PR #5 was open and Dũng should do his tasks, then the form answers: skeleton, sign-in and tests first, commit as I go on `pa4/dung-server`, push and open a PR to Nhân's branch without merging.
+
+Kept: Nhân's migrations, seed data and schema; the 01-session contract as written.
+
+Changed:
+- `606415f` Express skeleton: `config/env.mjs` is now the only module that reads the environment (Nhân's `database.mjs` and `demo-cvs.mjs` use it), campaign clock from `APP_TODAY`, pg pool, the shared error class, request validation helpers, one error handler without stack traces and a JSON 404 for unknown `/api` paths. The seed exports `seedDemo()` so tests start from the same data.
+- `e9c263e` test harness: each file seeds the empty `DATABASE_URL`, starts the real app on a free port and sends `fetch` requests; uploads go to a temporary folder.
+- Red tests first: `ebf08fd` S2, `7aa6a30` C2 sign-in/JWT, `bd40e65` S1 on the sign-in fields. Then `85815b3` sign-in with `bcryptjs`, HS256-only `jwt.verify` with a 24 h expiry, role from the verified token, and a startup stop without `JWT_SECRET`.
+- `b46f9eb` CI job running `npm test` against postgres:17 with a passwordless disposable database and a per-run `JWT_SECRET`.
+
+Rejected: An `eslint-disable` comment the assistant first put on the four-argument error handler (it would weaken the lint gate); the handler now uses `next` for responses that already started. Reading `process.env` in more than one module.
+
+Incident: the C2 "foreign secret" case built its token with `exp: undefined`, so `jsonwebtoken` threw before any request was sent. Caught when the implementation ran the suite (one C2 test still red with "exp should be a number of seconds"). Fixed in the test's construction only (`7e8cdc1`); the assertions are unchanged, and the stashed-code run confirmed the test is still red without the session routes.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: red commits 2 pass / 8 fail for the intended reasons (404 on `/api/session`, server running without a secret); after `85815b3`, 10/10 pass. `npm ci --ignore-scripts` succeeds and no installed package has an install script. Root `format:check` and `lint` pass. Official `contract-check.mjs --only 01-session.md` against a freshly seeded server: 8/8. `git diff -- server/test` reviewed after each step.
+
+### 2026-12-05 - correction: restoring the PA#2 "Asked for" lines (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the PA#4/PA#5 plan task "restore the PA#2 AI-LOG lines" (`PA4-PA5-PLAN.md` §2).
+
+Changed: Commit `c45433e` (2026-11-30, "group AI log entries and summarize requests") had replaced five PA#2 "Asked for" lines with summaries. A line diff against the PA#2 submission (`5548c61`) found exactly these five; they are restored word for word (index.html, schedule.html, repository setup, Dũng's brainstorm, styles.css/review.html). The heading levels and blank lines that `c45433e` also changed are layout only and stay; every PA#2 and submitted PA#3 entry text is otherwise unchanged. From now on a correction is a new dated entry like this one, never an edit of an earlier entry.
+
+Checks: Re-ran the line diff against `5548c61`: only heading levels and blank lines differ. All 392 long lines of the submitted PA#3 log (`5cf210f`) are present.
+
+### 2026-12-05 - C5–C7, C10–C11 routes, R2–R4/R8/S1/S4/S5 tests and the client on the real API (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the same 2026-12-05 task (Nhân's message and the form answers in `brief.md`): continue Dũng's PA#4 work after the skeleton on `pa4/dung-server`, committing and pushing as it goes.
+
+Kept: the 04, 06, 07 and 08 contracts and Nhân's seed as written; every test assertion in the red commits.
+
+Changed:
+- Red tests first, each pushed before its code: `a6fee8f` R3 (with `test/support/fixtures.mjs`), `6365f68` R2, `5450b5b` S5; `3315ccf` R4, `8f3f0b1` S1 on list parameters, `022f19a` S4 for applicants; `9092ed0` R8, `ac26fa6` S4 for interviewers. CI shows the server-test job failing on those pushes and passing after the code commits.
+- `d170abd` C5 apply with Multer (memory storage, PDF signature, 5 MB, `<uuid>.pdf` written only after every check, removed again if the insert fails) and the CV download (Executive, or the interviewer of a confirmed assignment; `application/pdf` with `nosniff`).
+- `cc8b2d5` C6 own applications (owner in the query) and C7 list, CSV, detail and PATCH (status and position checked against allowed values, sort from a fixed list applied in code, `409 CAMPAIGN_LOCKED` after confirmation, one application per update).
+- `bfc06e5` C10 interviews and one assessment per interview, C11 results with `recorded_at`, publication with one notification per result in one transaction, `/me/notifications`.
+- `15bf471` mock C5 answers `409 APPLICATION_ALREADY_EXISTS` as the reworked 04 contract says; `83ce0dc` client: a `401` clears the session and the sign-in page says it expired; Apply opens the existing application from the 409; `08f6f73` rebuilt `client/dist/`.
+
+Incident: two red commits failed for the wrong reason and one check passed without testing anything. (1) `fixtures.mjs` and the S5 test imported server modules before `test/support/setup.mjs`, so the app stored CVs in the `.env` upload folder while the tests looked in the temporary one: R2's "no CV stored" check compared an unused folder, and S5's stored-file check failed. Fixed in `670b0b1` by loading the setup first and reading `config.uploadDir`; `APP_TODAY` is also pinned there because CI has no `.env`. (2) The S1 list test signed in from a top-level `before()` that ran before the app started, so its red run failed on "Invalid URL" instead of 404; fixed in `c3ec38b` and re-run red (404) with the routes stashed. No assertion changed in either fix. Found by the implementation's own test runs. Also: Multer refused a CV of exactly 5,242,880 bytes with 413; the limit is now one byte higher so the S5 boundary holds.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: 37/37 pass after `bfc06e5`, each red commit failing for its intended reason first. Root `format:check` and `lint` pass; `vite build` succeeds. Browser check on the client: a bad stored token on `/applicant` lands on `/signin?next=%2Fapplicant&reason=expired` with the notice and no token left (real API); a second application to `pos-content` shows the existing A01, and `pos-design` creates A06 (mock with `MOCK_DATE=2026-10-25`, because C1 is not on this branch yet). `git diff -- server/test` reviewed after each step. Not run yet: `contract-check.mjs` for 04, 06, 07 and 08, which build state through Nhân's C3/C4/C8/C9 endpoints.

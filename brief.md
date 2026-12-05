@@ -310,6 +310,12 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > cập nhật theo đề xuất
 
+### 2026-12-05 · Tạ Đức Dũng · Express skeleton, sign-in and test harness
+
+> (screenshot of Nhân's chat message, no typed text) "t ms tao pr r / m len m coi voi lm may task cua m ik / xong t lam tiep"
+
+> (answers to the assistant's form) order: push the skeleton, sign-in and test harness first so Nhân can start his routes, then continue with the rest; commits: commit as I go on `pa4/dung-server` (based on PR #5's head) and push; open a PR to Nhân's branch, no merge.
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.

@@ -1,25 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, rename, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { serverDirectory } from './database.mjs';
+import { join } from 'node:path';
+import { config } from '../config/env.mjs';
 
+// The env module resolves UPLOAD_DIR and refuses a folder inside server/src.
 export function demoUploadDirectory() {
-  const serverPath = fileURLToPath(serverDirectory);
-  const directory = resolve(
-    serverPath,
-    process.env.UPLOAD_DIR?.trim() || 'uploads',
-  );
-  const fromSource = relative(join(serverPath, 'src'), directory);
-  if (
-    !fromSource ||
-    (!isAbsolute(fromSource) &&
-      fromSource !== '..' &&
-      !fromSource.startsWith(`..${sep}`))
-  ) {
-    throw new Error('UPLOAD_DIR must be outside server/src.');
-  }
-  return directory;
+  return config.uploadDir;
 }
 
 function createDemoPdf(applicationId) {

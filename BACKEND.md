@@ -1,6 +1,6 @@
 # ClubFlow PA#4 back end
 
-Status as of 2026-12-03. The PostgreSQL migrations and demo seed are available. The Express server and HTTP tests are pending.
+Status as of 2026-12-05. The PostgreSQL migrations, demo seed, Express server, sign-in, C2, C5–C7, C10–C11 and their HTTP tests are on `pa4/dung-server`. C1, C3, C4, C8 and C9 are pending.
 
 ## 1. Team
 
@@ -48,23 +48,25 @@ See the [table overview](docs/DATABASE.md#table-overview) for the purpose of eac
 
 ## 5. Rules and checks
 
-The matrix records planned HTTP coverage. Implementation file paths, actual test names and paired executable requests and responses are pending. Each completed check must build any extra state through the API on a fresh seed and include a request that must succeed.
+Each check is an HTTP test in `server/test/` whose name starts with the rule ID. Every test starts from the seed, builds any extra state it needs and includes a request that must succeed. Run them with `npm test` in `server/`.
 
-| ID  | Check to document and verify                                                                                                                     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| R1  | Refuse invalid publication with field errors, then complete a draft and publish it.                                                              |
-| R2  | Submit a valid multipart application. Refuse invalid input or a closed campaign without leaving a record or CV.                                  |
-| R3  | Refuse a duplicate position submission with `409` and the existing ID. Allow another position in an open campaign.                               |
-| R4  | Change A01's decision or note and verify A02 is unchanged.                                                                                       |
-| R5  | Generate for shortlisted applications in the documented order, including an Unassigned reason where no valid combination exists.                 |
-| R6  | Save overlapping assignments and verify that each affected row identifies the other. Repeat for applicant, interviewer and room conflicts.       |
-| R7  | Refuse confirmation with blockers. Repair the draft, confirm, then verify that subsequent campaign, screening and schedule edits are refused.    |
-| R8  | Allow one assessment by the assigned interviewer after confirmation. Publish results per application and verify that only their owner sees them. |
-| S1  | Exercise sign-in and all search, filter and sort inputs using the rubric cases. Check a valid sign-in and list request in the same test.         |
-| S2  | Check Git history for secrets and verify startup fails without `JWT_SECRET`. Verify successful startup with a configured test key.               |
-| S3  | Send the rubric's cross-origin request and confirm the route succeeds without an allow-all or reflected origin header.                           |
-| S4  | Verify allowed and refused application, interview and CV reads. Check the A01 note across Applicant and Interviewer responses.                   |
-| S5  | Refuse an oversized CV and a non-PDF payload. Store a valid PDF with a server-generated name and serve it as `application/pdf`.                  |
+| ID  | Check                                                                                                                                            | Test file and names                                                                                                                                                                                                                                                                 | Code                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| R1  | Refuse invalid publication with field errors, then complete a draft and publish it.                                                              | Pending                                                                                                                                                                                                                                                                             | Pending                                                                      |
+| R2  | Submit a valid multipart application. Refuse invalid input or a closed campaign without leaving a record or CV.                                  | `r2-application-checked.test.mjs`: “R2 a valid application is stored with its CV”, “R2 a statement over 300 words is refused …”, “R2 a missing CV, a non-PDF CV and missing fields are each explained”, “R2 a closed campaign refuses …”                                            | `src/routes/applications.mjs` (`readApplication`, `apply`)                   |
+| R3  | Refuse a duplicate position submission with `409` and the existing ID. Allow another position in an open campaign.                               | `r3-one-application-per-position.test.mjs`: “R3 second application for the same position returns 409 with the id of A01”, “R3 another position of the same campaign is allowed …”                                                                                                   | `src/routes/applications.mjs` (`existingApplicationId` before any write)     |
+| R4  | Change A01's decision or note and verify A02 is unchanged.                                                                                       | `r4-decision-one-application.test.mjs`: “R4 rejecting A01 and changing its note leaves A02 as it was”, “R4 shortlisting A02 again does not change A01”, “R4 a decision other than Shortlisted or Rejected is refused …”                                                             | `src/routes/review.mjs` (`decide`), `src/db/applications.mjs`                |
+| R5  | Generate for shortlisted applications in the documented order, including an Unassigned reason where no valid combination exists.                 | Pending                                                                                                                                                                                                                                                                             | Pending                                                                      |
+| R6  | Save overlapping assignments and verify that each affected row identifies the other. Repeat for applicant, interviewer and room conflicts.       | Pending                                                                                                                                                                                                                                                                             | Pending                                                                      |
+| R7  | Refuse confirmation with blockers. Repair the draft, confirm, then verify that subsequent campaign, screening and schedule edits are refused.    | Pending                                                                                                                                                                                                                                                                             | Pending                                                                      |
+| R8  | Allow one assessment by the assigned interviewer after confirmation. Publish results per application and verify that only their owner sees them. | `r8-assessments-and-results.test.mjs`: “R8 only the assigned interviewer submits one assessment, after confirmation”, “R8 results wait for confirmation …”, “R8 Pass and Fail are per application; the applicant sees each after publication …”                                     | `src/routes/interviews.mjs`, `src/routes/results.mjs`, `src/db/outcomes.mjs` |
+| S1  | Exercise sign-in and all search, filter and sort inputs using the rubric cases. Check a valid sign-in and list request in the same test.         | `s1-injection.test.mjs`: “S1 sign-in with SQL in the e-mail or password fails without a 500”; `s1-list-parameters.test.mjs`: “S1 a real search, filter and sort still work”, “S1 SQL in search returns no extra rows …”, “S1 SQL in a filter or sort parameter is refused with 400” | Parameterized queries in `src/db/`; allow-lists in `src/routes/review.mjs`   |
+| S2  | Check Git history for secrets and verify startup fails without `JWT_SECRET`. Verify successful startup with a configured test key.               | `s2-jwt-secret.test.mjs`: “S2 the server stops with a message when JWT_SECRET is missing”, “S2 the server starts and answers with JWT_SECRET set”                                                                                                                                   | `src/config/env.mjs`, `src/server.mjs`                                       |
+| S3  | Send the rubric's cross-origin request and confirm the route succeeds without an allow-all or reflected origin header.                           | Pending                                                                                                                                                                                                                                                                             | Pending                                                                      |
+| S4  | Verify allowed and refused application, interview and CV reads. Check the A01 note across Applicant and Interviewer responses.                   | `s4-applicant-ownership.test.mjs` and `s4-interviewer-scope.test.mjs`: “S4 studentB reads only their own application and list”, “S4 int-comms cannot read A01 or its CV …”, “S4 the A01 note appears in no interviewer or applicant answer …”                                       | `src/middleware/auth.mjs`, owner and assignment checks in `src/routes/`      |
+| S5  | Refuse an oversized CV and a non-PDF payload. Store a valid PDF with a server-generated name and serve it as `application/pdf`.                  | `s5-upload-limits.test.mjs`: “S5 a CV of 5 MB plus one byte is refused …”, “S5 an HTML file named cv.pdf …”, “S5 a PDF named ../../index.js is stored under a server-made name …”                                                                                                   | `src/routes/applications.mjs` (Multer), `src/storage/cvs.mjs`                |
+
+The paired requests and expected responses for each endpoint are in the [contract files](docs/api/README.md).
 
 Additional replay details for the HTTP tests:
 
@@ -78,7 +80,9 @@ The planned CV endpoint uses Multer to accept PDF files up to 5,242,880 bytes an
 
 ## 7. Sign-in
 
-The [existing React client](client/src/auth/AuthContext.jsx) stores the token in browser `localStorage` so a reload can restore the session through `GET /api/session`. The PA#4 target keeps that behavior with a signed JWT whose lifetime is at most 24 hours. The token is accessible to client-side scripts under the same origin. Signing out or receiving a protected-route `401` clears the session. The JWT replacement and secret-change redirect still need an Express integration check.
+`POST /api/session` compares the password with `bcryptjs` (also for unknown e-mails, against a fixed hash, so both answer alike) and returns a JWT signed with `JWT_SECRET` using HS256 that expires after 24 hours. Every protected route verifies the signature with HS256 only, then reads the account again, so a deleted account or a changed role is refused with `401`. The server does not start without `JWT_SECRET`. See [`src/middleware/auth.mjs`](server/src/middleware/auth.mjs).
+
+The [React client](client/src/auth/AuthContext.jsx) keeps the token in `localStorage` so a reload restores the session through `GET /api/session`. Scripts on the same origin can read it. Signing out or any `401` clears the token; a protected page then opens `/signin?reason=expired`, which tells the user the session expired. A token signed with an old secret gets the same `401`.
 
 ## 8. Product owner decisions
 
@@ -91,6 +95,6 @@ The links point to the decisions recorded in the repository. Original product-ow
 
 ## 9. Not done
 
-- Express and API upload/download handling are pending. The PA#3 mock is the available API implementation.
-- PA#4 replay still needs independent examples and the R3 duplicate response update in the contract. See the [team plan](PA4-PA5-PLAN.md#2-findings-that-change-the-work).
-- HTTP evidence for R1–R8 and S1–S5, the Classroom checker run, the offline C1–C11 walkthrough, restart persistence and JWT secret-change verification are pending.
+- C1, C3, C4, C8 and C9 (Nhân) and the checks R1, R5–R7 and S3.
+- The Classroom `contract-check.mjs` run for 04–08, which build their state through C3/C4/C8/C9. `01-session.md` passes 8/8.
+- The offline C1–C11 walkthrough on the built client and the restart persistence check.

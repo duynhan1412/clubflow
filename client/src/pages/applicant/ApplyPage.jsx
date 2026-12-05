@@ -231,6 +231,22 @@ function ApplicationForm({ campaign, initialPositionId }) {
     setCvCleared(true);
   }
 
+  async function showExisting(applicationId) {
+    try {
+      const response = await api.get(
+        `/api/me/applications/${encodeURIComponent(applicationId)}`,
+      );
+      setOutcome({ application: response.application, created: false });
+      mine.reload();
+    } catch (error) {
+      setFormError({
+        code: error.code,
+        message: `Bạn đã có đơn ${applicationId} cho vị trí này nên không có đơn mới nào được tạo. ${error.message}`,
+        fieldErrors: {},
+      });
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (submittingRef.current) return;
@@ -251,16 +267,18 @@ function ApplicationForm({ campaign, initialPositionId }) {
       const response = await api.post(
         `/api/campaigns/${encodeURIComponent(campaign.id)}/applications`,
         buildFormData(values, cv),
-        {
-          withStatus: true,
-        },
       );
-      setOutcome({
-        application: response.data.application,
-        created: response.status === 201,
-      });
+      setOutcome({ application: response.application, created: true });
       mine.reload();
     } catch (error) {
+      if (
+        error.code === 'APPLICATION_ALREADY_EXISTS' &&
+        error.applicationIds?.length
+      ) {
+        // R3: no new application was created; open the one that already exists.
+        await showExisting(error.applicationIds[0]);
+        return;
+      }
       if (error.code === 'VALIDATION_FAILED') {
         const errors = normalizeFieldErrors(error.fieldErrors);
         if (errors.cv) clearCv();

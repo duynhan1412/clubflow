@@ -10,7 +10,7 @@ import { NotAllowed } from '../pages/NotAllowed.jsx';
  * <main>; the guard's own states are then wrapped in the shell main instead.
  */
 export function RequireRole({ role, ownsMain = false, children }) {
-  const { status, user, sessionError, retrySession } = useAuth();
+  const { status, user, sessionError, retrySession, expired } = useAuth();
   const location = useLocation();
   const wrap = (content) =>
     ownsMain ? <ShellMain>{content}</ShellMain> : content;
@@ -36,7 +36,13 @@ export function RequireRole({ role, ownsMain = false, children }) {
   }
   if (status === 'signedOut') {
     const next = `${location.pathname}${location.search}`;
-    return <Navigate to={`/signin?next=${encodeURIComponent(next)}`} replace />;
+    const reason = expired ? '&reason=expired' : '';
+    return (
+      <Navigate
+        to={`/signin?next=${encodeURIComponent(next)}${reason}`}
+        replace
+      />
+    );
   }
   if (user?.role !== role) return wrap(<NotAllowed />);
   return children;
