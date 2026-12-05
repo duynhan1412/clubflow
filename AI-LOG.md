@@ -93,7 +93,7 @@ Rejected: Marking the current conflicting draft Confirmed or adding a second tim
 
 Tool: Codex (file editing, static checks, attempted local browser capture).
 
-Asked for: Create the public campaign prototype in `index.html`.
+Asked for: create `index.html`.
 
 Kept: The three-screen order, one-campaign timeline (20 October to 5 November 2026; interviews on 10 November 2026), static HTML/CSS constraints, required-field guidance, and a relative link toward application review.
 
@@ -107,7 +107,7 @@ Checks: Confirmed one H1, seven visible labels for seven form controls, and the 
 
 Tool: Codex.
 
-Asked for: Create the interview scheduling prototype in `schedule.html`.
+Asked for: `tạo schedule.html` (create `schedule.html`).
 
 Kept: The same campaign, club, dates, positions, application IDs, and shortlisted applicants shown on the first two screens. A05 remains Rejected and is absent from scheduling.
 
@@ -147,7 +147,7 @@ Checks: The current repository has separate local commits for the brief, `index.
 ### 2026-11-09 — setting up the repository (Tạ Đức Dũng — 24127347)
 
 Tool: Claude Code (Claude Opus 5.5).
-Asked for: Connect the local project folder to the empty ClubFlow repository.
+Asked for: `setup cho toi` — connect a local folder to the empty `duynhan1412/clubflow` repository.
 Kept: The clone and the `README.md` commit `b91bc8f`, which Nhân later merged into his history.
 Changed: When Nhân's history arrived with `AGENTS.md`, the assistant dropped its own `CLAUDE.md` rules-file commit (kept only on the local branch `backup/dung-claude-md`) so the team has one rules file. Set the repository's `user.name` to Tạ Đức Dũng; the README commit still shows the machine's global name "Junta".
 Rejected: The assistant's plan to rewrite the first commit with `git push --force` so that it holds the rules file; the force push was blocked and the team history was kept as it is.
@@ -156,7 +156,7 @@ Checks: `git log --all --graph` after `git fetch` showed both histories joined a
 ### 2026-11-09 — planning Dũng's part
 
 Tool: Claude Code (`/ak:brainstorm`).
-Asked for: Brainstorm Dũng’s implementation using the assignment, rubric and team task screenshots.
+Asked for: `brainstorm đề bài này cho tôi`, with the assignment, rubric and team task screenshots.
 Kept: Static HTML with plain CSS custom properties; `<details>` for each application's CV and motivation so they open without JavaScript; a GET form for search/filter/sort documented as not wired; list and detail stacked on a phone and side by side at 1280 px.
 Changed: The assistant could not open the ClubFlow brief on Google Drive (sign-in required, HTTP 401); the screen features and *Fix these* list were then taken from the repository's `brief.md`.
 Rejected: Switching to React (no extra marks, plus a `dist/` folder to hand in).
@@ -165,7 +165,7 @@ Checks: None — planning only.
 ### 2026-11-09 — creating `styles.css` and `review.html`
 
 Tool: Claude Code.
-Asked for: Implement the review screen and shared styles after Nhân’s commit, following the project rules and brief.
+Asked for: `repo mới được bạn kia commit đó, xử lý đi` — make Dũng's files against `AGENTS.md` and `brief.md`.
 Kept: One stylesheet for all three pages using the classes Nhân's pages already use; spacing tokens `--space-1`…`--space-7` (4–48 px), breakpoints 48rem/80rem, `--tap` 44 px. `review.html` with the same campaign, dates, positions and A01–A04 people as Nhân's pages, a long-named applicant for A05 (Tôn Nữ Hoàng Phương Thảo Nguyên, Rejected), statistics 5/4/4/1, CV + motivation + internal note + Shortlist/Reject for every application, and a relative link to `schedule.html`. The top navigation wraps to full width at 360 px, which removes the nav item past the right edge that Nhân's earlier review noted.
 Changed: Replaced the hard-coded `4px` accent borders with `var(--space-1)` so the stylesheet stays on the scale.
 Rejected: A table for the application list (it would need a horizontal scroll wrapper at 360 px); cards were used instead.
@@ -1033,3 +1033,13 @@ Rejected: An `eslint-disable` comment the assistant first put on the four-argume
 Incident: the C2 "foreign secret" case built its token with `exp: undefined`, so `jsonwebtoken` threw before any request was sent. Caught when the implementation ran the suite (one C2 test still red with "exp should be a number of seconds"). Fixed in the test's construction only (`7e8cdc1`); the assertions are unchanged, and the stashed-code run confirmed the test is still red without the session routes.
 
 Checks: `npm test` on an empty PostgreSQL 17 database: red commits 2 pass / 8 fail for the intended reasons (404 on `/api/session`, server running without a secret); after `85815b3`, 10/10 pass. `npm ci --ignore-scripts` succeeds and no installed package has an install script. Root `format:check` and `lint` pass. Official `contract-check.mjs --only 01-session.md` against a freshly seeded server: 8/8. `git diff -- server/test` reviewed after each step.
+
+### 2026-12-05 - correction: restoring the PA#2 "Asked for" lines (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the PA#4/PA#5 plan task "restore the PA#2 AI-LOG lines" (`PA4-PA5-PLAN.md` §2).
+
+Changed: Commit `c45433e` (2026-11-30, "group AI log entries and summarize requests") had replaced five PA#2 "Asked for" lines with summaries. A line diff against the PA#2 submission (`5548c61`) found exactly these five; they are restored word for word (index.html, schedule.html, repository setup, Dũng's brainstorm, styles.css/review.html). The heading levels and blank lines that `c45433e` also changed are layout only and stay; every PA#2 and submitted PA#3 entry text is otherwise unchanged. From now on a correction is a new dated entry like this one, never an edit of an earlier entry.
+
+Checks: Re-ran the line diff against `5548c61`: only heading levels and blank lines differ. All 392 long lines of the submitted PA#3 log (`5cf210f`) are present.
