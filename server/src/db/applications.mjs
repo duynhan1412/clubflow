@@ -65,8 +65,8 @@ export async function findAssessment(applicationId) {
 }
 
 // The campaign an application is submitted to: Published only, with its positions and slots.
-export async function findPublishedCampaign(campaignId) {
-  const { rows } = await query(
+export async function findPublishedCampaign(client, campaignId) {
+  const { rows } = await client.query(
     `SELECT c.id, c.opens_on, c.closes_on,
             (SELECT array_agg(p.id) FROM positions p WHERE p.campaign_id = c.id) AS position_ids,
             COALESCE((SELECT array_agg(s.id) FROM campaign_slots s WHERE s.campaign_id = c.id), '{}') AS slot_ids,
@@ -94,11 +94,12 @@ export async function campaignPositionExists(campaignId, positionId) {
 }
 
 export async function existingApplicationId(
+  client,
   campaignId,
   positionId,
   applicantId,
 ) {
-  const { rows } = await query(
+  const { rows } = await client.query(
     'SELECT id FROM applications WHERE campaign_id = $1 AND position_id = $2 AND applicant_id = $3',
     [campaignId, positionId, applicantId],
   );
@@ -142,8 +143,8 @@ export async function insertApplication(client, application) {
   return id;
 }
 
-export async function updateScreening(id, { status, internalNote }) {
-  await query(
+export async function updateScreening(client, id, { status, internalNote }) {
+  await client.query(
     `UPDATE applications SET status = COALESCE($2, status), internal_note = COALESCE($3, internal_note)
      WHERE id = $1`,
     [id, status ?? null, internalNote ?? null],

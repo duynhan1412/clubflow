@@ -57,8 +57,7 @@ resultsRouter.put(
     readQuery(req);
     const application = await findApplication(req.params.applicationId);
     if (!application) throw applicationNotFound();
-    if (!(await isCampaignConfirmed(application.campaign_id)))
-      throw notConfirmed();
+    if (!application.confirmed_at) throw notConfirmed();
     if (application.status !== 'Shortlisted') {
       throw new ApiError(
         409,
