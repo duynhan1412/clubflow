@@ -5,11 +5,12 @@ import {
   findApplication,
   findAssessment,
   findCampaign,
-  isCampaignConfirmed,
   listCampaignApplications,
   otherApplicationIds,
   updateScreening,
 } from '../db/applications.mjs';
+import { isScheduleConfirmed, lockCampaign } from '../db/campaigns.mjs';
+import { transaction } from '../db/pool.mjs';
 import { executiveDetail, executiveRow } from '../http/application-views.mjs';
 import { ApiError, notFound } from '../http/errors.mjs';
 import { readObjectBody, readQuery, throwIfAny } from '../http/validate.mjs';
@@ -18,6 +19,7 @@ import { applicationNotFound } from './applications.mjs';
 
 const statuses = ['Submitted', 'Shortlisted', 'Rejected'];
 const decisions = ['Shortlisted', 'Rejected'];
+const parseError = Symbol('screening JSON parse error');
 // S1: sorting is chosen from this list; a sort value is never placed in a query.
 const sorts = {
   submittedAt: (a, b) => a.submittedAt.localeCompare(b.submittedAt),
@@ -193,54 +195,61 @@ async function detail(req, res) {
 }
 
 async function decide(req, res) {
-  readQuery(req);
-  const row = await findApplication(req.params.applicationId);
-  if (!row) throw applicationNotFound();
-  if (await isCampaignConfirmed(row.campaign_id)) {
-    throw new ApiError(
-      409,
-      'CAMPAIGN_LOCKED',
-      'The confirmed campaign is read-only.',
-    );
-  }
-  const fieldErrors = {};
-  const body = readObjectBody(req, ['status', 'internalNote'], fieldErrors);
-  if ('status' in body && !decisions.includes(body.status))
-    fieldErrors.status = 'Choose Shortlisted or Rejected.';
-  if (
-    'internalNote' in body &&
-    (typeof body.internalNote !== 'string' || body.internalNote.length > 2000)
-  ) {
-    fieldErrors.internalNote = 'Write a note of at most 2000 characters.';
-  }
-  throwIfAny(fieldErrors);
-  // R4: the update names one application id, so A01 and A02 change independently.
-  await updateScreening(row.id, {
-    status: body.status,
-    internalNote: body.internalNote,
+  const saved = await transaction(async (client) => {
+    const row = await findApplication(req.params.applicationId, client);
+    if (!row || !(await lockCampaign(client, row.campaign_id)))
+      throw applicationNotFound();
+    if (await isScheduleConfirmed(client, row.campaign_id))
+      throw new ApiError(
+        409,
+        'CAMPAIGN_LOCKED',
+        'The confirmed campaign is read-only.',
+      );
+
+    readQuery(req);
+    if (req[parseError]) throw req[parseError];
+    const fieldErrors = {};
+    const body = readObjectBody(req, ['status', 'internalNote'], fieldErrors);
+    if ('status' in body && !decisions.includes(body.status))
+      fieldErrors.status = 'Choose Shortlisted or Rejected.';
+    if (
+      'internalNote' in body &&
+      (typeof body.internalNote !== 'string' || body.internalNote.length > 2000)
+    ) {
+      fieldErrors.internalNote = 'Write a note of at most 2000 characters.';
+    }
+    throwIfAny(fieldErrors);
+    // R4: the update names one application id, so A01 and A02 change independently.
+    await updateScreening(client, row.id, {
+      status: body.status,
+      internalNote: body.internalNote,
+    });
+    return findApplication(row.id, client);
   });
-  res.json({ application: await detailOf(await findApplication(row.id)) });
+  res.json({ application: await detailOf(saved) });
 }
 
-export const reviewRouter = Router();
-const executive = [authenticate, requireRole('Executive')];
-reviewRouter.get(
-  '/executive/campaigns/:campaignId/applications',
-  ...executive,
-  list,
-);
-reviewRouter.get(
-  '/executive/campaigns/:campaignId/applications/export',
-  ...executive,
-  exportCsv,
-);
-reviewRouter.get(
-  '/executive/applications/:applicationId',
-  ...executive,
-  detail,
-);
-reviewRouter.patch(
-  '/executive/applications/:applicationId',
-  ...executive,
-  decide,
-);
+export function createReviewRouter(parseJson) {
+  const router = Router();
+  const executive = [authenticate, requireRole('Executive')];
+  function captureJson(req, res, next) {
+    parseJson(req, res, (error) => {
+      req[parseError] = error;
+      next();
+    });
+  }
+  router.get('/executive/campaigns/:campaignId/applications', executive, list);
+  router.get(
+    '/executive/campaigns/:campaignId/applications/export',
+    executive,
+    exportCsv,
+  );
+  router.get('/executive/applications/:applicationId', executive, detail);
+  router.patch(
+    '/executive/applications/:applicationId',
+    executive,
+    captureJson,
+    decide,
+  );
+  return router;
+}

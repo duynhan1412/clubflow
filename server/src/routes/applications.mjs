@@ -8,6 +8,7 @@ import {
   findPublishedCampaign,
   insertApplication,
 } from '../db/applications.mjs';
+import { lockCampaign } from '../db/campaigns.mjs';
 import { transaction } from '../db/pool.mjs';
 import {
   applicantDetail,
@@ -122,42 +123,52 @@ function readApplication(body, file, campaign) {
 
 async function apply(req, res) {
   readQuery(req);
-  const campaign = await findPublishedCampaign(req.params.campaignId);
-  if (!campaign) throw notFound('CAMPAIGN_NOT_FOUND', 'Campaign not found.');
-
-  // R3: a second application for the same position names the first one, even after closing.
-  const positionId = values(req.body?.positionId)[0];
-  const existing =
-    positionId &&
-    (await existingApplicationId(campaign.id, positionId, req.user.id));
-  if (existing) {
-    throw new ApiError(
-      409,
-      'APPLICATION_ALREADY_EXISTS',
-      'You already applied for this position.',
-      {},
-      [existing],
-    );
-  }
-
-  const date = today();
-  if (
-    !(campaign.opens_on <= date && date <= campaign.closes_on) ||
-    campaign.confirmed
-  ) {
-    throw new ApiError(
-      409,
-      'CAMPAIGN_CLOSED',
-      'This campaign is not accepting applications.',
-    );
-  }
-
-  // R2: every field and the CV are checked before anything is stored.
-  const input = readApplication(req.body, req.file, campaign);
-  const cvStorageKey = await saveCv(req.file.buffer);
+  const campaignId = req.params.campaignId;
+  let cvStorageKey;
+  let application;
   try {
-    const id = await transaction((client) =>
-      insertApplication(client, {
+    application = await transaction(async (client) => {
+      // Re-read intake, confirmation and references after taking the same lock as C9.
+      const locked = await lockCampaign(client, campaignId);
+      const campaign =
+        locked && (await findPublishedCampaign(client, campaignId));
+      if (!campaign)
+        throw notFound('CAMPAIGN_NOT_FOUND', 'Campaign not found.');
+
+      // R3: a duplicate names the first application even after closing.
+      const positionId = values(req.body?.positionId)[0];
+      const existing =
+        positionId &&
+        (await existingApplicationId(
+          client,
+          campaign.id,
+          positionId,
+          req.user.id,
+        ));
+      if (existing)
+        throw new ApiError(
+          409,
+          'APPLICATION_ALREADY_EXISTS',
+          'You already applied for this position.',
+          {},
+          [existing],
+        );
+
+      const date = today();
+      if (
+        !(campaign.opens_on <= date && date <= campaign.closes_on) ||
+        campaign.confirmed
+      )
+        throw new ApiError(
+          409,
+          'CAMPAIGN_CLOSED',
+          'This campaign is not accepting applications.',
+        );
+
+      // R2: every field and the CV are checked before anything is stored.
+      const input = readApplication(req.body, req.file, campaign);
+      cvStorageKey = await saveCv(req.file.buffer);
+      const id = await insertApplication(client, {
         ...input,
         campaignId: campaign.id,
         applicantId: req.user.id,
@@ -165,15 +176,14 @@ async function apply(req, res) {
         cvFilename: displayFilename(req.file.originalname),
         cvStorageKey,
         cvSize: req.file.size,
-      }),
-    );
-    res
-      .status(201)
-      .json({ application: applicantDetail(await findApplication(id)) });
+      });
+      return applicantDetail(await findApplication(id, client));
+    });
   } catch (error) {
-    await removeCv(cvStorageKey);
+    if (cvStorageKey) await removeCv(cvStorageKey);
     throw error;
   }
+  res.status(201).json({ application });
 }
 
 async function downloadCv(req, res) {
