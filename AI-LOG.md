@@ -1146,3 +1146,125 @@ Asked for: Review C9 blockers, confirmed reads and CSV, and concurrent C3/C4/C5/
 Findings: The initial R7 assertions covered writes after confirmation and checked only the CSV status and media type. The re-review verified the new concurrent-write case and the expanded CSV assertions. It found one remaining P3 gap for CSV values that require escaping. Commit `8f58251` includes separate cases for commas, double quotes and embedded newlines.
 
 Checks: R7 passed 3/3 on the initial review and 4/4 in three consecutive runs on the re-review, all on Node 22.23.5 and PostgreSQL 17.12. Separate HTTP requests verified combined blockers (`closesOn`, `applications`, and IDs A01, A02, A04 and A06) and the unchanged Draft after refusal. Queued writes showed that confirmation blocks later writes and that preceding C3, C4, C7 and C8 changes produce current blockers. A successful confirmation preserved assignments and returned the same schedule on GET. CSV headers and rows matched the Confirmed schedule. Root format and lint passed on the re-review.
+
+### 2026-12-06 - late entry for the 2026-12-05 C1/C3/C4 contract review and red R1 tests (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker, Node 22 and PostgreSQL 17.
+
+Asked for: Compare the C1/C3/C4 contracts with the official PA#4 rubric and write real HTTP tests for three publication refusals. [Verbatim prompt](brief.md#2026-12-05--trịnh-duy-nhân--verify-c1c3c4-contracts-and-write-the-red-r1-tests).
+
+Changed: Added `r1-campaign-publication.test.mjs`. The tests create a Draft through the API, exercise a missing interview date, reversed dates and a null quota, check the relevant `400` field and confirm the Draft survived. Each case corrects the input, publishes successfully and checks the public read.
+
+Checks: The PA#3 mock matched all 13 examples in contract 02 and all seven in 03 with `--strict-values` and separate fresh stores. After installing the missing server dependencies from the lockfile with install scripts disabled, all three Express tests reached `POST /api/executive/campaigns` and failed with `404` where Draft creation requires `201`. Format and lint passed. The test and contract diff was reviewed before implementation.
+
+### 2026-12-06 - late entry for the 2026-12-05 branch setup and R1 commit (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Implement C1/C3/C4, use a `pa4/` branch name and verify the committed red R1 test before editing the routes. [Implementation request](brief.md#2026-12-05--trịnh-duy-nhân--request-the-c1c3c4-implementation) · [Branch instructions](brief.md#2026-12-05--trịnh-duy-nhân--prepare-the-campaign-branch) · [Test-first instructions](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation).
+
+Changed: Created `pa4/nhan-campaigns` from the committed contract. After Nhân authorized the commit, staged only the original R1 publication tests in `943b94c`.
+
+Rejected: Starting the routes while the red R1 test was untracked. The initial branch request stopped at local creation while the test awaited its commit.
+
+### 2026-12-06 - late entry for the 2026-12-05 Express C1/C3/C4 implementation (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker, Node 22 and PostgreSQL 17.
+
+Asked for: Resume C1/C3/C4 once the committed R1 test had been rerun red. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation).
+
+Changed: Added public campaign reads, Executive Draft and publication routes, and Executive interview setup reads and writes. Separated field validation and SQL from route handling. Campaign writes use transactions, publication checks serialize overlapping intakes, and configured slots already referenced by applications stay fixed. Migration `005-position-quota.sql` allows whole Draft quotas above PostgreSQL's `integer` range.
+
+Incident: The first replay caught `500` on first publication because `overlaps` was used as a SQL alias. Renamed it to `has_overlap`. The first full runs also exposed S4 setup relying on a writable upload path and a configured JWT secret. A disposable database, writable `UPLOAD_DIR` and a test-only `JWT_SECRET` reproduced the grading environment.
+
+Checks: Commit `943b94c` reproduced the three expected Draft-route `404`s before implementation. Afterward `npm test` passed 40/40, and strict Express replay passed 13/13 for 02 and 7/7 for 03 on separate fresh seeds. Additional HTTP checks covered publication races, protected positions, slot preservation and `CAMPAIGN_LOCKED` with a Confirmed fixture. C8/C9 routes were pending at that point. Format and lint passed. The existing tests, contracts and seed remained intact.
+
+### 2026-12-06 - late entry for the 2026-12-05 campaign edge-case audit and contract follow-up (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, direct HTTP checks and disposable PostgreSQL 17 databases.
+
+Asked for: Audit edge cases without source edits, document the reproductions, and reconcile the proposed coverage with the existing contracts. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--audit-campaign-edge-cases-and-reconcile-the-documentation).
+
+Findings: An old C5 form reused `slot-1` against a new C4 date and time and received `201`. A queued submission referencing a removed slot received `500` from a foreign-key violation. Three 4,096-byte campaign, department and position IDs bypassed validation and returned `500`. An in-flight application also received `201` after C3 changed the intake opening date. The shared C5 responses and concurrency semantics were recorded for team review.
+
+Changed: Documented the findings in `checks/pa4/campaign-edge-cases.md`, updated the R1 evidence in `BACKEND.md`, and specified a 255-byte UTF-8 limit in contract 02. The draft added an executable 256-byte example. Its replay received `201` where the proposed spec expected `400`. The subsequent cross-contract review removed that example and kept the limit and field paths in the written contract. Git records the reviewed documentation, including additional coverage links, in `fd57a7f`.
+
+Checks: Compared executable blocks in all nine contract files and confirmed that the 112 existing exchanges were unchanged. Independent Express replays passed 8/8, 13/13 and 7/7 for 01, 02 and 03 in strict mode. Contract 04 passed 21/21 in default mode. Strict mode flagged the two deliberately omitted CSV/PDF response bodies. The 05–08 replays reached missing C8/C9 routes and could not create the Confirmed schedule their later examples expected. Format and document links passed.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 ID tests and implementation (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Node 22, PostgreSQL 17 and Git.
+
+Asked for: Update C3 after the contract was committed, commit the red ID test by itself, and enforce the write limit. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--cover-and-fix-campaign-write-id-limits).
+
+Changed: Added five HTTP cases covering the three field paths, with department and position checks on both POST and PATCH. A 255-byte multibyte input succeeds. The 256-byte requests expect `400` and verify that a refused create leaves no campaign and a refused PATCH leaves the previous Draft intact. After Nhân authorized the test-only commit, recorded it in `d6007d4`, reran it red with the routes present locally, then added the byte check in C3 request validation.
+
+Checks: In the pre-fix working tree, the new tests failed with `201` on POST and `200` on PATCH instead of `400`. All five passed after the fix. `npm test` passed 45/45 and the strict 02 and 03 replays passed 13/13 and 7/7. Format and lint passed, and `git diff -- server/test docs/api` was empty after the code change.
+
+### 2026-12-06 - late entry for the 2026-12-05 test push and replay comparison (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, Classroom checker and disposable PostgreSQL 17 databases.
+
+Asked for: Push the available commit, rerun the contract checks, and check the branch for a further push. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--push-the-id-tests-and-replay-the-contract).
+
+Changed: Pushed and verified `d6007d4` on `origin/pa4/nhan-campaigns`. The route and validation code was still local during the replay comparison. The later implementation commit `ad6c9a5` contains the campaign routes and C3 validation alongside the scheduling changes.
+
+Checks: On the working tree at the time, `npm test` passed 45/45 and independent Express replays passed 13/13, 7/7 and 21/21 for 02, 03 and 04. On an archive of the exact pushed commit `d6007d4`, all five C3 ID tests stopped at the 255-byte control request with `404`. The pushed commit lacked the C3 route, so that run never reached the oversized input. The second push request found the local and remote branch tips already at `d6007d4`.
+
+### 2026-12-06 - late entry for the 2026-12-05 R1 contract review (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker and Git.
+
+Asked for: Check C1/C3/C4 against the official rubric and write the R1 HTTP tests only after the contract is ready. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Findings: The contract required `400 VALIDATION_FAILED` and an unchanged Draft when the closing date precedes the opening date. It left the field path unspecified. The mock used `fieldErrors.closesOn`.
+
+Rejected: Writing the field-specific assertion before the contract change was reviewed and committed. This review stopped before the tests recorded in the later R1 test entry.
+
+Checks: Compared the official rubric, `REQUIREMENTS.md` §12, the team plan, the three requested API files, the Express scaffold, migrations, seed and test harness. Counted 13 paired exchanges in contract 02 and seven in contract 03. Both passed Classroom replay with `--strict-values` on separate fresh mock stores.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 wording proposal (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Propose the contract change before writing R1. [Verbatim request](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Proposed wording for `fieldErrors.closesOn`, `fieldErrors.interviewDate` and the zero-based position quota field, together with a dated `Changes` entry. The proposal used `quota: null` because a position row must include the quota key when saving the Draft. This step produced proposed text only.
+
+### 2026-12-06 - late entry for the 2026-12-05 checks around PR #6 (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, GitHub CLI, Git and Classroom checker.
+
+Asked for: Repeat the review after PR #6 merged, then rerun the check. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: The first check found PR #6 open and approved with green CI. The follow-up verified the merge and fast-forwarded local `pa4/docs` to `0c81a6a`. The merge introduced no changes to the contract files compared with the previously checked PR head.
+
+Checks: The checker again passed 13/13 and 7/7 in strict mode with separate fresh mock stores. The C3 date-order field path still needed clarification. `git diff -- server/test docs/api` was empty at the merge commit.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 contract edit and R1 preflight (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, Prettier and ESLint.
+
+Asked for: Apply the proposed contract clarification, then retry Part 1 under the original constraints. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Updated only `docs/api/02-campaigns.md`. The new paragraph specifies the three R1 field paths, `400 VALIDATION_FAILED`, empty `applicationIds` and the unchanged Draft. Added a dated `Changes` line.
+
+Checks: Root `format:check` and `lint` passed. The diff showed only the contract paragraph and change row. On the retry, the contract edit was still uncommitted. The Windows preflight also found the Docker daemon stopped, no `DATABASE_URL` and no installed Express under `server/node_modules`. No R1 test was written or run during this preflight.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 contract commit and push (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Push the C3 clarification. Nhân explicitly authorized the contract-only commit after the initial push request. [Verbatim action request](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Committed only `docs/api/02-campaigns.md` in `3751d97` and pushed it to `origin/pa4/docs`.
+
+Checks: Git reported the remote update from `0c81a6a` to `3751d97`. The local and tracking branch tips matched, the working tree was clean, and `git diff -- server/test docs/api` was empty.
+
+### 2026-12-06 - recording the C3 contract requests and evidence (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Update the brief and cumulative log for this chat, omit questions, and keep the documentation changes local. [Verbatim request](brief.md#2026-12-06--trịnh-duy-nhân--record-the-campaign-contract-requests-and-evidence).
+
+Changed: Added the original action requests to the PA#4 brief and appended this chat's contract review, merge recheck, clarification and publication evidence to the PA#4 log.

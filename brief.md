@@ -316,6 +316,122 @@ Planning choices: allow a separate Draft alongside the existing Published campai
 
 > (answers to the assistant's form) order: push the skeleton, sign-in and test harness first so Nhân can start his routes, then continue with the rest; commits: commit as I go on `pa4/dung-server` (based on PR #5's head) and push; open a PR to Nhân's branch, no merge.
 
+### 2026-12-05 · Trịnh Duy Nhân · Review the R1 publication contract before testing
+
+```text
+Làm phần 1 của ClubFlow PA#4 thuộc trách nhiệm của Nhân: đọc hợp đồng API cho C1/C3/C4 và viết test HTTP R1 trước khi triển khai.\
+\
+Đọc AGENTS.md, rubric PA#4 chính thức, REQUIREMENTS.md §12, PA4-PA5-PLAN.md và các tệp docs/api/README.md, docs/api/02-campaigns.md, docs/api/03-interview-setup.md. Kiểm tra scaffold Express, migrations, seed và bộ test HTTP hiện có trên nhánh đang dùng.\
+\
+1\. Đối chiếu hợp đồng C1/C3/C4 với rubric. Kiểm tra mỗi ví dụ thực thi có cặp request và expected response, và mỗi tệp tự tạo đủ trạng thái qua API từ một seed mới. Nếu cần sửa hợp đồng, nêu chính xác chỗ cần đổi và dừng để tác giả review, commit thay đổi trước khi viết test.\
+2\. Nếu hợp đồng đã đủ, thêm test HTTP thật có tên tiếng Anh bắt đầu bằng R1. Dùng bộ test hiện có, PostgreSQL dành riêng cho test và APP_TODAY. Tạo trạng thái bổ sung qua API.\
+3\. Kiểm tra ba trường hợp từ chối publish: thiếu trường bắt buộc, ngày đóng trước ngày mở và vị trí thiếu quota hợp lệ. Kiểm tra phản hồi 400 theo error envelope chung, lỗi đúng trường và campaign vẫn là Draft. Thêm luồng hợp lệ sửa dữ liệu, publish thành công và đọc được campaign qua API công khai. Route chưa tồn tại phải làm test fail.\
+4\. Chạy các test R1 và báo lỗi thực tế. Phân biệt lỗi do route chưa có, hành vi sai và lỗi môi trường. Kiểm tra \`git diff -- server/test docs/api\`, sau đó dừng để tác giả review và commit test đỏ.\
+\
+Trong bước này, đừng triển khai route, sửa seed, sửa assertion hiện có, ghi AI-LOG.md hoặc brief.md, commit hay push.
+```
+
+> đề xuất chỉnh sửa hợp đồng
+
+> thực hiện lại với thay đổi sau khi merge pr 6
+
+> thực hiện lại
+
+> cập nhật thêm
+
+> thực hiện phần 1 với yêu cầu ban đầu
+
+> push lên
+
+### 2026-12-05 · Trịnh Duy Nhân · Verify C1/C3/C4 contracts and write the red R1 tests
+
+```text
+Làm phần 1 của ClubFlow PA#4 thuộc trách nhiệm của Nhân: kiểm tra lại hợp đồng API cho C1/C3/C4 và viết test HTTP R1 trước khi triển khai.\
+\
+Đọc AGENTS.md, rubric PA#4 chính thức, REQUIREMENTS.md §12, PA4-PA5-PLAN.md và các tệp docs/api/README.md, docs/api/02-campaigns.md, docs/api/03-interview-setup.md. Kiểm tra scaffold Express, migrations, seed và bộ test HTTP hiện có trên nhánh đang dùng.\
+\
+1\. Đối chiếu hợp đồng C1/C3/C4 với rubric. Kiểm tra mỗi ví dụ thực thi có cặp request và expected response, và mỗi tệp tự tạo đủ trạng thái qua API từ một seed mới. Nếu cần sửa hợp đồng, nêu chính xác chỗ cần đổi và dừng để tác giả review, commit thay đổi trước khi viết test.\
+2\. Nếu hợp đồng đã đủ, thêm test HTTP thật có tên tiếng Anh bắt đầu bằng R1. Dùng bộ test hiện có, PostgreSQL dành riêng cho test và APP_TODAY. Tạo trạng thái bổ sung qua API.\
+3\. Kiểm tra ba trường hợp từ chối publish: thiếu trường bắt buộc, ngày đóng trước ngày mở và vị trí thiếu quota hợp lệ. Kiểm tra phản hồi 400 theo error envelope chung, lỗi đúng trường và campaign vẫn là Draft. Thêm luồng hợp lệ sửa dữ liệu, publish thành công và đọc được campaign qua API công khai. Route chưa tồn tại phải làm test fail.\
+4\. Chạy các test R1 và báo lỗi thực tế. Phân biệt lỗi do route chưa có, hành vi sai và lỗi môi trường. Kiểm tra \`git diff -- server/test docs/api\`, sau đó dừng để tác giả review và commit test đỏ.\
+\
+Trong bước này, đừng triển khai route, sửa seed, sửa assertion hiện có, ghi AI-LOG.md hoặc brief.md, commit hay push.
+```
+
+### 2026-12-05 · Trịnh Duy Nhân · Request the C1/C3/C4 implementation
+
+```text
+Triển khai C1, C3 và C4 của ClubFlow PA#4 theo AGENTS.md, rubric chính thức, REQUIREMENTS.md §12 và các hợp đồng API đã commit trong docs/api/02-campaigns.md và 03-interview-setup.md.\
+\
+\- C1: Làm API danh sách và chi tiết campaign công khai. Chỉ trả campaign Published, tính trạng thái tuyển theo APP_TODAY và làm đúng contract về bộ lọc, dữ liệu trả về và 404.\
+\- C3/R1: Làm API Executive tạo, đọc, sửa và publish campaign. Khi publish thiếu hoặc sai dữ liệu, trả 400 kèm lỗi từng trường và giữ campaign ở Draft.\
+\- C4: Làm API Executive đọc và lưu thiết lập phỏng vấn. Kiểm tra ngày, khung giờ, thời lượng, phòng, interviewer và các ràng buộc khi đã có đơn. Khóa các thao tác ghi C3/C4 sau khi lịch Confirmed.\
+\
+Dùng middleware, error envelope và PostgreSQL pool hiện có. Tách route khỏi truy cập dữ liệu, dùng truy vấn có tham số và transaction cho thao tác ghi nhiều bảng. Phối hợp với Dũng nếu cần sửa phần dùng chung.\
+\
+Chạy npm test trong server, format:check và lint ở root. Dùng Classroom checker chạy từng file 02 và 03, seed và restart trước mỗi file. Kiểm tra git diff -- server/test docs/api và báo kết quả cùng phần chưa xác minh.\
+\
+Nếu cần đổi test, contract hoặc seed để pass, dừng và báo điểm không khớp. Ngoài phạm vi: C8/C9. Chưa commit
+```
+
+### 2026-12-05 · Trịnh Duy Nhân · Prepare the campaign branch
+
+> vậy tạo nhánh và push lên
+
+> đề xuất tên nhánh khác, bắt đầu là pa4/ với không có codex
+
+> tạo và push lên
+
+### 2026-12-05 · Trịnh Duy Nhân · Verify the committed R1 test before implementation
+
+```text
+Triển khai C1, C3 và C4 của ClubFlow PA#4 theo AGENTS.md, rubric chính thức, REQUIREMENTS.md §12 và các hợp đồng API đã commit trong docs/api/02-campaigns.md và 03-interview-setup.md.\
+\
+Trước khi sửa code, xác minh tác giả đã commit test HTTP R1 và chạy lại để thấy test đỏ đúng lý do. Nếu chưa đủ điều kiện, dừng và báo rõ.\
+\
+\- C1: Làm API danh sách và chi tiết campaign công khai. Chỉ trả campaign Published, tính trạng thái tuyển theo APP_TODAY và làm đúng contract về bộ lọc, dữ liệu trả về và 404.\
+\- C3/R1: Làm API Executive tạo, đọc, sửa và publish campaign. Khi publish thiếu hoặc sai dữ liệu, trả 400 kèm lỗi từng trường và giữ campaign ở Draft.\
+\- C4: Làm API Executive đọc và lưu thiết lập phỏng vấn. Kiểm tra ngày, khung giờ, thời lượng, phòng, interviewer và các ràng buộc khi đã có đơn. Khóa các thao tác ghi C3/C4 sau khi lịch Confirmed.\
+\
+Dùng middleware, error envelope và PostgreSQL pool hiện có. Tách route khỏi truy cập dữ liệu, dùng truy vấn có tham số và transaction cho thao tác ghi nhiều bảng. Phối hợp với Dũng nếu cần sửa phần dùng chung.\
+\
+Chạy npm test trong server, format:check và lint ở root. Dùng Classroom checker chạy từng file 02 và 03, seed và restart trước mỗi file. Kiểm tra git diff -- server/test docs/api và báo kết quả cùng phần chưa xác minh.\
+\
+Nếu cần đổi test, contract hoặc seed để pass, dừng và báo điểm không khớp. Ngoài phạm vi: C8/C9, AI-LOG.md, brief.md, commit và push.
+```
+
+> commit cho tôi
+
+> triển khai lại C1 C3 C4
+
+### 2026-12-05 · Trịnh Duy Nhân · Audit campaign edge cases and reconcile the documentation
+
+> kiểm tra lại, còn sót những trường hợp khác không. Không sửa code
+
+> cập nhật thêm các trường hợp kèm với tài liệu
+
+> cập nhật code
+
+> đối chiếu lại tài liệu vừa chỉnh, không viết các trường hợp thừa, kiểm tra ở các contract khác
+
+### 2026-12-05 · Trịnh Duy Nhân · Cover and fix campaign write ID limits
+
+> cập nhật code
+
+> chỉnh phần C3
+
+> commit test
+
+> chỉnh C3
+
+### 2026-12-05 · Trịnh Duy Nhân · Push the ID tests and replay the contract
+
+> push lên
+
+> đối chiếu với contract, chạy lại
+
+> push lên
+
 ### 2026-12-05 · Trịnh Duy Nhân · Red HTTP tests for R5, R6 and S3
 
 ```text
@@ -388,6 +504,10 @@ P3 kiểm tra csv chưa đủ: R7 chỉ kiểm tra 200 và kiểu text/csv. CSV 
 ```text
 **P3 — Kiểm tra CSV chưa bao phủ ký tự cần escape.** Dữ liệu hiện tại cho phép dựng dòng kỳ vọng bằng `join(',')`. Nếu một tiêu đề có dấu phẩy, dấu ngoặc kép hoặc xuống dòng, phép so sánh có thể báo lỗi dù CSV đúng hợp đồng. Với dữ liệu hiện tại, lỗi hồi quy làm mất escape cũng có thể lọt qua.
 ```
+
+### 2026-12-06 · Trịnh Duy Nhân · Record the campaign contract requests and evidence
+
+> cập nhật các log và brief cho các yêu cầu, bỏ qua các câu hỏi và không push, commit
 
 ## Handoff for future implementation prompts
 
