@@ -47,7 +47,9 @@
   --color-disabled-bg: #e4e8f0;
   --color-disabled-text: #3f4859;
 
-  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font:
+    'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
 }
 
 /* ---------- Base ---------- */

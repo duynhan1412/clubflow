@@ -1,0 +1,9 @@
+# Generated output and machine-produced lockfiles
+**/dist/
+**/coverage/
+**/package-lock.json
+
+# Historical evidence and verbatim prompts
+/checks/
+/AI-LOG.md
+/brief.md

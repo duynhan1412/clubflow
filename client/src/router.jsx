@@ -1,5 +1,15 @@
-import { createBrowserRouter, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CampaignEditorPage, CampaignLandingPage, InterviewSetupPage, campaignUiRoutes } from '../features/campaigns/index.jsx';
+import {
+  createBrowserRouter,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
+import {
+  CampaignEditorPage,
+  CampaignLandingPage,
+  InterviewSetupPage,
+  campaignUiRoutes,
+} from '../features/campaigns/index.jsx';
 import { SchedulePage } from '../features/schedules/index.jsx';
 import { AppLayout } from './AppLayout.jsx';
 import { useApi, useAuth } from './auth/AuthContext.jsx';
@@ -47,7 +57,9 @@ function CampaignEditorRoute() {
       getCampaignPath={campaignUiRoutes.campaign}
       getInterviewSetupPath={campaignUiRoutes.interviewSetup}
       reviewPath={campaignId ? executiveRoutes.review(campaignId) : undefined}
-      schedulePath={campaignId ? executiveRoutes.schedule(campaignId) : undefined}
+      schedulePath={
+        campaignId ? executiveRoutes.schedule(campaignId) : undefined
+      }
     />
   );
 }
@@ -94,12 +106,20 @@ function ResultsRoute() {
 function ApplyRoute() {
   const { campaignId } = useParams();
   const [searchParams] = useSearchParams();
-  return <ApplyPage key={campaignId} campaignId={campaignId} initialPositionId={searchParams.get('positionId') ?? ''} />;
+  return (
+    <ApplyPage
+      key={campaignId}
+      campaignId={campaignId}
+      initialPositionId={searchParams.get('positionId') ?? ''}
+    />
+  );
 }
 
 function ApplicationDetailRoute() {
   const { applicationId } = useParams();
-  return <ApplicationDetailPage key={applicationId} applicationId={applicationId} />;
+  return (
+    <ApplicationDetailPage key={applicationId} applicationId={applicationId} />
+  );
 }
 
 /** Our pages sit inside the shell main; Nhân's modules render their own main. */
@@ -129,18 +149,54 @@ export const router = createBrowserRouter([
           { path: '/', element: <LandingRoute /> },
           { path: '/campaigns/:campaignId', element: <LandingRoute /> },
           { path: '/signin', element: shellPage(<SignInPage />) },
-          { path: '/campaigns/:campaignId/apply', element: protectedPage('Applicant', <ApplyRoute />) },
-          { path: '/applicant', element: protectedPage('Applicant', <ApplicantHomePage />) },
-          { path: '/applicant/applications/:applicationId', element: protectedPage('Applicant', <ApplicationDetailRoute />) },
-          { path: '/applicant/notifications', element: protectedPage('Applicant', <NotificationsPage />) },
-          { path: '/executive', element: protectedPage('Executive', <ExecutiveHomePage />) },
-          { path: '/executive/campaigns/new', element: protectedModule('Executive', <CampaignEditorRoute />) },
-          { path: '/executive/campaigns/:campaignId', element: protectedModule('Executive', <CampaignEditorRoute />) },
-          { path: '/executive/campaigns/:campaignId/interview-setup', element: protectedModule('Executive', <InterviewSetupRoute />) },
-          { path: '/executive/campaigns/:campaignId/applications', element: protectedPage('Executive', <ReviewRoute />) },
-          { path: '/executive/campaigns/:campaignId/schedule', element: protectedModule('Executive', <ScheduleRoute />) },
-          { path: '/executive/campaigns/:campaignId/results', element: protectedPage('Executive', <ResultsRoute />) },
-          { path: '/interviewer', element: protectedPage('Interviewer', <InterviewerHomePage />) },
+          {
+            path: '/campaigns/:campaignId/apply',
+            element: protectedPage('Applicant', <ApplyRoute />),
+          },
+          {
+            path: '/applicant',
+            element: protectedPage('Applicant', <ApplicantHomePage />),
+          },
+          {
+            path: '/applicant/applications/:applicationId',
+            element: protectedPage('Applicant', <ApplicationDetailRoute />),
+          },
+          {
+            path: '/applicant/notifications',
+            element: protectedPage('Applicant', <NotificationsPage />),
+          },
+          {
+            path: '/executive',
+            element: protectedPage('Executive', <ExecutiveHomePage />),
+          },
+          {
+            path: '/executive/campaigns/new',
+            element: protectedModule('Executive', <CampaignEditorRoute />),
+          },
+          {
+            path: '/executive/campaigns/:campaignId',
+            element: protectedModule('Executive', <CampaignEditorRoute />),
+          },
+          {
+            path: '/executive/campaigns/:campaignId/interview-setup',
+            element: protectedModule('Executive', <InterviewSetupRoute />),
+          },
+          {
+            path: '/executive/campaigns/:campaignId/applications',
+            element: protectedPage('Executive', <ReviewRoute />),
+          },
+          {
+            path: '/executive/campaigns/:campaignId/schedule',
+            element: protectedModule('Executive', <ScheduleRoute />),
+          },
+          {
+            path: '/executive/campaigns/:campaignId/results',
+            element: protectedPage('Executive', <ResultsRoute />),
+          },
+          {
+            path: '/interviewer',
+            element: protectedPage('Interviewer', <InterviewerHomePage />),
+          },
           { path: '*', element: shellPage(<NotFound />) },
         ],
       },

@@ -4,13 +4,13 @@ Owner: Trịnh Duy Nhân. Status: contract and direct-call C8/C9 handlers are im
 
 ## Endpoint overview and common inputs
 
-| Method | Full path | Feature | Success | Applicable errors |
-| --- | --- | --- | --- | --- |
-| GET | /api/executive/campaigns/:campaignId/schedule | C8/C9 | 200 JSON snapshot and summary | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 500 |
-| PUT | /api/executive/campaigns/:campaignId/schedule | C8 | 200 saved Draft and summary | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / INTERVIEW_SETUP_INCOMPLETE, 500 |
-| POST | /api/executive/campaigns/:campaignId/schedule/generate | C8 | 200 generated Draft and summary | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / INTERVIEW_SETUP_INCOMPLETE, 500 |
-| GET | /api/executive/campaigns/:campaignId/schedule/export | C8 | 200 CSV | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND / SCHEDULE_NOT_FOUND, 500 |
-| POST | /api/executive/campaigns/:campaignId/schedule/confirm | C9 | 200 Confirmed snapshot and summary | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / SCHEDULE_CONFIRMATION_BLOCKED, 500 |
+| Method | Full path                                              | Feature | Success                            | Applicable errors                                                                               |
+| ------ | ------------------------------------------------------ | ------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | /api/executive/campaigns/:campaignId/schedule          | C8/C9   | 200 JSON snapshot and summary      | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 500                                                      |
+| PUT    | /api/executive/campaigns/:campaignId/schedule          | C8      | 200 saved Draft and summary        | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / INTERVIEW_SETUP_INCOMPLETE, 500    |
+| POST   | /api/executive/campaigns/:campaignId/schedule/generate | C8      | 200 generated Draft and summary    | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / INTERVIEW_SETUP_INCOMPLETE, 500    |
+| GET    | /api/executive/campaigns/:campaignId/schedule/export   | C8      | 200 CSV                            | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND / SCHEDULE_NOT_FOUND, 500                                 |
+| POST   | /api/executive/campaigns/:campaignId/schedule/confirm  | C9      | 200 Confirmed snapshot and summary | 400, 401, 403, 404 CAMPAIGN_NOT_FOUND, 409 CAMPAIGN_LOCKED / SCHEDULE_CONFIRMATION_BLOCKED, 500 |
 
 Path campaignId is a non-empty campaign ID. All routes accept no query parameters; unknown ones return 400 VALIDATION_FAILED with fieldErrors keyed by query.<name>. GET, export, generate and confirm have no request body; any body returns 400 VALIDATION_FAILED with fieldErrors.body, as C3 publish does. PUT accepts only the schema below. All JSON responses use Content-Type: application/json; export successes use CSV, but export errors still use JSON. Unknown campaign IDs return 404 after authentication/role checks.
 
@@ -20,45 +20,45 @@ GET, PUT, generate and confirm use exactly { schedule: Schedule | null, summary:
 
 ### Schedule
 
-| Field | Type and meaning |
-| --- | --- |
-| campaignId | Non-empty string, matching the URL campaign. |
-| date | YYYY-MM-DD, matching the configured interviewDate. |
-| window | { start: HH:mm, end: HH:mm }, matching interviewWindow. |
-| durationMinutes | Integer 15, 20 or 30, matching the campaign's common duration. |
-| status | Draft or Confirmed. Saving/generating never sets Confirmed. |
-| confirmedAt | null for Draft; ISO 8601 timestamp with timezone for Confirmed, assigned by the server once. |
-| rows | ScheduleRow[], ordered by applicationId using ascending code-point order. |
+| Field           | Type and meaning                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| campaignId      | Non-empty string, matching the URL campaign.                                                 |
+| date            | YYYY-MM-DD, matching the configured interviewDate.                                           |
+| window          | { start: HH:mm, end: HH:mm }, matching interviewWindow.                                      |
+| durationMinutes | Integer 15, 20 or 30, matching the campaign's common duration.                               |
+| status          | Draft or Confirmed. Saving/generating never sets Confirmed.                                  |
+| confirmedAt     | null for Draft; ISO 8601 timestamp with timezone for Confirmed, assigned by the server once. |
+| rows            | ScheduleRow[], ordered by applicationId using ascending code-point order.                    |
 
 ScheduleRow contains all fields below, even for Unassigned rows. This is an enriched response view. Stored rows keep only applicationId, time, interviewerId and roomId (README, Shared mock data); status, conflictingApplicationIds and reason are derived from the current campaign, applications, setup and other rows on every read and write, so a reason never describes an outdated setup.
 
-| Field | Type and meaning |
-| --- | --- |
-| applicationId | Current Shortlisted application's non-empty ID. One row per application in a valid schedule. |
-| applicantId, applicantName | Applicant ID and display name, joined from this application. Applicant identity is used to detect A01/A02 overlaps. |
-| positionId, positionTitle | Position ID and display title, joined from this application. |
-| availabilitySlotIds | string[] of the application's original selected slot IDs; unchanged by scheduling. Resolve their ranges through C1 campaign availabilitySlots. |
-| time | { start: HH:mm, end: HH:mm } for an assignment, or null. |
-| interviewerId, interviewerName | Existing interviewer ID and catalogue name, or both null. |
-| roomId, roomName | Existing room ID and catalogue name, or both null. A Draft Conflict may retain a room that is no longer selected. |
-| status | Proposed, Conflict or Unassigned. These describe row validity; confirmation is a schedule-level state. Valid Confirmed rows retain Proposed. |
-| conflictingApplicationIds | Other overlapping application IDs, unique and ascending; [] when none. Qualification/availability errors can be Conflict with this array empty. |
-| reason | null for Proposed; a concrete human-readable reason for Conflict or Unassigned. Include which availability/qualification/resource failed and name overlapping applications when present. |
+| Field                          | Type and meaning                                                                                                                                                                         |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| applicationId                  | Current Shortlisted application's non-empty ID. One row per application in a valid schedule.                                                                                             |
+| applicantId, applicantName     | Applicant ID and display name, joined from this application. Applicant identity is used to detect A01/A02 overlaps.                                                                      |
+| positionId, positionTitle      | Position ID and display title, joined from this application.                                                                                                                             |
+| availabilitySlotIds            | string[] of the application's original selected slot IDs; unchanged by scheduling. Resolve their ranges through C1 campaign availabilitySlots.                                           |
+| time                           | { start: HH:mm, end: HH:mm } for an assignment, or null.                                                                                                                                 |
+| interviewerId, interviewerName | Existing interviewer ID and catalogue name, or both null.                                                                                                                                |
+| roomId, roomName               | Existing room ID and catalogue name, or both null. A Draft Conflict may retain a room that is no longer selected.                                                                        |
+| status                         | Proposed, Conflict or Unassigned. These describe row validity; confirmation is a schedule-level state. Valid Confirmed rows retain Proposed.                                             |
+| conflictingApplicationIds      | Other overlapping application IDs, unique and ascending; [] when none. Qualification/availability errors can be Conflict with this array empty.                                          |
+| reason                         | null for Proposed; a concrete human-readable reason for Conflict or Unassigned. Include which availability/qualification/resource failed and name overlapping applications when present. |
 
 No account credentials, student contact details, CV content, statements, screening notes, assessments, results or notifications are embedded. C8 may display its list entirely from these row labels; editing choices come from documented C1 and C4 reads, without requiring an undocumented applications endpoint.
 
 ### Summary and confirmation preview
 
-| Field | Type and meaning |
-| --- | --- |
-| totalApplications | Non-negative integer; all applications in this campaign. |
-| reviewedApplications | Count with status Shortlisted or Rejected. |
-| shortlistedApplications | Count with status Shortlisted, by application ID, not unique applicant. |
-| proposed, conflict, unassigned | Non-negative row counts after rechecking. For an ordinary valid Draft these sum to shortlistedApplications. Missing assignments count as Unassigned. |
-| applicationsClosed | Boolean; current campaign-local date is strictly after closesOn. The closing day is included. False if closesOn is absent/invalid. |
-| allApplicationsReviewed | Boolean; no application remains Submitted or otherwise unreviewed. |
-| canConfirm | Boolean; true only for a Published campaign with a saved Draft schedule and every confirmation gate satisfied. Always false when the schedule is Confirmed or null. |
-| blockingApplicationIds | Unique ascending IDs for unreviewed applications and Shortlisted applications with missing or invalid assignments. Campaign-wide blockers alone add no IDs. |
+| Field                          | Type and meaning                                                                                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| totalApplications              | Non-negative integer; all applications in this campaign.                                                                                                            |
+| reviewedApplications           | Count with status Shortlisted or Rejected.                                                                                                                          |
+| shortlistedApplications        | Count with status Shortlisted, by application ID, not unique applicant.                                                                                             |
+| proposed, conflict, unassigned | Non-negative row counts after rechecking. For an ordinary valid Draft these sum to shortlistedApplications. Missing assignments count as Unassigned.                |
+| applicationsClosed             | Boolean; current campaign-local date is strictly after closesOn. The closing day is included. False if closesOn is absent/invalid.                                  |
+| allApplicationsReviewed        | Boolean; no application remains Submitted or otherwise unreviewed.                                                                                                  |
+| canConfirm                     | Boolean; true only for a Published campaign with a saved Draft schedule and every confirmation gate satisfied. Always false when the schedule is Confirmed or null. |
+| blockingApplicationIds         | Unique ascending IDs for unreviewed applications and Shortlisted applications with missing or invalid assignments. Campaign-wide blockers alone add no IDs.         |
 
 Summary is computed from the current campaign, applications, configuration and schedule, not stored UI counts. No saved schedule means schedule: null, proposed/conflict 0, unassigned equal to shortlistedApplications, and canConfirm false. Newly Shortlisted applications without a stored row appear as Unassigned in a Draft read; rows for applications no longer Shortlisted are omitted from the current Draft view and removed on the next PUT/generate. Reads do not create a stored schedule. Confirmation never trusts a displayed count or client-provided status. Confirmed snapshots cannot be reconciled by later screening edits because screening writes are locked.
 
@@ -66,12 +66,12 @@ Summary is computed from the current campaign, applications, configuration and s
 
 The only request property is required rows, an array of DraftRow. Each DraftRow has exactly four required properties:
 
-| Property | Type and limits |
-| --- | --- |
-| applicationId | Non-empty string; unique in the request; belongs to this campaign and is currently Shortlisted. |
-| time | null, or exactly { start: HH:mm, end: HH:mm }; real 24-hour times (00–23 / 00–59), same day, start < end. |
-| interviewerId | Existing interviewer ID or null. |
-| roomId | Existing catalogue room ID or null. A room outside the campaign's roomIds is a Conflict. |
+| Property      | Type and limits                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| applicationId | Non-empty string; unique in the request; belongs to this campaign and is currently Shortlisted.           |
+| time          | null, or exactly { start: HH:mm, end: HH:mm }; real 24-hour times (00–23 / 00–59), same day, start < end. |
+| interviewerId | Existing interviewer ID or null.                                                                          |
+| roomId        | Existing catalogue room ID or null. A room outside the campaign's roomIds is a Conflict.                  |
 
 Send exactly one row for every current Shortlisted application. rows: [] is valid only when none are Shortlisted. An omitted/duplicate/foreign/non-Shortlisted application, missing property, partial assignment, unknown ID, unsupported field or malformed time returns 400 VALIDATION_FAILED with zero-based fieldErrors such as rows.1.time.start, rows.1.roomId or rows.1.applicationId. A fully unassigned row must have time, interviewerId and roomId all null; an assigned row must have all three non-null. Do not send status, reason, names, counts, campaignId, date, window, durationMinutes or confirmedAt. Invalid JSON uses empty fieldErrors. A refused write changes neither configuration nor schedule.
 
@@ -107,7 +107,7 @@ POST confirm has no client-supplied confirmation flags or rows. It rechecks the 
 
 All of these conditions must hold: the campaign is Published; applications are closed; every application is reviewed; valid interview setup exists; a saved Draft schedule exists; each current Shortlisted application has exactly one complete valid assignment; there is no Conflict or Unassigned row. A Draft campaign may save, generate and export its Draft schedule before publication. An empty Shortlisted set does not itself add a new gate, but every other condition still applies. Missing assignments block the affected application. Unreviewed applications are also included in blockers. Respond 409 SCHEDULE_CONFIRMATION_BLOCKED with the shared envelope, all distinct affected applicationIds in ascending order, and fieldErrors for campaign-wide issues: campaignStatus (campaign is not Published), closesOn (applications still open/missing close date), applications (reviews incomplete), interviewDate/interviewWindow/durationMinutes (setup invalid), or schedule (no saved Draft). Use multiple fields when multiple campaign-wide gates fail. Row-level reasons remain in GET schedule; do not add extra fields to the shared error object. When only campaign-wide conditions block confirmation, applicationIds is []. A failure writes nothing.
 
-Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the effective MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh. The application-close gate uses the same local date, which defaults to 2026-11-06. The interview date does not impose a confirmation deadline. The example time is illustrative (normal checker mode reports value differences as notes). No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses its server clock for both the closing gate and the confirmation timestamp.
+Success is 200 with status Confirmed and a server-assigned confirmedAt timestamp; assignments remain unchanged. The PA#3 mock combines the effective MOCK_DATE day with the current local time in Asia/Ho_Chi_Minh. The application-close gate uses the same local date, which defaults to 2026-11-06. The interview date does not impose a confirmation deadline. The example time is illustrative (normal checker mode reports value differences as notes). No scheduling-specific date-override header is added; X-ClubFlow-Mock-Date remains limited to eligible application examples. PA#4 uses APP_TODAY for the application-close gate. The server assigns confirmedAt.
 
 After confirmation, PUT schedule, generate and repeat confirm return 409 CAMPAIGN_LOCKED without modification. C3 campaign edits/publish, C4 setup and application/screening writes are also locked; their handlers must enforce the same campaign state. GET schedule and CSV export remain available. A retry after an uncertain successful confirm should GET the schedule to discover its Confirmed state. C6 joins own confirmed rows into interview { date, start, end, roomName }; C10 exposes only the caller's assigned confirmed rows/CVs. Confirmation itself neither creates assessments nor publishes Pass/Fail or notifications; those follow their own C10/C11 operations.
 
@@ -119,23 +119,23 @@ Export the saved current Draft or Confirmed snapshot after rechecking. No saved 
 
 Every error is { error: { code: string, message: string, fieldErrors: object mapping field paths to strings, applicationIds: string[] } }. Empty details are {} and []; do not omit them. The method table lists applicability.
 
-| Status | Code | Meaning |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON, unsupported fields/query/body, malformed times, invalid row coverage/IDs or partial assignment. Field messages identify the offending input. |
-| 401 | UNAUTHENTICATED | Missing or invalid Bearer token. |
-| 403 | FORBIDDEN | Authenticated user is not Executive. |
-| 404 | CAMPAIGN_NOT_FOUND | Unknown campaign, after authentication and role checks. |
-| 404 | SCHEDULE_NOT_FOUND | Export requested before any saved/generated schedule. |
-| 409 | CAMPAIGN_LOCKED | A schedule write/confirmation attempt after Confirmed. |
-| 409 | INTERVIEW_SETUP_INCOMPLETE | PUT/generate cannot use missing/invalid campaign date/window/duration. |
-| 409 | SCHEDULE_CONFIRMATION_BLOCKED | Confirm failed one or more business gates; applicationIds names all affected applications. |
-| 500 | MOCK_UNAVAILABLE | Simulated failure; no write is applied. |
+| Status | Code                          | Meaning                                                                                                                                                    |
+| ------ | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED             | Invalid JSON, unsupported fields/query/body, malformed times, invalid row coverage/IDs or partial assignment. Field messages identify the offending input. |
+| 401    | UNAUTHENTICATED               | Missing or invalid Bearer token.                                                                                                                           |
+| 403    | FORBIDDEN                     | Authenticated user is not Executive.                                                                                                                       |
+| 404    | CAMPAIGN_NOT_FOUND            | Unknown campaign, after authentication and role checks.                                                                                                    |
+| 404    | SCHEDULE_NOT_FOUND            | Export requested before any saved/generated schedule.                                                                                                      |
+| 409    | CAMPAIGN_LOCKED               | A schedule write/confirmation attempt after Confirmed.                                                                                                     |
+| 409    | INTERVIEW_SETUP_INCOMPLETE    | PUT/generate cannot use missing/invalid campaign date/window/duration.                                                                                     |
+| 409    | SCHEDULE_CONFIRMATION_BLOCKED | Confirm failed one or more business gates; applicationIds names all affected applications.                                                                 |
+| 500    | MOCK_UNAVAILABLE              | Simulated failure; no write is applied.                                                                                                                    |
 
 Runner-level simulated error takes precedence. Otherwise authenticate and authorize, look up campaign, check confirmation lock for writes, validate request shape/query, then validate setup/rows or evaluate confirmation gates. Unknown query parameters on an unlocked resource use 400. Export looks up a saved schedule after validating its request. Normal answers arrive after about 150 ms; slow uses the same schemas after about 2 seconds. Error returns 500 in the shared shape. Empty recursively replaces response arrays with [], including schedule.rows, availabilitySlotIds and blocker IDs, preserves single objects/scalars, and sets all numeric Summary counts to 0; the handler reads `mode` from its context (README, Mock handler interface) to zero the counts. It is a response projection, not a deletion of the store: writes and confirmation gates still evaluate real data. Boolean gates retain their real values and status remains Draft or Confirmed. No empty response may reveal an extra draft assignment to another role. Retry after restarting in normal mode uses the same demo token and does not reload the page.
 
 ## Executable examples — one ordered scenario
 
-Use a fresh normal-mode mock with default MOCK_DATE=2026-11-06. The checker runs README, 01-session.md, 02-campaigns.md, 03-interview-setup.md, then 04-applications.md before this file. C2 must establish exec, studentA and the FRONTEND.md Demo accounts table. 04 leaves exactly six applications: A01–A04 Shortlisted, A05 Rejected, and its one new submission Rejected, with none Submitted and the seed setup/schedule unchanged. Summaries below therefore report 6 total and 6 reviewed applications. If 04 changes that count, update these summaries in the same commit; do not add a fake application to this contract or silently reset the shared store.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). Fall-2026 starts with five reviewed applications. This file creates a separate Draft for the missing-schedule and unpublished-campaign checks.
 
 Session/applications contracts, FRONTEND.md and the runner are still pending, so these are static, checker-formatted examples, not a claimed official checker pass. Future C6/C10/C11 confirmed reads belong after this file or in a final scenario file; they cannot assume confirmation earlier in alphabetical order.
 
@@ -256,8 +256,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 1,
     "conflict": 2,
@@ -517,8 +517,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 0,
@@ -670,8 +670,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 0,
@@ -1012,8 +1012,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 3,
     "conflict": 1,
@@ -1443,8 +1443,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 4,
     "conflict": 0,
@@ -1479,7 +1479,7 @@ Content-Type: application/json
     },
     "durationMinutes": 20,
     "status": "Confirmed",
-    "confirmedAt": "2026-11-06T09:00:00+07:00",
+    "confirmedAt": "…",
     "rows": [
       {
         "applicationId": "A01",
@@ -1573,8 +1573,8 @@ Content-Type: application/json
     ]
   },
   "summary": {
-    "totalApplications": 6,
-    "reviewedApplications": 6,
+    "totalApplications": 5,
+    "reviewedApplications": 5,
     "shortlistedApplications": 4,
     "proposed": 4,
     "conflict": 0,
@@ -1717,7 +1717,172 @@ Content-Type: application/json
 
 ### Campaign without a saved schedule
 
-contract-draft from 02/03 is still a Draft with closed dates, a valid interview setup and no applications. No schedule has been saved or generated for it, so the read returns schedule: null:
+Create and configure a separate Draft with closed application dates and no applications.
+
+```http
+POST /api/executive/campaigns HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "id": "contract-draft",
+  "name": "Contract example campaign",
+  "hostClub": "CLB Công nghệ và Sáng tạo",
+  "description": "Recruitment example for contract verification.",
+  "instructions": "Select a position and submit a PDF CV.",
+  "opensOn": "2026-10-20",
+  "closesOn": "2026-11-05",
+  "departments": [
+    {
+      "id": "contract-content",
+      "name": "Content",
+      "positions": [
+        {
+          "id": "contract-writer",
+          "title": "Writer",
+          "quota": 1,
+          "description": "Write club news.",
+          "requirements": "Clear writing and teamwork."
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-draft",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Draft",
+    "opensOn": "2026-10-20",
+    "closesOn": "2026-11-05",
+    "interviewDate": null,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": null,
+    "durationMinutes": 20,
+    "availabilitySlots": [],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```http
+PUT /api/executive/campaigns/contract-draft/interview-setup HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "interviewDate": "2026-11-10",
+  "interviewWindow": {
+    "start": "09:00",
+    "end": "11:00"
+  },
+  "durationMinutes": 20,
+  "roomIds": [],
+  "interviewers": []
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "interviewSetup": {
+    "campaignId": "contract-draft",
+    "interviewDate": "2026-11-10",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "roomIds": [],
+    "interviewers": [
+      {
+        "id": "interviewer-1",
+        "name": "Đặng Thu Hà",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-2",
+        "name": "Võ Quốc Khánh",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-3",
+        "name": "Bùi Mai Linh",
+        "positionIds": [],
+        "availability": []
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Lab 1",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-2",
+        "name": "Lab 2",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-3",
+        "name": "Lab 3",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "positions": [
+      {
+        "id": "contract-writer",
+        "title": "Writer"
+      }
+    ]
+  }
+}
+```
+
+No schedule has been saved or generated for contract-draft, so the read returns schedule: null:
 
 ```http
 GET /api/executive/campaigns/contract-draft/schedule HTTP/1.1
@@ -1861,10 +2026,11 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
-| 2026-11-27 | Defined C8/C9 reads, complete Draft saves, deterministic generation, CSV export, derived summaries, validation, atomic confirmation gates and cross-resource locks before handlers/UI. Added ordered seed-based refusal/repair/confirmation examples and documented C4 configuration ownership, missing-schedule behavior and scoped confirmed-read dependencies. |
-| 2026-11-28 | Allowed Draft saves to retain a known catalogue room after deselection. Added examples for saving another assignment, rejecting an unknown room, blocking confirmation, and repairing the schedule. |
+| Date       | Change and reason                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-27 | Defined C8/C9 reads, complete Draft saves, deterministic generation, CSV export, derived summaries, validation, atomic confirmation gates and cross-resource locks before handlers/UI. Added ordered seed-based refusal/repair/confirmation examples and documented C4 configuration ownership, missing-schedule behavior and scoped confirmed-read dependencies.                                                                                                                                                                                                                                                                                              |
+| 2026-11-28 | Allowed Draft saves to retain a known catalogue room after deselection. Added examples for saving another assignment, rejecting an unknown room, blocking confirmation, and repairing the schedule.                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 2026-11-29 | Set summaries to 6 total and 6 reviewed applications because 04 adds one rejected submission. Stored rows keep only the assignment and derive status/reason on every read, with defined Unassigned reasons, so A04's reason cannot go stale after C4 changes. Unified bodyless POSTs with C3 publish, dropped unreachable duplicate-row rules and pinned the mock confirmedAt to MOCK_DATE. Replaced the fall-2026 closing-date reopen with campaign-wide and missing-schedule examples on contract-draft, added a 403 example and removed repeated Save, Confirmed-read and locked-write bodies. Proposed by Tạ Đức Dũng in review; pending Nhân's agreement. |
-| 2026-11-29 | Required a Published campaign for C9 confirmation and added examples for an unpublished campaign before and after saving a Draft schedule. Added occupied applicant/interviewer reasons for Unassigned rows. Kept confirmedAt on the effective mock date and clarified that the interview date imposes no confirmation deadline. |
-| 2026-11-29 | Updated implementation status after adding the direct-call C8/C9 route module. The API contract is unchanged; runner integration remains pending. |
+| 2026-11-29 | Required a Published campaign for C9 confirmation and added examples for an unpublished campaign before and after saving a Draft schedule. Added occupied applicant/interviewer reasons for Unassigned rows. Kept confirmedAt on the effective mock date and clarified that the interview date imposes no confirmation deadline.                                                                                                                                                                                                                                                                                                                               |
+| 2026-11-29 | Updated implementation status after adding the direct-call C8/C9 route module. The API contract is unchanged; runner integration remains pending.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 2026-12-04 | Start independently with five reviewed applications. Create and configure the separate Draft through the API. Use APP_TODAY for the application-close gate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |

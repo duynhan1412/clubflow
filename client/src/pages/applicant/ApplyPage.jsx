@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../../auth/AuthContext.jsx';
-import { AsyncState, ErrorSummary, FieldError, fieldErrorId, fieldId, useApiResource } from '../../components/AsyncState.jsx';
+import {
+  AsyncState,
+  ErrorSummary,
+  FieldError,
+  fieldErrorId,
+  fieldId,
+  useApiResource,
+} from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { formatCalendarDate } from '../../components/format.js';
 import { applicantRoutes, publicRoutes } from '../../routes.js';
@@ -27,7 +34,9 @@ const FIELD_LABELS = {
 };
 
 function positionsOf(campaign) {
-  return (campaign?.departments ?? []).flatMap((department) => department.positions ?? []);
+  return (campaign?.departments ?? []).flatMap(
+    (department) => department.positions ?? [],
+  );
 }
 
 function countWords(text) {
@@ -60,19 +69,31 @@ async function hasPdfSignature(file) {
 async function validate(values, cv) {
   const errors = {};
   if (!values.positionId) errors.positionId = 'Chọn vị trí ứng tuyển.';
-  if (!/^\d{8}$/.test(values.studentId.trim())) errors.studentId = 'Mã số sinh viên gồm đúng 8 chữ số.';
+  if (!/^\d{8}$/.test(values.studentId.trim()))
+    errors.studentId = 'Mã số sinh viên gồm đúng 8 chữ số.';
   const major = values.major.trim();
-  if (!major || major.length > 100) errors.major = 'Nhập ngành học (1–100 ký tự).';
-  if (!YEARS.includes(Number(values.year))) errors.year = 'Chọn năm học từ 1 đến 6.';
-  if (!/^0\d{9}$/.test(values.phone.trim())) errors.phone = 'Số điện thoại gồm 10 chữ số và bắt đầu bằng 0.';
-  if (values.experience.length > MAX_EXPERIENCE) errors.experience = `Kinh nghiệm tối đa ${MAX_EXPERIENCE} ký tự.`;
-  if (values.skills.length > MAX_SKILLS) errors.skills = `Kỹ năng tối đa ${MAX_SKILLS} ký tự.`;
+  if (!major || major.length > 100)
+    errors.major = 'Nhập ngành học (1–100 ký tự).';
+  if (!YEARS.includes(Number(values.year)))
+    errors.year = 'Chọn năm học từ 1 đến 6.';
+  if (!/^0\d{9}$/.test(values.phone.trim()))
+    errors.phone = 'Số điện thoại gồm 10 chữ số và bắt đầu bằng 0.';
+  if (values.experience.length > MAX_EXPERIENCE)
+    errors.experience = `Kinh nghiệm tối đa ${MAX_EXPERIENCE} ký tự.`;
+  if (values.skills.length > MAX_SKILLS)
+    errors.skills = `Kỹ năng tối đa ${MAX_SKILLS} ký tự.`;
   const words = countWords(values.statement);
-  if (words < 1 || words > MAX_STATEMENT_WORDS) errors.statement = `Viết lý do ứng tuyển từ 1 đến ${MAX_STATEMENT_WORDS} từ.`;
-  if (!values.availabilitySlotIds.length) errors.availabilitySlotIds = 'Chọn ít nhất một khung giờ có thể phỏng vấn.';
+  if (words < 1 || words > MAX_STATEMENT_WORDS)
+    errors.statement = `Viết lý do ứng tuyển từ 1 đến ${MAX_STATEMENT_WORDS} từ.`;
+  if (!values.availabilitySlotIds.length)
+    errors.availabilitySlotIds = 'Chọn ít nhất một khung giờ có thể phỏng vấn.';
   if (!cv) errors.cv = 'Đính kèm CV định dạng PDF.';
   else if (cv.size > MAX_CV_BYTES) errors.cv = 'Tệp CV tối đa 5 MB.';
-  else if ((cv.type && cv.type !== 'application/pdf') || !(await hasPdfSignature(cv))) errors.cv = 'Tệp CV phải là tệp PDF hợp lệ.';
+  else if (
+    (cv.type && cv.type !== 'application/pdf') ||
+    !(await hasPdfSignature(cv))
+  )
+    errors.cv = 'Tệp CV phải là tệp PDF hợp lệ.';
   return errors;
 }
 
@@ -97,7 +118,8 @@ function buildFormData(values, cv) {
   formData.append('experience', values.experience);
   formData.append('skills', values.skills);
   formData.append('statement', values.statement);
-  for (const slotId of values.availabilitySlotIds) formData.append('availabilitySlotIds', slotId);
+  for (const slotId of values.availabilitySlotIds)
+    formData.append('availabilitySlotIds', slotId);
   formData.append('cv', cv);
   return formData;
 }
@@ -109,7 +131,10 @@ function OutcomePanel({ outcome, onApplyAgain }) {
   }, []);
   const { application, created } = outcome;
   return (
-    <section className={`app-card app-stack apply-outcome ${created ? 'apply-outcome--success' : 'apply-outcome--info'}`} aria-labelledby="apply-outcome-heading">
+    <section
+      className={`app-card app-stack apply-outcome ${created ? 'apply-outcome--success' : 'apply-outcome--info'}`}
+      aria-labelledby="apply-outcome-heading"
+    >
       <h2 id="apply-outcome-heading" ref={headingRef} tabIndex={-1}>
         {created ? 'Đã nộp đơn thành công' : 'Bạn đã ứng tuyển vị trí này'}
       </h2>
@@ -119,13 +144,23 @@ function OutcomePanel({ outcome, onApplyAgain }) {
           : `Đơn ${application.id} cho vị trí ${application.positionTitle} đã có từ trước, nên không có đơn mới nào được tạo.`}
       </p>
       <div className="app-actions">
-        <Link className="app-button" to={applicantRoutes.application(application.id)}>
+        <Link
+          className="app-button"
+          to={applicantRoutes.application(application.id)}
+        >
           {created ? 'Xem đơn vừa nộp' : 'Mở đơn đã nộp'}
         </Link>
-        <Link className="app-button app-button--secondary" to={applicantRoutes.home}>
+        <Link
+          className="app-button app-button--secondary"
+          to={applicantRoutes.home}
+        >
           Đơn của tôi
         </Link>
-        <button type="button" className="app-button app-button--secondary" onClick={onApplyAgain}>
+        <button
+          type="button"
+          className="app-button app-button--secondary"
+          onClick={onApplyAgain}
+        >
           Ứng tuyển vị trí khác
         </button>
       </div>
@@ -137,7 +172,11 @@ function ApplicationForm({ campaign, initialPositionId }) {
   const api = useApi();
   const positions = useMemo(() => positionsOf(campaign), [campaign]);
   const slots = campaign.availabilitySlots ?? [];
-  const startPosition = positions.some((position) => position.id === initialPositionId) ? initialPositionId : '';
+  const startPosition = positions.some(
+    (position) => position.id === initialPositionId,
+  )
+    ? initialPositionId
+    : '';
   const [values, setValues] = useState(() => emptyValues(startPosition));
   const [cv, setCv] = useState(null);
   const [cvInputKey, setCvInputKey] = useState(0);
@@ -157,7 +196,9 @@ function ApplicationForm({ campaign, initialPositionId }) {
   const fieldErrors = formError?.fieldErrors ?? {};
   const statementWords = countWords(values.statement);
   const existing = mine.data?.applications?.find(
-    (application) => application.campaignId === campaign.id && application.positionId === values.positionId,
+    (application) =>
+      application.campaignId === campaign.id &&
+      application.positionId === values.positionId,
   );
 
   function update(event) {
@@ -170,7 +211,11 @@ function ApplicationForm({ campaign, initialPositionId }) {
     setValues((current) => ({
       ...current,
       availabilitySlotIds: checked
-        ? slots.map((slot) => slot.id).filter((id) => id === value || current.availabilitySlotIds.includes(id))
+        ? slots
+            .map((slot) => slot.id)
+            .filter(
+              (id) => id === value || current.availabilitySlotIds.includes(id),
+            )
         : current.availabilitySlotIds.filter((id) => id !== value),
     }));
   }
@@ -186,6 +231,22 @@ function ApplicationForm({ campaign, initialPositionId }) {
     setCvCleared(true);
   }
 
+  async function showExisting(applicationId) {
+    try {
+      const response = await api.get(
+        `/api/me/applications/${encodeURIComponent(applicationId)}`,
+      );
+      setOutcome({ application: response.application, created: false });
+      mine.reload();
+    } catch (error) {
+      setFormError({
+        code: error.code,
+        message: `Bạn đã có đơn ${applicationId} cho vị trí này nên không có đơn mới nào được tạo. ${error.message}`,
+        fieldErrors: {},
+      });
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     if (submittingRef.current) return;
@@ -195,28 +256,51 @@ function ApplicationForm({ campaign, initialPositionId }) {
       const errors = await validate(values, cv);
       if (Object.keys(errors).length) {
         if (errors.cv && cv) clearCv();
-        setFormError({ code: 'VALIDATION_FAILED', message: 'Vui lòng sửa các trường được đánh dấu.', fieldErrors: errors });
+        setFormError({
+          code: 'VALIDATION_FAILED',
+          message: 'Vui lòng sửa các trường được đánh dấu.',
+          fieldErrors: errors,
+        });
         return;
       }
       setFormError(null);
-      const response = await api.post(`/api/campaigns/${encodeURIComponent(campaign.id)}/applications`, buildFormData(values, cv), {
-        withStatus: true,
-      });
-      setOutcome({ application: response.data.application, created: response.status === 201 });
+      const response = await api.post(
+        `/api/campaigns/${encodeURIComponent(campaign.id)}/applications`,
+        buildFormData(values, cv),
+      );
+      setOutcome({ application: response.application, created: true });
       mine.reload();
     } catch (error) {
+      if (
+        error.code === 'APPLICATION_ALREADY_EXISTS' &&
+        error.applicationIds?.length
+      ) {
+        // R3: no new application was created; open the one that already exists.
+        await showExisting(error.applicationIds[0]);
+        return;
+      }
       if (error.code === 'VALIDATION_FAILED') {
         const errors = normalizeFieldErrors(error.fieldErrors);
         if (errors.cv) clearCv();
-        setFormError({ code: error.code, message: 'Máy chủ từ chối một số trường. Vui lòng sửa các trường được đánh dấu.', fieldErrors: errors });
+        setFormError({
+          code: error.code,
+          message:
+            'Máy chủ từ chối một số trường. Vui lòng sửa các trường được đánh dấu.',
+          fieldErrors: errors,
+        });
       } else if (error.code === 'CAMPAIGN_CLOSED') {
         setFormError({
           code: error.code,
-          message: 'Chiến dịch đã đóng nhận đơn mới nên đơn chưa được gửi. Thông tin bạn nhập vẫn được giữ nguyên.',
+          message:
+            'Chiến dịch đã đóng nhận đơn mới nên đơn chưa được gửi. Thông tin bạn nhập vẫn được giữ nguyên.',
           fieldErrors: {},
         });
       } else {
-        setFormError({ code: error.code, message: `${error.message} Thông tin bạn nhập vẫn được giữ nguyên; hãy thử gửi lại.`, fieldErrors: {} });
+        setFormError({
+          code: error.code,
+          message: `${error.message} Thông tin bạn nhập vẫn được giữ nguyên; hãy thử gửi lại.`,
+          fieldErrors: {},
+        });
       }
     } finally {
       submittingRef.current = false;
@@ -231,15 +315,30 @@ function ApplicationForm({ campaign, initialPositionId }) {
     setCvCleared(false);
   }
 
-  if (outcome) return <OutcomePanel outcome={outcome} onApplyAgain={applyAgain} />;
+  if (outcome)
+    return <OutcomePanel outcome={outcome} onApplyAgain={applyAgain} />;
 
   const invalid = (name) => (fieldErrors[name] ? true : undefined);
-  const describe = (name, ...hintIds) => [...hintIds, fieldErrors[name] ? fieldErrorId(name) : null].filter(Boolean).join(' ') || undefined;
+  const describe = (name, ...hintIds) =>
+    [...hintIds, fieldErrors[name] ? fieldErrorId(name) : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
-    <form className="app-card app-form apply-form" onSubmit={handleSubmit} noValidate aria-busy={submitting}>
-      <ErrorSummary ref={summaryRef} error={formError} fieldLabels={FIELD_LABELS} />
-      <p className="app-muted">Tất cả các trường đều bắt buộc, trừ Kinh nghiệm và Kỹ năng.</p>
+    <form
+      className="app-card app-form apply-form"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={submitting}
+    >
+      <ErrorSummary
+        ref={summaryRef}
+        error={formError}
+        fieldLabels={FIELD_LABELS}
+      />
+      <p className="app-muted">
+        Tất cả các trường đều bắt buộc, trừ Kinh nghiệm và Kỹ năng.
+      </p>
 
       <fieldset className="app-fieldset">
         <legend>Vị trí</legend>
@@ -251,7 +350,10 @@ function ApplicationForm({ campaign, initialPositionId }) {
             value={values.positionId}
             onChange={update}
             aria-invalid={invalid('positionId')}
-            aria-describedby={describe('positionId', existing ? 'apply-existing' : null)}
+            aria-describedby={describe(
+              'positionId',
+              existing ? 'apply-existing' : null,
+            )}
             required
           >
             <option value="">Chọn vị trí</option>
@@ -269,7 +371,9 @@ function ApplicationForm({ campaign, initialPositionId }) {
           {existing ? (
             <p className="app-field__hint" id="apply-existing">
               Bạn đã có đơn {existing.id} cho vị trí này.{' '}
-              <Link to={applicantRoutes.application(existing.id)}>Mở đơn {existing.id}</Link>
+              <Link to={applicantRoutes.application(existing.id)}>
+                Mở đơn {existing.id}
+              </Link>
             </p>
           ) : null}
         </div>
@@ -312,7 +416,15 @@ function ApplicationForm({ campaign, initialPositionId }) {
           </div>
           <div className="app-field">
             <label htmlFor={fieldId('year')}>Năm học</label>
-            <select id={fieldId('year')} name="year" value={values.year} onChange={update} aria-invalid={invalid('year')} aria-describedby={describe('year')} required>
+            <select
+              id={fieldId('year')}
+              name="year"
+              value={values.year}
+              onChange={update}
+              aria-invalid={invalid('year')}
+              aria-describedby={describe('year')}
+              required
+            >
               <option value="">Chọn năm học</option>
               {YEARS.map((year) => (
                 <option key={year} value={year}>
@@ -347,7 +459,9 @@ function ApplicationForm({ campaign, initialPositionId }) {
       <fieldset className="app-fieldset">
         <legend>Kinh nghiệm và động lực</legend>
         <div className="app-field">
-          <label htmlFor={fieldId('experience')}>Kinh nghiệm (không bắt buộc)</label>
+          <label htmlFor={fieldId('experience')}>
+            Kinh nghiệm (không bắt buộc)
+          </label>
           <textarea
             id={fieldId('experience')}
             name="experience"
@@ -392,17 +506,26 @@ function ApplicationForm({ campaign, initialPositionId }) {
             aria-describedby={describe('statement', 'statement-count')}
             required
           />
-          <p className={`app-field__hint${statementWords > MAX_STATEMENT_WORDS ? ' app-field__hint--over' : ''}`} id="statement-count">
+          <p
+            className={`app-field__hint${statementWords > MAX_STATEMENT_WORDS ? ' app-field__hint--over' : ''}`}
+            id="statement-count"
+          >
             {statementWords}/{MAX_STATEMENT_WORDS} từ
           </p>
           <FieldError name="statement" message={fieldErrors.statement} />
         </div>
       </fieldset>
 
-      <fieldset className="app-fieldset" aria-describedby={describe('availabilitySlotIds', 'slots-hint')}>
+      <fieldset
+        className="app-fieldset"
+        aria-describedby={describe('availabilitySlotIds', 'slots-hint')}
+      >
         <legend>Khung giờ có thể phỏng vấn</legend>
         <p className="app-field__hint" id="slots-hint">
-          {campaign.interviewDate ? `Ngày phỏng vấn: ${formatCalendarDate(campaign.interviewDate)}. ` : ''}Chọn mọi khung giờ bạn có thể tham gia.
+          {campaign.interviewDate
+            ? `Ngày phỏng vấn: ${formatCalendarDate(campaign.interviewDate)}. `
+            : ''}
+          Chọn mọi khung giờ bạn có thể tham gia.
         </p>
         {slots.length ? (
           <ul className="apply-slots">
@@ -411,7 +534,9 @@ function ApplicationForm({ campaign, initialPositionId }) {
                 <label className="app-check">
                   <input
                     type="checkbox"
-                    id={index === 0 ? fieldId('availabilitySlotIds') : undefined}
+                    id={
+                      index === 0 ? fieldId('availabilitySlotIds') : undefined
+                    }
                     name="availabilitySlotIds"
                     value={slot.id}
                     checked={values.availabilitySlotIds.includes(slot.id)}
@@ -425,9 +550,14 @@ function ApplicationForm({ campaign, initialPositionId }) {
             ))}
           </ul>
         ) : (
-          <p className="app-inline-alert">Chiến dịch chưa có khung giờ phỏng vấn để chọn.</p>
+          <p className="app-inline-alert">
+            Chiến dịch chưa có khung giờ phỏng vấn để chọn.
+          </p>
         )}
-        <FieldError name="availabilitySlotIds" message={fieldErrors.availabilitySlotIds} />
+        <FieldError
+          name="availabilitySlotIds"
+          message={fieldErrors.availabilitySlotIds}
+        />
       </fieldset>
 
       <fieldset className="app-fieldset">
@@ -447,7 +577,8 @@ function ApplicationForm({ campaign, initialPositionId }) {
           />
           {cvCleared ? (
             <p className="app-field__hint" id="cv-cleared">
-              Tệp CV trước đã bị bỏ chọn. Vui lòng chọn lại tệp PDF trước khi gửi.
+              Tệp CV trước đã bị bỏ chọn. Vui lòng chọn lại tệp PDF trước khi
+              gửi.
             </p>
           ) : null}
           <FieldError name="cv" message={fieldErrors.cv} />
@@ -458,7 +589,10 @@ function ApplicationForm({ campaign, initialPositionId }) {
         <button type="submit" className="app-button" disabled={submitting}>
           {submitting ? 'Đang gửi đơn…' : 'Gửi đơn ứng tuyển'}
         </button>
-        <Link className="app-button app-button--secondary" to={publicRoutes.campaign(campaign.id)}>
+        <Link
+          className="app-button app-button--secondary"
+          to={publicRoutes.campaign(campaign.id)}
+        >
           Xem lại thông tin chiến dịch
         </Link>
       </div>
@@ -467,17 +601,26 @@ function ApplicationForm({ campaign, initialPositionId }) {
 }
 
 export function ApplyPage({ campaignId, initialPositionId }) {
-  const resource = useApiResource(`/api/campaigns/${encodeURIComponent(campaignId)}`, {
-    isEmpty: (data) => positionsOf(data?.campaign).length === 0,
-  });
+  const resource = useApiResource(
+    `/api/campaigns/${encodeURIComponent(campaignId)}`,
+    {
+      isEmpty: (data) => positionsOf(data?.campaign).length === 0,
+    },
+  );
   const campaign = resource.data?.campaign;
 
   return (
     <div className="app-stack">
-      <PageHeader title="Nộp đơn ứng tuyển" eyebrow={campaign?.name ?? 'Ứng tuyển'}>
+      <PageHeader
+        title="Nộp đơn ứng tuyển"
+        eyebrow={campaign?.name ?? 'Ứng tuyển'}
+      >
         {campaign ? (
           <p>
-            {campaign.hostClub}. Nhận đơn từ {formatCalendarDate(campaign.opensOn)} đến hết {formatCalendarDate(campaign.closesOn)}. Mỗi vị trí là một đơn riêng.
+            {campaign.hostClub}. Nhận đơn từ{' '}
+            {formatCalendarDate(campaign.opensOn)} đến hết{' '}
+            {formatCalendarDate(campaign.closesOn)}. Mỗi vị trí là một đơn
+            riêng.
           </p>
         ) : null}
       </PageHeader>
@@ -489,12 +632,20 @@ export function ApplyPage({ campaignId, initialPositionId }) {
         emptyTitle="Chiến dịch chưa có vị trí để ứng tuyển"
         emptyMessage="Vui lòng quay lại khi câu lạc bộ cập nhật danh sách vị trí."
         emptyAction={
-          <Link className="app-button app-button--secondary" to={applicantRoutes.home}>
+          <Link
+            className="app-button app-button--secondary"
+            to={applicantRoutes.home}
+          >
             Về đơn của tôi
           </Link>
         }
       >
-        {campaign ? <ApplicationForm campaign={campaign} initialPositionId={initialPositionId} /> : null}
+        {campaign ? (
+          <ApplicationForm
+            campaign={campaign}
+            initialPositionId={initialPositionId}
+          />
+        ) : null}
       </AsyncState>
     </div>
   );

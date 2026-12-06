@@ -289,14 +289,14 @@ For PA#3 and later:
 
 ## 8. Milestone overview
 
-| Milestone | Weight | Due | Main outcome |
-|---|---:|---|---|
-| PA#1 | 3% | 2026-10-19 22:00 | Idea and wireframe |
-| PA#2 | 3% | 2026-11-09 22:00 | Responsive three-screen prototype |
-| PA#3 | 7% | 2026-11-30 22:00 | React front end, API contract, and mock |
-| PA#4 | 7% | 2026-12-07 22:00 | Express server, database, security, and tests |
-| PA#5 | 5% | 2026-12-07 22:00 | Final build, harness, and AI dossier |
-| PA#6 | 15% | 2026-12-08; reserve 2026-12-14 to 2026-12-19 | Team demo and individual oral |
+| Milestone | Weight | Due                                          | Main outcome                                  |
+| --------- | -----: | -------------------------------------------- | --------------------------------------------- |
+| PA#1      |     3% | 2026-10-19 22:00                             | Idea and wireframe                            |
+| PA#2      |     3% | 2026-11-09 22:00                             | Responsive three-screen prototype             |
+| PA#3      |     7% | 2026-11-30 22:00                             | React front end, API contract, and mock       |
+| PA#4      |     7% | 2026-12-07 22:00                             | Express server, database, security, and tests |
+| PA#5      |     5% | 2026-12-07 22:00                             | Final build, harness, and AI dossier          |
+| PA#6      |    15% | 2026-12-08; reserve 2026-12-14 to 2026-12-19 | Team demo and individual oral                 |
 
 When this overview conflicts with a milestone rubric, the milestone rubric wins.
 
@@ -351,15 +351,15 @@ Turn the three Executive screens into a responsive prototype:
 
 ### Rubric
 
-| Criterion | Points |
-|---|---:|
-| Three linked screens | 20 |
-| Responsive behavior | 25 |
-| Semantic, valid HTML | 20 |
-| Checkable design system | 10 |
-| Brief and rules file | 10 |
-| AI log | 10 |
-| Commit history | 5 |
+| Criterion               | Points |
+| ----------------------- | -----: |
+| Three linked screens    |     20 |
+| Responsive behavior     |     25 |
+| Semantic, valid HTML    |     20 |
+| Checkable design system |     10 |
+| Brief and rules file    |     10 |
+| AI log                  |     10 |
+| Commit history          |      5 |
 
 ## 11. PA#3 - React front end, contract, and mock
 
@@ -396,17 +396,17 @@ Build the complete C1-C11 front end in React against a written API contract and 
 
 ### Rubric summary
 
-| Criterion | Points |
-|---|---:|
-| Complete React main flow | 25 |
-| Routing, sign-in, and shared state | 10 |
-| API data: loading, errors, and empty states | 10 |
-| Forms | 10 |
-| Contract and mock | 15 |
-| Responsive, semantic, valid | 5 |
-| Brief and rules file | 10 |
-| AI log | 10 |
-| Commit history | 5 |
+| Criterion                                   | Points |
+| ------------------------------------------- | -----: |
+| Complete React main flow                    |     25 |
+| Routing, sign-in, and shared state          |     10 |
+| API data: loading, errors, and empty states |     10 |
+| Forms                                       |     10 |
+| Contract and mock                           |     15 |
+| Responsive, semantic, valid                 |      5 |
+| Brief and rules file                        |     10 |
+| AI log                                      |     10 |
+| Commit history                              |      5 |
 
 ### Official materials
 
@@ -436,26 +436,26 @@ Replace the PA#3 mock with a real Express API implementing the same contract, pe
 
 ### Server rules R1-R8
 
-| ID | Rule |
-|---|---|
-| R1 | A campaign publishes only when complete and its dates/quotas are valid |
-| R2 | An application is validated before storage |
-| R3 | One application per position per Applicant; other positions remain allowed |
-| R4 | A screening decision and note affect one application only |
-| R5 | Draft scheduling follows qualification, availability, room, duration, and Shortlisted-only rules |
-| R6 | Every manual schedule edit is revalidated for Applicant, Interviewer, and room conflicts |
-| R7 | Confirmation has strict conditions; confirmed records cannot change |
-| R8 | Only assigned Interviewers assess once after confirmation; results are per application |
+| ID  | Rule                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------ |
+| R1  | A campaign publishes only when complete and its dates/quotas are valid                           |
+| R2  | An application is validated before storage                                                       |
+| R3  | One application per position per Applicant; other positions remain allowed                       |
+| R4  | A screening decision and note affect one application only                                        |
+| R5  | Draft scheduling follows qualification, availability, room, duration, and Shortlisted-only rules |
+| R6  | Every manual schedule edit is revalidated for Applicant, Interviewer, and room conflicts         |
+| R7  | Confirmation has strict conditions; confirmed records cannot change                              |
+| R8  | Only assigned Interviewers assess once after confirmation; results are per application           |
 
 ### Security checks S1-S5
 
-| ID | Required protection |
-|---|---|
-| S1 | Parameterized queries and allow-listed sort/filter fields prevent injection |
-| S2 | No real secret in code or Git; startup fails without `JWT_SECRET` |
-| S3 | No unrestricted CORS or reflection of an attacker origin |
-| S4 | Authentication, role, ownership, CV access, and note secrecy are enforced by the API |
-| S5 | Upload size, PDF signature, generated filename, storage path, and served content type are enforced |
+| ID  | Required protection                                                                                |
+| --- | -------------------------------------------------------------------------------------------------- |
+| S1  | Parameterized queries and allow-listed sort/filter fields prevent injection                        |
+| S2  | No real secret in code or Git; startup fails without `JWT_SECRET`                                  |
+| S3  | No unrestricted CORS or reflection of an attacker origin                                           |
+| S4  | Authentication, role, ownership, CV access, and note secrecy are enforced by the API               |
+| S5  | Upload size, PDF signature, generated filename, storage path, and served content type are enforced |
 
 ### Deliverables
 
@@ -468,18 +468,18 @@ Replace the PA#3 mock with a real Express API implementing the same contract, pe
 
 ### Rubric
 
-| Criterion | Points |
-|---|---:|
-| Contract served | 15 |
-| Rules R1-R8 | 15 |
-| Whole flow on the real API | 10 |
-| Structure, database, and seed | 5 |
-| Sign-in, JWT, and roles | 10 |
-| Security flaws S1-S5 | 15 |
-| Tests | 10 |
-| Brief and rules file | 5 |
-| AI log | 10 |
-| Commit history | 5 |
+| Criterion                     | Points |
+| ----------------------------- | -----: |
+| Contract served               |     15 |
+| Rules R1-R8                   |     15 |
+| Whole flow on the real API    |     10 |
+| Structure, database, and seed |      5 |
+| Sign-in, JWT, and roles       |     10 |
+| Security flaws S1-S5          |     15 |
+| Tests                         |     10 |
+| Brief and rules file          |      5 |
+| AI log                        |     10 |
+| Commit history                |      5 |
 
 ## 13. PA#5 - Harness and AI dossier
 
@@ -522,14 +522,14 @@ Submit the final build and evidence that the project was developed inside a work
 
 ### Rubric
 
-| Criterion | Points |
-|---|---:|
-| Rules file and its evolution | 15 |
-| Gates that run and can fail | 25 |
-| Self-review incidents | 25 |
-| Whole-project AI log | 20 |
-| Human gates | 10 |
-| Harness commit history | 5 |
+| Criterion                    | Points |
+| ---------------------------- | -----: |
+| Rules file and its evolution |     15 |
+| Gates that run and can fail  |     25 |
+| Self-review incidents        |     25 |
+| Whole-project AI log         |     20 |
+| Human gates                  |     10 |
+| Harness commit history       |      5 |
 
 ## 14. PA#6 - Final demo and individual oral
 
@@ -567,14 +567,14 @@ Bring:
 
 ### Build score shared by the team
 
-| Criterion | Points |
-|---|---:|
-| B1 - F1-F11 through the real back end | 22 |
-| B2 - Persistent real data and visible API requests | 4 |
-| B3 - Two server-rule failure cases | 6 |
-| B4 - Role or ownership refusal | 4 |
-| B5 - Beyond-the-brief feature | 4 |
-| Total | 40 |
+| Criterion                                          | Points |
+| -------------------------------------------------- | -----: |
+| B1 - F1-F11 through the real back end              |     22 |
+| B2 - Persistent real data and visible API requests |      4 |
+| B3 - Two server-rule failure cases                 |      6 |
+| B4 - Role or ownership refusal                     |      4 |
+| B5 - Beyond-the-brief feature                      |      4 |
+| Total                                              |     40 |
 
 ### Individual oral
 

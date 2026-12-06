@@ -5,9 +5,14 @@ import { executiveRoutes } from './routes.js';
 
 function useExecutiveCampaignId(enabled) {
   const match = useMatch('/executive/campaigns/:campaignId/*');
-  const routeId = match?.params.campaignId && match.params.campaignId !== 'new' ? match.params.campaignId : null;
+  const routeId =
+    match?.params.campaignId && match.params.campaignId !== 'new'
+      ? match.params.campaignId
+      : null;
   // The public collection names the current campaign when the URL has no campaign context.
-  const { data } = useApiResource(enabled && !routeId ? '/api/campaigns' : null);
+  const { data } = useApiResource(
+    enabled && !routeId ? '/api/campaigns' : null,
+  );
   return routeId ?? data?.campaigns?.[0]?.id ?? null;
 }
 
@@ -26,8 +31,15 @@ function navLinksFor(role, campaignId) {
     const links = [{ to: '/executive', label: 'Tổng quan', end: true }];
     if (campaignId) {
       links.push(
-        { to: executiveRoutes.campaign(campaignId), label: 'Chiến dịch', end: true },
-        { to: executiveRoutes.interviewSetup(campaignId), label: 'Thiết lập phỏng vấn' },
+        {
+          to: executiveRoutes.campaign(campaignId),
+          label: 'Chiến dịch',
+          end: true,
+        },
+        {
+          to: executiveRoutes.interviewSetup(campaignId),
+          label: 'Thiết lập phỏng vấn',
+        },
         { to: executiveRoutes.review(campaignId), label: 'Duyệt đơn' },
         { to: executiveRoutes.schedule(campaignId), label: 'Xếp lịch' },
         { to: executiveRoutes.results(campaignId), label: 'Kết quả' },
@@ -52,7 +64,10 @@ export function AppLayout() {
   const navigate = useNavigate();
   const role = status === 'signedIn' ? user?.role : null;
   const campaignId = useExecutiveCampaignId(role === 'Executive');
-  const links = status === 'checking' ? [{ to: '/', label: 'Chiến dịch', end: true }] : navLinksFor(role, campaignId);
+  const links =
+    status === 'checking'
+      ? [{ to: '/', label: 'Chiến dịch', end: true }]
+      : navLinksFor(role, campaignId);
 
   async function handleSignOut() {
     // Leave the protected page first so route protection does not redirect to sign-in.
@@ -88,9 +103,15 @@ export function AppLayout() {
             <div className="app-account">
               <p className="app-account__name">
                 <span>{user.name}</span>
-                <span className="app-account__role">{ROLE_LABELS[role] ?? role}</span>
+                <span className="app-account__role">
+                  {ROLE_LABELS[role] ?? role}
+                </span>
               </p>
-              <button type="button" className="app-button app-button--secondary" onClick={handleSignOut}>
+              <button
+                type="button"
+                className="app-button app-button--secondary"
+                onClick={handleSignOut}
+              >
                 Đăng xuất
               </button>
             </div>

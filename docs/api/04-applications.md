@@ -1,6 +1,6 @@
 # Applications — C5, C6 and C7
 
-Owner: Tạ Đức Dũng. Status: initial resource contract, written before the mock handlers and React consumers. JSON unless stated. Unknown query parameters return 400 VALIDATION_FAILED with `query.<name>` field paths. Path IDs are non-empty strings; an ID outside the caller's visible set returns 404 APPLICATION_NOT_FOUND or CAMPAIGN_NOT_FOUND.
+Owner: Tạ Đức Dũng. Status: PA#4 contract before Express implementation. The PA#3 mock still returns 200 for a duplicate. JSON unless stated. Unknown query parameters return 400 VALIDATION_FAILED with `query.<name>` field paths. Path IDs are non-empty strings; an ID outside the caller's visible set returns 404 APPLICATION_NOT_FOUND or CAMPAIGN_NOT_FOUND.
 
 ## Shared models
 
@@ -20,22 +20,22 @@ Owner: Tạ Đức Dũng. Status: initial resource contract, written before the 
 
 Applicant only. Request `multipart/form-data`:
 
-| Field | Rule |
-| --- | --- |
-| positionId | Required; a position of this campaign. |
-| studentId | Required; exactly 8 digits. |
-| major | Required; 1–100 characters after trimming. |
-| year | Required; integer 1–6. |
-| phone | Required; 10 digits starting with 0. |
-| experience | Optional; at most 1000 characters. |
-| skills | Optional; at most 500 characters. |
-| statement | Required; 1–300 words (words are whitespace-separated). |
+| Field               | Rule                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| positionId          | Required; a position of this campaign.                                                         |
+| studentId           | Required; exactly 8 digits.                                                                    |
+| major               | Required; 1–100 characters after trimming.                                                     |
+| year                | Required; integer 1–6.                                                                         |
+| phone               | Required; 10 digits starting with 0.                                                           |
+| experience          | Optional; at most 1000 characters.                                                             |
+| skills              | Optional; at most 500 characters.                                                              |
+| statement           | Required; 1–300 words (words are whitespace-separated).                                        |
 | availabilitySlotIds | Required, repeated field; at least one unique ID from the campaign's `availabilitySlots` (C1). |
-| cv | Required file; starts with the `%PDF-` signature and is at most 5 MB (5,242,880 bytes). |
+| cv                  | Required file; starts with the `%PDF-` signature and is at most 5 MB (5,242,880 bytes).        |
 
-Processing order: authenticate (401) and require the Applicant role (403); find a Published campaign (404 CAMPAIGN_NOT_FOUND). If `positionId` names a position for which the signed-in applicant already has an application, return **200** with that existing `ApplicantApplication`; nothing is written, even when the campaign has closed. Otherwise the campaign must be accepting applications: campaign-local date within `opensOn`…`closesOn` inclusive and the schedule not Confirmed, else **409 CAMPAIGN_CLOSED**. Then validate every field and return **400 VALIDATION_FAILED** with one message per failing field (`positionId`, `studentId`, `major`, `year`, `phone`, `experience`, `skills`, `statement`, `availabilitySlotIds`, `cv`). A valid submission creates the next sequential ID (`A06`, `A07`, …) with status `Submitted` and returns **201** `{ application: ApplicantApplication }`. A second position in the same campaign creates a separate application. A refused submission writes nothing; the UI keeps every entered value except the file input.
+Processing order: authenticate (401) and require the Applicant role (403); find a Published campaign (404 CAMPAIGN_NOT_FOUND). If `positionId` names a position for which the signed-in applicant already has an application, return **409 APPLICATION_ALREADY_EXISTS** with the existing ID as the only item in error.applicationIds and empty fieldErrors. This also applies after intake closes. The client can fetch the existing application through C6. No record or CV is stored. Otherwise the campaign must be accepting applications: campaign-local date within `opensOn`…`closesOn` inclusive and the schedule not Confirmed, else **409 CAMPAIGN_CLOSED**. Then validate every field and return **400 VALIDATION_FAILED** with one message per failing field (`positionId`, `studentId`, `major`, `year`, `phone`, `experience`, `skills`, `statement`, `availabilitySlotIds`, `cv`). A valid submission creates the next sequential ID (`A06`, `A07`, …) with status `Submitted` and returns **201** `{ application: ApplicantApplication }`. A second position in the same campaign creates a separate application. A refused submission writes nothing; the UI keeps every entered value except the file input.
 
-The campaign-local date is `MOCK_DATE` (default 2026-11-06) in Asia/Ho_Chi_Minh. For deterministic examples only, the mock honours the request header `X-ClubFlow-Mock-Date: YYYY-MM-DD` on this endpoint; it affects that request alone and is never sent by the React client or implemented by PA#4. `submittedAt` uses that date with the current local time.
+Express uses APP_TODAY in Asia/Ho_Chi_Minh for intake decisions. The PA#3 mock uses MOCK_DATE and its mock-only request date override. Express and the React client do not use the override. The server assigns submittedAt.
 
 ## GET /api/me/applications — C6 list
 
@@ -49,14 +49,14 @@ Applicant only. Returns 200 `{ application: ApplicantApplication }` for the call
 
 Executive only. Query parameters, all optional:
 
-| Parameter | Rule |
-| --- | --- |
-| search | At most 100 characters. Case- and diacritic-insensitive substring of the applicant name or application ID. |
-| status | `Submitted`, `Shortlisted` or `Rejected`. |
-| positionId | A position of this campaign. |
-| sort | `submittedAt` (default), `-submittedAt`, `applicantName`, `-applicantName`. Ties break by ascending ID. |
-| page | Integer ≥ 1, default 1. A page past the end returns an empty list. |
-| pageSize | Integer 1–50, default 10. |
+| Parameter  | Rule                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| search     | At most 100 characters. Case- and diacritic-insensitive substring of the applicant name or application ID. |
+| status     | `Submitted`, `Shortlisted` or `Rejected`.                                                                  |
+| positionId | A position of this campaign.                                                                               |
+| sort       | `submittedAt` (default), `-submittedAt`, `applicantName`, `-applicantName`. Ties break by ascending ID.    |
+| page       | Integer ≥ 1, default 1. A page past the end returns an empty list.                                         |
+| pageSize   | Integer 1–50, default 10.                                                                                  |
 
 Invalid values return 400 with `query.<name>` paths. Returns 200 `{ applications: ExecutiveApplicationRow[], statistics, pagination }`. `statistics` covers the whole campaign, not the filtered page: `{ totalApplications, applicants, submitted, shortlisted, rejected }` where `applicants` counts distinct applicants. `pagination` is `{ page, pageSize, totalItems, totalPages }` for the filtered list. In empty mode the lists are `[]` and every count is 0.
 
@@ -74,25 +74,26 @@ Executive only. Request with at least one of `status: "Shortlisted" | "Rejected"
 
 ## GET /api/applications/:applicationId/cv — CV file
 
-Executive for any application; Interviewer only for an application assigned to them in a Confirmed schedule. Returns 200 `Content-Type: application/pdf` and `Content-Disposition: inline; filename="<cvFilename>"`. Seeded applications serve a generated demo PDF; uploaded CVs return the uploaded bytes. Applicants and unassigned interviewers get 404 APPLICATION_NOT_FOUND (403 for the Applicant role). Errors use JSON.
+Executive for any application; Interviewer only for an application assigned to them in a Confirmed schedule. Returns 200 `Content-Type: application/pdf` and `Content-Disposition: inline; filename="<cvFilename>"`. Seeded applications serve a generated demo PDF; uploaded CVs return the uploaded bytes. Applicants receive 403 FORBIDDEN. Unassigned interviewers receive 404 APPLICATION_NOT_FOUND. Errors use JSON.
 
 ## Errors and mock modes
 
-| Status | Code | When |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON/multipart, unknown properties or query parameters, field rules above. |
-| 401 | UNAUTHENTICATED | Missing or invalid Bearer token. |
-| 403 | FORBIDDEN | Authenticated with the wrong role for the endpoint. |
-| 404 | CAMPAIGN_NOT_FOUND / APPLICATION_NOT_FOUND | Unknown or not visible to the caller. |
-| 409 | CAMPAIGN_CLOSED | New submission outside the application period or after confirmation. |
-| 409 | CAMPAIGN_LOCKED | Screening write after the schedule is Confirmed. |
-| 500 | MOCK_UNAVAILABLE | Simulated error mode; nothing is written. |
+| Status | Code                                       | When                                                                               |
+| ------ | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED                          | Invalid JSON/multipart, unknown properties or query parameters, field rules above. |
+| 401    | UNAUTHENTICATED                            | Missing or invalid Bearer token.                                                   |
+| 403    | FORBIDDEN                                  | Authenticated with the wrong role for the endpoint.                                |
+| 404    | CAMPAIGN_NOT_FOUND / APPLICATION_NOT_FOUND | Unknown or not visible to the caller.                                              |
+| 409    | APPLICATION_ALREADY_EXISTS                 | The Applicant already has an application for this position.                        |
+| 409    | CAMPAIGN_CLOSED                            | New submission outside the application period or after confirmation.               |
+| 409    | CAMPAIGN_LOCKED                            | Screening write after the schedule is Confirmed.                                   |
+| 500    | MOCK_UNAVAILABLE                           | Simulated error mode; nothing is written.                                          |
 
 All errors use the README envelope. Normal/slow return the same schemas after about 150 ms / 2 s. Empty mode replaces every response array with `[]` (including `availabilitySlotIds` and `otherApplicationIds`) and reports zero statistics and pagination counts; writes still use real data.
 
 ## Executable examples
 
-Run after 01–03 on the same fresh normal-mode mock. This file adds exactly one application (A06, studentA for Thiết kế Trải nghiệm) and rejects it, so 05 sees six reviewed applications with A01–A04 Shortlisted and A05/A06 Rejected. The multipart examples are `sh` blocks with one `curl` command; the checker supplies a generated PDF for `cv=@cv.pdf`.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). Use fall-2026 for closed-intake cases and seeded reads. Create a separate open campaign here for two submissions, validation and screening. The multipart requests use the checker’s generated PDF fixture.
 
 ### GET /api/me/applications
 
@@ -200,10 +201,131 @@ Content-Type: application/json
 
 ### POST /api/campaigns/:campaignId/applications
 
-Applying again for the same position reopens the existing application, even though the campaign has closed:
+A duplicate returns the existing application ID even after the intake closes. The client can open A01 through C6.
 
 ```sh
-curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:studentA}}" -F "positionId=pos-content" -F "studentId=24127101" -F "major=Báo chí và Truyền thông" -F "year=2" -F "phone=0901234567" -F "statement=Em muốn tiếp tục ứng tuyển vị trí nội dung." -F "availabilitySlotIds=slot-1" -F "cv=@cv.pdf;type=application/pdf"
+curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:studentA}}" -F "positionId=pos-content" -F "studentId=24127101" -F "major=Báo chí và Truyền thông" -F "year=2" -F "phone=0901234567" -F "statement=Em muốn tiếp tục ứng tuyển vị trí nội dung." -F "availabilitySlotIds=slot-1" -F "cv=@{{file:cv.pdf:1KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "APPLICATION_ALREADY_EXISTS",
+    "message": "You already applied for this position.",
+    "fieldErrors": {},
+    "applicationIds": [
+      "A01"
+    ]
+  }
+}
+```
+
+### Prepare an open campaign
+
+Create, configure and publish a separate campaign with two positions and an intake that includes APP_TODAY.
+
+```http
+POST /api/executive/campaigns HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "id": "contract-open",
+  "name": "Contract example campaign",
+  "hostClub": "CLB Công nghệ và Sáng tạo",
+  "description": "Recruitment example for contract verification.",
+  "instructions": "Select a position and submit a PDF CV.",
+  "opensOn": "2026-11-06",
+  "closesOn": "2026-11-12",
+  "departments": [
+    {
+      "id": "contract-content",
+      "name": "Content",
+      "positions": [
+        {
+          "id": "pos-design",
+          "title": "Thiết kế Trải nghiệm",
+          "quota": 1,
+          "description": "Write club news.",
+          "requirements": "Clear writing and teamwork."
+        },
+        {
+          "id": "contract-writer",
+          "title": "Writer",
+          "quota": 1,
+          "description": "Write club news.",
+          "requirements": "Clear writing and teamwork."
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-open",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Draft",
+    "opensOn": "2026-11-06",
+    "closesOn": "2026-11-12",
+    "interviewDate": null,
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": null,
+    "durationMinutes": 20,
+    "availabilitySlots": [],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "pos-design",
+            "title": "Thiết kế Trải nghiệm",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          },
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```http
+PUT /api/executive/campaigns/contract-open/interview-setup HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "interviewDate": "2026-11-16",
+  "interviewWindow": {
+    "start": "09:00",
+    "end": "09:20"
+  },
+  "durationMinutes": 20,
+  "roomIds": [],
+  "interviewers": []
+}
 ```
 
 ```http
@@ -211,39 +333,145 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-  "application": {
-    "id": "A01",
-    "campaignId": "fall-2026",
-    "campaignName": "Tuyển thành viên CLB Công nghệ Mùa Thu 2026",
-    "positionId": "pos-content",
-    "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
-    "submittedAt": "2026-10-22T19:10:00+07:00",
-    "status": "Shortlisted",
-    "interview": null,
-    "result": null,
-    "student": {
-      "name": "Nguyễn Thị Minh Anh",
-      "studentId": "24127101",
-      "major": "Báo chí và Truyền thông",
-      "year": 2,
-      "phone": "0901234567"
+  "interviewSetup": {
+    "campaignId": "contract-open",
+    "interviewDate": "2026-11-16",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "09:20"
     },
-    "experience": "Biên tập viên fanpage khoa trong 1 năm; viết 12 bài giới thiệu dự án sinh viên.",
-    "skills": "Viết bài, phỏng vấn nhân vật, Canva, quay dựng video ngắn.",
-    "statement": "Em muốn kể lại câu chuyện của các bạn làm dự án công nghệ để nhiều sinh viên năm nhất dám tham gia hơn. Em có thể dành 5 giờ mỗi tuần và quen làm việc theo hạn đăng bài.",
-    "availabilitySlotIds": [
-      "slot-1",
-      "slot-2"
+    "durationMinutes": 20,
+    "roomIds": [],
+    "interviewers": [
+      {
+        "id": "interviewer-1",
+        "name": "Đặng Thu Hà",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-2",
+        "name": "Võ Quốc Khánh",
+        "positionIds": [],
+        "availability": []
+      },
+      {
+        "id": "interviewer-3",
+        "name": "Bùi Mai Linh",
+        "positionIds": [],
+        "availability": []
+      }
     ],
-    "cvFilename": "cv-nguyen-thi-minh-anh.pdf"
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Lab 1",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-2",
+        "name": "Lab 2",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-3",
+        "name": "Lab 3",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "positions": [
+      {
+        "id": "pos-design",
+        "title": "Thiết kế Trải nghiệm"
+      },
+      {
+        "id": "contract-writer",
+        "title": "Writer"
+      }
+    ]
   }
 }
 ```
 
-A second position creates a separate application while the campaign is open (mock-only date header):
+```http
+POST /api/executive/campaigns/contract-open/publish HTTP/1.1
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaign": {
+    "id": "contract-open",
+    "name": "Contract example campaign",
+    "hostClub": "CLB Công nghệ và Sáng tạo",
+    "description": "Recruitment example for contract verification.",
+    "instructions": "Select a position and submit a PDF CV.",
+    "status": "Published",
+    "opensOn": "2026-11-06",
+    "closesOn": "2026-11-12",
+    "interviewDate": "2026-11-16",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "09:20"
+    },
+    "durationMinutes": 20,
+    "availabilitySlots": [
+      {
+        "id": "slot-1",
+        "start": "09:00",
+        "end": "09:20"
+      }
+    ],
+    "roomIds": [],
+    "departments": [
+      {
+        "id": "contract-content",
+        "name": "Content",
+        "positions": [
+          {
+            "id": "pos-design",
+            "title": "Thiết kế Trải nghiệm",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          },
+          {
+            "id": "contract-writer",
+            "title": "Writer",
+            "quota": 1,
+            "description": "Write club news.",
+            "requirements": "Clear writing and teamwork."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Student A applies to the design position.
 
 ```sh
-curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:studentA}}" -H "X-ClubFlow-Mock-Date: 2026-10-25" -F "positionId=pos-design" -F "studentId=24127101" -F "major=Báo chí và Truyền thông" -F "year=2" -F "phone=0901234567" -F "experience=Thiết kế ảnh bìa cho fanpage khoa." -F "skills=Canva, Figma cơ bản." -F "statement=Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ." -F "availabilitySlotIds=slot-3" -F "availabilitySlotIds=slot-4" -F "cv=@cv.pdf;type=application/pdf"
+curl -X POST "http://localhost:3001/api/campaigns/contract-open/applications" -H "Authorization: Bearer {{token:studentA}}" -F "positionId=pos-design" -F "studentId=24127101" -F "major=Báo chí và Truyền thông" -F "year=2" -F "phone=0901234567" -F "experience=Thiết kế ảnh bìa cho fanpage khoa." -F "skills=Canva, Figma cơ bản." -F "statement=Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ." -F "availabilitySlotIds=slot-1" -F "cv=@{{file:cv.pdf:1KB}};type=application/pdf"
 ```
 
 ```http
@@ -253,11 +481,11 @@ Content-Type: application/json
 {
   "application": {
     "id": "A06",
-    "campaignId": "fall-2026",
-    "campaignName": "Tuyển thành viên CLB Công nghệ Mùa Thu 2026",
+    "campaignId": "contract-open",
+    "campaignName": "Contract example campaign",
     "positionId": "pos-design",
     "positionTitle": "Thiết kế Trải nghiệm",
-    "submittedAt": "2026-10-25T10:00:00+07:00",
+    "submittedAt": "…",
     "status": "Submitted",
     "interview": null,
     "result": null,
@@ -272,8 +500,46 @@ Content-Type: application/json
     "skills": "Canva, Figma cơ bản.",
     "statement": "Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ.",
     "availabilitySlotIds": [
-      "slot-3",
-      "slot-4"
+      "slot-1"
+    ],
+    "cvFilename": "cv.pdf"
+  }
+}
+```
+
+Student A applies for another position in the same campaign and receives a separate application.
+
+```sh
+curl -X POST "http://localhost:3001/api/campaigns/contract-open/applications" -H "Authorization: Bearer {{token:studentA}}" -F "positionId=contract-writer" -F "studentId=24127101" -F "major=Báo chí và Truyền thông" -F "year=2" -F "phone=0901234567" -F "experience=Thiết kế ảnh bìa cho fanpage khoa." -F "skills=Canva, Figma cơ bản." -F "statement=Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ." -F "availabilitySlotIds=slot-1" -F "cv=@{{file:cv.pdf:1KB}};type=application/pdf"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "application": {
+    "id": "A07",
+    "campaignId": "contract-open",
+    "campaignName": "Contract example campaign",
+    "positionId": "contract-writer",
+    "positionTitle": "Writer",
+    "submittedAt": "…",
+    "status": "Submitted",
+    "interview": null,
+    "result": null,
+    "student": {
+      "name": "Nguyễn Thị Minh Anh",
+      "studentId": "24127101",
+      "major": "Báo chí và Truyền thông",
+      "year": 2,
+      "phone": "0901234567"
+    },
+    "experience": "Thiết kế ảnh bìa cho fanpage khoa.",
+    "skills": "Canva, Figma cơ bản.",
+    "statement": "Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ.",
+    "availabilitySlotIds": [
+      "slot-1"
     ],
     "cvFilename": "cv.pdf"
   }
@@ -283,7 +549,7 @@ Content-Type: application/json
 Invalid fields while the campaign is open create nothing:
 
 ```sh
-curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:applicant-2}}" -H "X-ClubFlow-Mock-Date: 2026-10-25" -F "positionId=pos-communications" -F "studentId=23127215" -F "major=Thiết kế Đồ họa" -F "year=9" -F "phone=0912345678" -F "statement=" -F "cv=@cv.pdf;type=application/pdf"
+curl -X POST "http://localhost:3001/api/campaigns/contract-open/applications" -H "Authorization: Bearer {{token:studentB}}" -F "positionId=contract-writer" -F "studentId=23127215" -F "major=Thiết kế Đồ họa" -F "year=9" -F "phone=0912345678" -F "statement=" -F "cv=@{{file:cv.pdf:1KB}};type=application/pdf"
 ```
 
 ```http
@@ -307,7 +573,7 @@ Content-Type: application/json
 A new position after the closing date is refused; the UI keeps the entered values:
 
 ```sh
-curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:applicant-2}}" -F "positionId=pos-content" -F "studentId=23127215" -F "major=Thiết kế Đồ họa" -F "year=3" -F "phone=0912345678" -F "statement=Mình muốn viết bài giới thiệu các dự án thiết kế của câu lạc bộ." -F "availabilitySlotIds=slot-2" -F "cv=@cv.pdf;type=application/pdf"
+curl -X POST "http://localhost:3001/api/campaigns/fall-2026/applications" -H "Authorization: Bearer {{token:studentB}}" -F "positionId=pos-content" -F "studentId=23127215" -F "major=Thiết kế Đồ họa" -F "year=3" -F "phone=0912345678" -F "statement=Mình muốn viết bài giới thiệu các dự án thiết kế của câu lạc bộ." -F "availabilitySlotIds=slot-2" -F "cv=@{{file:cv.pdf:1KB}};type=application/pdf"
 ```
 
 ```http
@@ -341,16 +607,6 @@ Content-Type: application/json
 {
   "applications": [
     {
-      "id": "A06",
-      "applicantId": "applicant-1",
-      "applicantName": "Nguyễn Thị Minh Anh",
-      "positionId": "pos-design",
-      "positionTitle": "Thiết kế Trải nghiệm",
-      "submittedAt": "2026-10-25T10:00:00+07:00",
-      "status": "Submitted",
-      "result": null
-    },
-    {
       "id": "A02",
       "applicantId": "applicant-1",
       "applicantName": "Nguyễn Thị Minh Anh",
@@ -359,20 +615,30 @@ Content-Type: application/json
       "submittedAt": "2026-10-23T20:30:00+07:00",
       "status": "Shortlisted",
       "result": null
+    },
+    {
+      "id": "A01",
+      "applicantId": "applicant-1",
+      "applicantName": "Nguyễn Thị Minh Anh",
+      "positionId": "pos-content",
+      "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
+      "submittedAt": "2026-10-22T19:10:00+07:00",
+      "status": "Shortlisted",
+      "result": null
     }
   ],
   "statistics": {
-    "totalApplications": 6,
+    "totalApplications": 5,
     "applicants": 4,
-    "submitted": 1,
+    "submitted": 0,
     "shortlisted": 4,
     "rejected": 1
   },
   "pagination": {
     "page": 1,
     "pageSize": 2,
-    "totalItems": 3,
-    "totalPages": 2
+    "totalItems": 2,
+    "totalPages": 1
   }
 }
 ```
@@ -438,7 +704,7 @@ Content-Type: application/json
 {
   "application": {
     "id": "A06",
-    "campaignId": "fall-2026",
+    "campaignId": "contract-open",
     "applicantId": "applicant-1",
     "student": {
       "name": "Nguyễn Thị Minh Anh",
@@ -449,11 +715,10 @@ Content-Type: application/json
     },
     "positionId": "pos-design",
     "positionTitle": "Thiết kế Trải nghiệm",
-    "submittedAt": "2026-10-25T10:00:00+07:00",
+    "submittedAt": "…",
     "status": "Submitted",
     "availabilitySlotIds": [
-      "slot-3",
-      "slot-4"
+      "slot-1"
     ],
     "cvFilename": "cv.pdf",
     "experience": "Thiết kế ảnh bìa cho fanpage khoa.",
@@ -461,8 +726,7 @@ Content-Type: application/json
     "statement": "Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ.",
     "internalNote": "",
     "otherApplicationIds": [
-      "A01",
-      "A02"
+      "A07"
     ],
     "assessment": null,
     "result": null
@@ -472,7 +736,7 @@ Content-Type: application/json
 
 ### PATCH /api/executive/applications/:applicationId
 
-Reject A06 only; A01 and A02 by the same student stay Shortlisted:
+Reject A06 only. A07, the same student’s other application in this campaign, stays Submitted.
 
 ```http
 PATCH /api/executive/applications/A06 HTTP/1.1
@@ -481,7 +745,7 @@ Content-Type: application/json
 
 {
   "status": "Rejected",
-  "internalNote": "Chưa có sản phẩm thiết kế mẫu; xét độc lập với A01 và A02."
+  "internalNote": "Chưa có sản phẩm thiết kế mẫu."
 }
 ```
 
@@ -492,7 +756,7 @@ Content-Type: application/json
 {
   "application": {
     "id": "A06",
-    "campaignId": "fall-2026",
+    "campaignId": "contract-open",
     "applicantId": "applicant-1",
     "student": {
       "name": "Nguyễn Thị Minh Anh",
@@ -503,23 +767,61 @@ Content-Type: application/json
     },
     "positionId": "pos-design",
     "positionTitle": "Thiết kế Trải nghiệm",
-    "submittedAt": "2026-10-25T10:00:00+07:00",
+    "submittedAt": "…",
     "status": "Rejected",
     "availabilitySlotIds": [
-      "slot-3",
-      "slot-4"
+      "slot-1"
     ],
     "cvFilename": "cv.pdf",
     "experience": "Thiết kế ảnh bìa cho fanpage khoa.",
     "skills": "Canva, Figma cơ bản.",
     "statement": "Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ.",
-    "internalNote": "Chưa có sản phẩm thiết kế mẫu; xét độc lập với A01 và A02.",
+    "internalNote": "Chưa có sản phẩm thiết kế mẫu.",
     "otherApplicationIds": [
-      "A01",
-      "A02"
+      "A07"
     ],
     "assessment": null,
     "result": null
+  }
+}
+```
+
+Verify that the same applicant’s other application is still Submitted.
+
+```http
+GET /api/me/applications/A07 HTTP/1.1
+Authorization: Bearer {{token:studentA}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "application": {
+    "id": "A07",
+    "campaignId": "contract-open",
+    "campaignName": "Contract example campaign",
+    "positionId": "contract-writer",
+    "positionTitle": "Writer",
+    "submittedAt": "…",
+    "status": "Submitted",
+    "interview": null,
+    "result": null,
+    "student": {
+      "name": "Nguyễn Thị Minh Anh",
+      "studentId": "24127101",
+      "major": "Báo chí và Truyền thông",
+      "year": 2,
+      "phone": "0901234567"
+    },
+    "experience": "Thiết kế ảnh bìa cho fanpage khoa.",
+    "skills": "Canva, Figma cơ bản.",
+    "statement": "Em muốn thử sức thiết kế ấn phẩm cho các hoạt động của câu lạc bộ.",
+    "availabilitySlotIds": [
+      "slot-1"
+    ],
+    "cvFilename": "cv.pdf"
   }
 }
 ```
@@ -610,6 +912,7 @@ Content-Type: application/json
 
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C5/C6/C7 and CV contract before the mock handlers and UI: multipart application with per-application student information, reopen-on-duplicate, closed-campaign refusal, owner-scoped applicant views, Executive list statistics/filters/sort/pagination, CSV export, detail with internal note, per-application decisions, confirmation lock and assignment-scoped CV access. The checker scenario adds one Rejected application (A06) as 05 expects. |
+| 2026-12-04 | Start independently from a fresh seed, publish a separate open campaign through the API, and use studentB. Specify R3 as 409 with the existing ID, verify another position is allowed, and check that screening affects one application.                                                                                                                                                                                                                      |

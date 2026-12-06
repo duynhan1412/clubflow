@@ -93,7 +93,7 @@ Rejected: Marking the current conflicting draft Confirmed or adding a second tim
 
 Tool: Codex (file editing, static checks, attempted local browser capture).
 
-Asked for: Create the public campaign prototype in `index.html`.
+Asked for: create `index.html`.
 
 Kept: The three-screen order, one-campaign timeline (20 October to 5 November 2026; interviews on 10 November 2026), static HTML/CSS constraints, required-field guidance, and a relative link toward application review.
 
@@ -107,7 +107,7 @@ Checks: Confirmed one H1, seven visible labels for seven form controls, and the 
 
 Tool: Codex.
 
-Asked for: Create the interview scheduling prototype in `schedule.html`.
+Asked for: `tạo schedule.html` (create `schedule.html`).
 
 Kept: The same campaign, club, dates, positions, application IDs, and shortlisted applicants shown on the first two screens. A05 remains Rejected and is absent from scheduling.
 
@@ -147,7 +147,7 @@ Checks: The current repository has separate local commits for the brief, `index.
 ### 2026-11-09 — setting up the repository (Tạ Đức Dũng — 24127347)
 
 Tool: Claude Code (Claude Opus 5.5).
-Asked for: Connect the local project folder to the empty ClubFlow repository.
+Asked for: `setup cho toi` — connect a local folder to the empty `duynhan1412/clubflow` repository.
 Kept: The clone and the `README.md` commit `b91bc8f`, which Nhân later merged into his history.
 Changed: When Nhân's history arrived with `AGENTS.md`, the assistant dropped its own `CLAUDE.md` rules-file commit (kept only on the local branch `backup/dung-claude-md`) so the team has one rules file. Set the repository's `user.name` to Tạ Đức Dũng; the README commit still shows the machine's global name "Junta".
 Rejected: The assistant's plan to rewrite the first commit with `git push --force` so that it holds the rules file; the force push was blocked and the team history was kept as it is.
@@ -156,7 +156,7 @@ Checks: `git log --all --graph` after `git fetch` showed both histories joined a
 ### 2026-11-09 — planning Dũng's part
 
 Tool: Claude Code (`/ak:brainstorm`).
-Asked for: Brainstorm Dũng’s implementation using the assignment, rubric and team task screenshots.
+Asked for: `brainstorm đề bài này cho tôi`, with the assignment, rubric and team task screenshots.
 Kept: Static HTML with plain CSS custom properties; `<details>` for each application's CV and motivation so they open without JavaScript; a GET form for search/filter/sort documented as not wired; list and detail stacked on a phone and side by side at 1280 px.
 Changed: The assistant could not open the ClubFlow brief on Google Drive (sign-in required, HTTP 401); the screen features and *Fix these* list were then taken from the repository's `brief.md`.
 Rejected: Switching to React (no extra marks, plus a `dist/` folder to hand in).
@@ -165,7 +165,7 @@ Checks: None — planning only.
 ### 2026-11-09 — creating `styles.css` and `review.html`
 
 Tool: Claude Code.
-Asked for: Implement the review screen and shared styles after Nhân’s commit, following the project rules and brief.
+Asked for: `repo mới được bạn kia commit đó, xử lý đi` — make Dũng's files against `AGENTS.md` and `brief.md`.
 Kept: One stylesheet for all three pages using the classes Nhân's pages already use; spacing tokens `--space-1`…`--space-7` (4–48 px), breakpoints 48rem/80rem, `--tap` 44 px. `review.html` with the same campaign, dates, positions and A01–A04 people as Nhân's pages, a long-named applicant for A05 (Tôn Nữ Hoàng Phương Thảo Nguyên, Rejected), statistics 5/4/4/1, CV + motivation + internal note + Shortlist/Reject for every application, and a relative link to `schedule.html`. The top navigation wraps to full width at 360 px, which removes the nav item past the right edge that Nhân's earlier review noted.
 Changed: Replaced the hard-coded `4px` accent borders with `var(--space-1)` so the stylesheet stays on the scale.
 Rejected: A table for the application list (it would need a horizontal scroll wrapper at 360 px); cards were used instead.
@@ -812,3 +812,476 @@ Changed:
 Rejected: Claiming an official checker pass; claiming browser clicks for C3 publish, C5's 201 submission and C7 decisions, which were verified only through API examples.
 
 Checks: Browser re-check after the fixes: the draft save stays on `/executive/campaigns/verify-draft` with no dialog; setup save disabled when clean; breadcrumbs 44 px; a dirty C8 row plus a breadcrumb click raised the leave prompt and stayed. C4 → C8 → C9 through the UI: availability extended to 10:20, regenerate gave 4 Proposed, confirm made the schedule Confirmed (API read agreed). W3C Nu: 0 errors on 18 rendered screens. Fresh-mock replay: 85/85 exchanges matched. `npm run build` passed.
+
+## PA#4
+
+### 2026-12-02 - planning PA#4 and PA#5 (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Divide the PA#4 and PA#5 work by rubric criterion and publish the plan on GitHub.
+
+Kept: PA#3 feature ownership (Nhân C1/C3/C4/C8/C9, Dũng C2/C5–C7/C10/C11) and the contract → test → code order.
+
+Changed: Added `PA4-PA5-PLAN.md` on branch `pa4/plan`. It records how both milestones are marked, ownership of R1–R8, S1–S5 and the BACKEND and HARNESS sections, a schedule through 2026-12-07, working rules, incidents, human gates and risks. The PA#5 follow-up maps all six criteria to owners and evidence, including two incident-driven `AGENTS.md` rules, a red run for each gate and one `Tool: none` task per member.
+
+Rejected: The first plan given in chat, written from `REQUIREMENTS.md` before the rubrics were available: it assumed the contract examples run as one cumulative scenario and kept the mock-only date header, which the PA#4 marking run (fresh seed before each file, `APP_TODAY` in `.env.example`) rules out.
+
+Checks: Cross-checked the PA#5 criteria and points. The official checker passed 9 examples on a fresh PA#3 mock with the `Alias` column and 85/85 with `Name in examples` (34 value notes). Restored `FRONTEND.md` after the check. Compared the PA#2 log with submission commit `5548c61` and found four `Asked for` lines changed in `c45433e`. Searched all branch histories for `.env` files, password-bearing connection strings and JWT keys and found none.
+
+### 2026-12-02 - designing, setting up and reviewing the CI gates
+
+Tool: Codex (Classroom rubrics and checker, npm, Git and GitHub CLI).
+
+Asked for: Set up format and lint locally and review CI against the contracts and Nhân's tasks.
+
+Changed: Added root npm tooling, the lockfile, Prettier and ESLint configuration, and independent format and lint jobs on push and pull request. The source files provide the starting baseline. The proposed HTTP contract gate calls for resetting the database and upload directory for each PA#4 file and aggregating endpoint coverage because the Classroom checker omits the global assertion in per-file runs. Backend tests, PostgreSQL and contract replay were pending at the time of the review. The work stayed local without a commit or push.
+
+Checks:
+
+- Clean installation with `npm ci --ignore-scripts` passed. Format failed on 57 existing files and lint reported five unused variables or assignments. The new configuration files passed Prettier. In-memory checks confirmed that formatting preserves all 170 executable HTTP and shell blocks and that ESLint tracks JSX references and distinguishes browser and Node globals.
+- The Classroom checker found examples for all 29 endpoints. In the CI audit it passed 8/85 examples on a fresh normal-mode mock with the original demo table and 85/85 on a fresh mock with corrected column names in a temporary copy. The PA#3 examples share state across files, which must be addressed before running them independently for PA#4.
+- GitHub showed zero Actions runs and no branch protection or required status checks on `main`.
+
+- 2026-12-03 follow-up requested a fresh check of repository files. On `codex/pa4-ci` with Node.js 24.22.3, `npm run format:check` flagged 57 files and `npm run lint` reported five errors across four files, with zero warnings. Both commands exited with code 1. Only the prompt and work logs were updated.
+- The next request asked to fix Prettier formatting. Applied the existing configuration to the 57 flagged files. `mock/routes/schedules.mjs` needed a second pass. The final `npm run format:check` and `git diff --check` passed. All 170 executable blocks across the nine API Markdown files match the pre-format versions. ESLint still reports the same five errors.
+- The user requested a push of the formatting work. The current branch tracks `origin/codex/pa4-ci`.
+- The user asked for an explanation of each lint error and for CI to pass on push. Both GitHub Actions runs for `4c6f0b9` passed formatting and failed lint. Removed three unused assignments and one unused catalogue, and omitted the application ID from the fresh assessment view returned by the Executive detail handler without changing the response shape. Both local CI commands passed, and a direct handler check verified the Executive assessment fields and the shared view's application ID.
+
+### 2026-12-03 - synchronizing the prompt log
+
+Tool: Codex.
+
+Asked for: Record prompts in chronological order and group related AI-log entries by task.
+
+Changed: Copied nine PA#4 and PA#5 prompts into `brief.md` in their recorded order. Moved two existing PA#3 review prompts to match the order in this log and placed the PA#3 handoff after the prompt history. Consolidated the active PA#4 log into the planning, CI and prompt-log tasks.
+
+Checks: Verified the prompts against their sources, checked the chronological order, and preserved the PA#2 and PA#3 log, PA#3 prompt text and handoff. `git diff --check` passed.
+
+### 2026-12-03 - updating the PA#4 rules and self-assessment
+
+Tool: Codex.
+
+Asked for: Update the project rules and self-assessment for PA#4.
+
+Changed: Updated `AGENTS.md` for the Express and PostgreSQL stack, documented the contract-first and test-first sequence, and recorded the PA#4 verification and submission requirements. Replaced the PA#3 self-assessment with a provisional PA#4 score for the current branch, with evidence and unfinished work for all ten criteria.
+
+Rejected: Carrying the PA#3 score or mock-replay evidence over to the real API criteria. The branch has no `server/`, HTTP tests or `BACKEND.md`.
+
+Checks: Compared the rules and all ten assessment weights with the official rubric and report template. Reviewed `git diff -- server/test docs/api` and found no changes there.
+
+### 2026-12-03 - reviewing and documenting the PA#4 backend design
+
+Tool: Codex.
+
+Asked for: `đọc tài liệu, api contract, đề xuất schema, migration và seed, không sửa, viết code, commit`; follow-up requests asked for the ER diagram, columns, keys, indexes, table purposes and document locations. The final request was `cập nhật các tài liệu này`. The [brief](brief.md#2026-12-03--backend-architecture-and-database-documentation) records all five prompts verbatim.
+
+Changed: After the documentation request, added `BACKEND.md`, `docs/ARCHITECTURE.md` and `docs/DATABASE.md`. The documents capture the planned marking process, module boundaries, the 18-table PostgreSQL proposal, two ER diagrams, keys and indexes, and the migration and seed strategy. The earlier design review was read-only.
+
+Checks: `npm run format:check` and `npm run lint` passed. Static checks verified 15 local links, all 18 ER diagram entities against the schema tables, the 13 rubric check rows, the demo-account header, and the A01 note against the mock seed. `git diff --check` passed and `git diff -- server/test docs/api` showed no changes. Express, database, HTTP and Classroom checker evidence for PA#4 is pending.
+
+### 2026-12-03 - summarizing the database tables
+
+Tool: Codex.
+
+Asked for: `thêm sơ lược về các bảng: ý nghĩa của các bảng`
+
+Changed: Added a one-row-per-table overview to `docs/DATABASE.md` and linked it from the data model section of `BACKEND.md`.
+
+Checks: Matched the overview to all 18 business tables and `schema_migrations` and verified the link from `BACKEND.md`. The targeted Prettier check and `git diff --check` passed. `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-03 - reviewing schema coverage and table consolidation
+
+Tool: Codex.
+
+Asked for: Review the proposed database against the API and identify tables that could be merged.
+
+Findings: C11 requires `recordedAt`, which the proposed result table lacks. The planned R3 uniqueness constraint fits PA#4, while the PA#3 contract still returns 200 for a duplicate. CV metadata can live on the application. A single publication notification can live on the result if its identity and response fields are preserved. The saved schedule row distinguishes an empty saved draft from an absent schedule.
+
+Checks: Compared the schema proposal with the PA#3 resource contracts, mock handlers and PA#4 project rules. The current branch has no server migrations to execute. This was a static design review.
+
+### 2026-12-03 - diagramming the proposed database foreign keys
+
+Tool: Codex.
+
+Asked for: Draw the database tables and their foreign keys.
+
+Delivered: Two ER diagrams showing the 17 proposed business tables after folding CV metadata into applications. Included foreign key columns, composite references and optional relationships. Identified `schema_migrations` as a standalone table.
+
+### 2026-12-03 - adding the foreign key diagrams to the database design
+
+Tool: Codex.
+
+Asked for: Add the database diagrams to `docs/DATABASE.md`.
+
+Changed: Updated both ER diagrams with foreign key column labels and added a table of composite references. Moved CV metadata into `applications` in the documented schema to align with the diagrams.
+
+Checks: Matched all 17 business tables and 22 relationships across the two diagrams to the proposed design. Verified seven composite foreign keys and confirmed that the separate CV table was removed from the document.
+
+### 2026-12-03 - placing detailed ERDs after the relationship diagrams
+
+Tool: Codex.
+
+Asked for: Place each detailed ERD immediately after its relationship diagram.
+
+Changed: Added separate detailed ERDs for campaign setup and for applications, schedules and results. The detailed diagrams show column types, nullable fields and PK, FK and UK markers. Reference tables in the second ERD show their primary-key columns.
+
+Checks: Verified the order of all four diagrams, matched the relationship lines within each pair, and matched all 90 documented columns across the 17 business tables.
+
+### 2026-12-03 - distinguishing conceptual ER diagrams from database ERDs
+
+Tool: Codex.
+
+Asked for: Show ER and ERD diagrams without detailed table columns.
+
+Changed: Each section now starts with a conceptual ER diagram of business entities and their relationships, followed by the corresponding database ERD with table names and foreign-key labels. The column definitions remain in the schema reference.
+
+### 2026-12-03 - restoring the original ER diagram notation
+
+Tool: Codex.
+
+Asked for: Revise the original relationship diagrams and add an ERD after each.
+
+Changed: Restored the original left-to-right Mermaid ER notation for both business diagrams. Each is followed by its corresponding table-level ERD with foreign-key labels and no column lists.
+
+### 2026-12-03 - restoring the original Mermaid blocks verbatim
+
+Tool: Codex.
+
+Asked for: Correct the restoration of the original diagrams.
+
+Changed: Restored both original Mermaid blocks verbatim, including their table names, relationship labels and cardinalities. Retained the separate foreign-key ERDs and identified the original CV table in the document so the difference from the proposed schema is explicit.
+
+### 2026-12-03 - comparing table consolidation options
+
+Tool: Codex.
+
+Asked for: Identify which tables could be merged.
+
+Findings: CV metadata is the simplest consolidation and is already folded into `applications` in the proposed ERD. Schedule state, assessment, results and publication notifications can also be represented on their respective parent rows if the API states and write rules are preserved. For PA#4, retain those separate tables.
+
+### 2026-12-03 - finalizing the CV table consolidation in the design
+
+Tool: Codex.
+
+Asked for: Apply the table consolidation.
+
+Changed: Finalized the 17-table design with CV metadata on `applications`. Specified the required CV columns, unique storage key, size constraint and API filename mapping for the planned migration. The original diagram remains available as a reference.
+
+### 2026-12-03 - adding table details to the current ERDs
+
+Tool: Codex.
+
+Asked for: Add table details to the ERDs.
+
+Changed: Added column names, PostgreSQL types, key markers and nullability to the two proposed-schema ERDs. The original relationship diagrams remain as reference.
+
+### 2026-12-03 - preparing the PA#4 documentation for the branch
+
+Tool: Codex.
+
+Asked for: Push the documentation to the current branch.
+
+Checks: Root format and lint checks passed. `git diff --check` passed, and `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-03 - implementing the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: Create a seed for the current database design and explain the decisions.
+
+Changed: Added versioned PostgreSQL migrations and separate migrate and seed commands. The demo reset uses the existing fictional mock fixture, preserves A01's note and the draft schedule, and restores the next application ID to A06. Added bcrypt hashes, generated PDF fixtures and written setup and reset instructions.
+
+Checks: On Node 22.23.5 and a temporary PostgreSQL 17.12 instance, seeded a fresh database, changed stored data, and verified that migration preserved the edits and reseeding restored the baseline. Verified concurrent reseeds, rejection and rollback when an external foreign key blocks the reset, both ID counters, all demo password hashes, and five PDFs with matching metadata. Verified cleanup of an obsolete CV and preservation of an unrelated file. Root format and lint checks passed. Express routes and HTTP tests are pending.
+
+Install check: `npm ci --ignore-scripts` passed under Node 22 after the temporary PostgreSQL instance was stopped.
+
+### 2026-12-04 - verifying the PostgreSQL demo seed
+
+Tool: Codex.
+
+Asked for: `kiểm tra seed`.
+
+Checks: On Node 22.23.5 and a temporary loopback PostgreSQL 17.12 instance, `npm run seed` initialized an empty database. Verified all fixture passwords, A01's screening note, ownership of A01–A05 including studentB's A03, the draft schedule assignments, and five PDFs with matching metadata. `npm run migrate` preserved deliberate edits. A second `npm run seed` restored all tables with fresh password salts, reset the next application ID to A06 and the next notification ID to N1, and removed the obsolete CV. Root format and lint checks passed. The temporary PostgreSQL instance was stopped. HTTP verification awaits Express routes.
+
+### 2026-12-04 - strengthening the PostgreSQL seed check
+
+Tool: Codex.
+
+Asked for: `cập nhật theo đề xuất`. The [brief](brief.md#2026-12-04--postgresql-demo-seed-verification) records the preceding requests.
+
+Changed: Added `npm run check:seed` to verify application fields, ordered slots, original CV filenames, distinct storage keys and PDF content on a temporary PostgreSQL schema. Added cleanup of newly staged PDFs if staging fails. Documented concrete follow-ups for HTTP rules and permissions in `BACKEND.md`.
+
+Checks: The failure case initially reproduced one extra PDF after the second destination was blocked. After the cleanup change, the same case verified rollback, preserved previously referenced PDFs and reseeded successfully using Node 22.23.5 and PostgreSQL 17.12. `pdfinfo` opened all five single-page files and `pdftotext` returned the matching application ID. Express HTTP checks remain pending.
+
+### 2026-12-05 - Express skeleton, JWT sign-in and the HTTP test harness (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), with a read-only reviewer subagent for PR #5.
+
+Asked for: Nhân's message that PR #5 was open and Dũng should do his tasks, then the form answers: skeleton, sign-in and tests first, commit as I go on `pa4/dung-server`, push and open a PR to Nhân's branch without merging.
+
+Kept: Nhân's migrations, seed data and schema; the 01-session contract as written.
+
+Changed:
+- `606415f` Express skeleton: `config/env.mjs` is now the only module that reads the environment (Nhân's `database.mjs` and `demo-cvs.mjs` use it), campaign clock from `APP_TODAY`, pg pool, the shared error class, request validation helpers, one error handler without stack traces and a JSON 404 for unknown `/api` paths. The seed exports `seedDemo()` so tests start from the same data.
+- `e9c263e` test harness: each file seeds the empty `DATABASE_URL`, starts the real app on a free port and sends `fetch` requests; uploads go to a temporary folder.
+- Red tests first: `ebf08fd` S2, `7aa6a30` C2 sign-in/JWT, `bd40e65` S1 on the sign-in fields. Then `85815b3` sign-in with `bcryptjs`, HS256-only `jwt.verify` with a 24 h expiry, role from the verified token, and a startup stop without `JWT_SECRET`.
+- `b46f9eb` CI job running `npm test` against postgres:17 with a passwordless disposable database and a per-run `JWT_SECRET`.
+
+Rejected: An `eslint-disable` comment the assistant first put on the four-argument error handler (it would weaken the lint gate); the handler now uses `next` for responses that already started. Reading `process.env` in more than one module.
+
+Incident: the C2 "foreign secret" case built its token with `exp: undefined`, so `jsonwebtoken` threw before any request was sent. Caught when the implementation ran the suite (one C2 test still red with "exp should be a number of seconds"). Fixed in the test's construction only (`7e8cdc1`); the assertions are unchanged, and the stashed-code run confirmed the test is still red without the session routes.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: red commits 2 pass / 8 fail for the intended reasons (404 on `/api/session`, server running without a secret); after `85815b3`, 10/10 pass. `npm ci --ignore-scripts` succeeds and no installed package has an install script. Root `format:check` and `lint` pass. Official `contract-check.mjs --only 01-session.md` against a freshly seeded server: 8/8. `git diff -- server/test` reviewed after each step.
+
+### 2026-12-05 - correction: restoring the PA#2 "Asked for" lines (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the PA#4/PA#5 plan task "restore the PA#2 AI-LOG lines" (`PA4-PA5-PLAN.md` §2).
+
+Changed: Commit `c45433e` (2026-11-30, "group AI log entries and summarize requests") had replaced five PA#2 "Asked for" lines with summaries. A line diff against the PA#2 submission (`5548c61`) found exactly these five; they are restored word for word (index.html, schedule.html, repository setup, Dũng's brainstorm, styles.css/review.html). The heading levels and blank lines that `c45433e` also changed are layout only and stay; every PA#2 and submitted PA#3 entry text is otherwise unchanged. From now on a correction is a new dated entry like this one, never an edit of an earlier entry.
+
+Checks: Re-ran the line diff against `5548c61`: only heading levels and blank lines differ. All 392 long lines of the submitted PA#3 log (`5cf210f`) are present.
+
+### 2026-12-05 - C5–C7, C10–C11 routes, R2–R4/R8/S1/S4/S5 tests and the client on the real API (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: the same 2026-12-05 task (Nhân's message and the form answers in `brief.md`): continue Dũng's PA#4 work after the skeleton on `pa4/dung-server`, committing and pushing as it goes.
+
+Kept: the 04, 06, 07 and 08 contracts and Nhân's seed as written; every test assertion in the red commits.
+
+Changed:
+- Red tests first, each pushed before its code: `a6fee8f` R3 (with `test/support/fixtures.mjs`), `6365f68` R2, `5450b5b` S5; `3315ccf` R4, `8f3f0b1` S1 on list parameters, `022f19a` S4 for applicants; `9092ed0` R8, `ac26fa6` S4 for interviewers. CI shows the server-test job failing on those pushes and passing after the code commits.
+- `d170abd` C5 apply with Multer (memory storage, PDF signature, 5 MB, `<uuid>.pdf` written only after every check, removed again if the insert fails) and the CV download (Executive, or the interviewer of a confirmed assignment; `application/pdf` with `nosniff`).
+- `cc8b2d5` C6 own applications (owner in the query) and C7 list, CSV, detail and PATCH (status and position checked against allowed values, sort from a fixed list applied in code, `409 CAMPAIGN_LOCKED` after confirmation, one application per update).
+- `bfc06e5` C10 interviews and one assessment per interview, C11 results with `recorded_at`, publication with one notification per result in one transaction, `/me/notifications`.
+- `15bf471` mock C5 answers `409 APPLICATION_ALREADY_EXISTS` as the reworked 04 contract says; `83ce0dc` client: a `401` clears the session and the sign-in page says it expired; Apply opens the existing application from the 409; `08f6f73` rebuilt `client/dist/`.
+
+Incident: two red commits failed for the wrong reason and one check passed without testing anything. (1) `fixtures.mjs` and the S5 test imported server modules before `test/support/setup.mjs`, so the app stored CVs in the `.env` upload folder while the tests looked in the temporary one: R2's "no CV stored" check compared an unused folder, and S5's stored-file check failed. Fixed in `670b0b1` by loading the setup first and reading `config.uploadDir`; `APP_TODAY` is also pinned there because CI has no `.env`. (2) The S1 list test signed in from a top-level `before()` that ran before the app started, so its red run failed on "Invalid URL" instead of 404; fixed in `c3ec38b` and re-run red (404) with the routes stashed. No assertion changed in either fix. Found by the implementation's own test runs. Also: Multer refused a CV of exactly 5,242,880 bytes with 413; the limit is now one byte higher so the S5 boundary holds.
+
+Checks: `npm test` on an empty PostgreSQL 17 database: 37/37 pass after `bfc06e5`, each red commit failing for its intended reason first. Root `format:check` and `lint` pass; `vite build` succeeds. Browser check on the client: a bad stored token on `/applicant` lands on `/signin?next=%2Fapplicant&reason=expired` with the notice and no token left (real API); a second application to `pos-content` shows the existing A01, and `pos-design` creates A06 (mock with `MOCK_DATE=2026-10-25`, because C1 is not on this branch yet). `git diff -- server/test` reviewed after each step. Not run yet: `contract-check.mjs` for 04, 06, 07 and 08, which build state through Nhân's C3/C4/C8/C9 endpoints.
+
+### 2026-12-05 - red schedule tests for R5, R6 and S3 (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Write English HTTP tests for R5, R6 and S3 against the schedule contract and run them on PostgreSQL with `APP_TODAY`. The [brief](brief.md#2026-12-05--trịnh-duy-nhân--red-http-tests-for-r5-r6-and-s3) records the verbatim prompt.
+
+Changed: Added six HTTP tests for deterministic Shortlisted-only generation and A04's Unassigned reason, separate applicant, interviewer and room overlaps with repair, and a successful Executive read with `Origin: http://attacker.example` that checks the CORS header.
+
+Checks: All six tests reached the intended C8 route on Node 22 and PostgreSQL 17 with `APP_TODAY=2026-11-06`. The routes returned `404 NOT_FOUND`, so each test failed at its required `200` response. Root format and lint checks passed. Reviewed `git diff -- server/test docs/api` and inspected the two new test files separately because they were untracked.
+
+### 2026-12-05 - extending the red schedule tests (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Update the schedule tests using the gaps identified in the contract review.
+
+Changed: Added 11 HTTP cases. R5 now checks that an earlier slot takes priority over a lower interviewer ID, covers additional Unassigned reasons, and verifies 15- and 30-minute appointments and the trailing interval. R6 now checks partial and multiple overlaps, merges adjacent availability in a valid assignment, reads saved conflict state after edits, and refuses a Rejected application without changing the Draft. R7 now checks the initial blockers, repair, successful confirmation and subsequent write locks.
+
+Checks: All 17 tests reached their C8 or C9 route on Node 22 and PostgreSQL 17 with `APP_TODAY=2026-11-06`. Each failed with `404 NOT_FOUND`. Root format and lint checks passed. Reviewed `git diff -- server/test docs/api` and separately inspected the updated and added untracked test files.
+
+### 2026-12-06 - implementing C8 draft scheduling and CSV export (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Verify the red R5/R6/S3 baseline and implement C8 reads, generation, saves and CSV export on Express and PostgreSQL.
+
+Changed: Added four Executive C8 routes. Generation selects the first valid placement for each Shortlisted application in contract order. Reads and writes derive current qualification, availability, conflicts and Unassigned reasons. Generation and saves replace the Draft in a transaction. Export uses the current checked schedule and CSV quoting. Same-origin proxy mode uses no CORS middleware.
+
+Incident: ESLint found an unused status binding in the schedule view. Replaced the spread with an explicit list of response fields, then reran lint and the HTTP tests.
+
+Checks: Verified that all 16 R5/R6/S3 cases from `a2f5c3b` failed at the missing routes before implementing C8 and passed afterward on Node 22 and PostgreSQL 17 with `APP_TODAY=2026-11-06`. Separate HTTP checks passed for the seeded response, authorization, invalid inputs, quoted and header-only CSV, rechecking after C4 changes and persistence after restart. Root format and lint checks passed. `git diff -- server/test docs/api` showed no changes.
+
+### 2026-12-06 - reviewing C1/C3/C4 against the Express contracts (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Review public campaign selection, intake dates, field-level publication refusals and interview setup edits against the C1/C3/C4 contracts. [Verbatim prompt](brief.md#2026-12-06--trịnh-duy-nhân--review-c1c3c4-against-the-express-contracts).
+
+Findings: C4 reused `slot-1` when the interview date and time changed before the first application. C5 accepted the old form and stored that ID against the new slot. C3 also refused a valid Draft description of 105 KiB with `413 PAYLOAD_TOO_LARGE` because the JSON parser limited the request to 100 KiB. Both were reported during the review.
+
+Checks: R1 passed 8/8. Classroom replay passed 13/13 for 02 and 7/7 for 03 with `--strict-values`. Each replay used its own fresh seed and Express process on Node 22 and PostgreSQL 17 with `APP_TODAY=2026-11-06`. Additional HTTP checks confirmed public selection across open, upcoming and closed campaigns, Draft privacy, field-level 400 errors and unchanged Drafts after refusal. C4 preserved saved slots when the window or duration changed and returned all five application IDs when refusing an interview date change.
+
+### 2026-12-06 - writing the red R7 HTTP tests (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Write R7 tests from a fresh seed, build additional state through HTTP and stop after confirming the intended red result. [Verbatim prompt](brief.md#2026-12-06--trịnh-duy-nhân--write-red-http-tests-for-r7).
+
+Changed: Added independent tests for the inclusive closing day, a Submitted application and Shortlisted applications with missing or invalid assignments. The tests assert the blocker fields and IDs and compare Draft reads after refusal. The repair scenario also specifies the successful confirmation, readable schedule and CSV, and post-confirmation write refusals.
+
+Checks: C8 passed 15/15 R5/R6 cases. All three R7 tests passed their setup calls and failed at `POST /schedule/confirm` with `404 NOT_FOUND` where the contract requires `409 SCHEDULE_CONFIRMATION_BLOCKED`. The assertions after successful confirmation could not run at this stage. Root format and lint passed. `git diff -- server/test docs/api` contained only the R7 test change.
+
+### 2026-12-06 - implementing atomic C9 confirmation and checking confirmed reads (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Verify the red R7 baseline, implement atomic confirmation and campaign write locking, then run the suite, replay 05 and verify C6/C10/C11 after confirmation. The request was repeated after the red test was available in Git. [Verbatim prompt](brief.md#2026-12-06--trịnh-duy-nhân--implement-c9-and-verify-confirmed-reads).
+
+Changed: After verifying that `4315f70` contained the red R7 test, implemented C9 using a single PostgreSQL transaction to lock the campaign, recheck current blockers and set `confirmedAt`. C5 and C7 now hold the same campaign lock through validation and persistence. Confirmation excludes stale stored assignments for applications no longer Shortlisted. C11 reads application status and schedule confirmation in the same query.
+
+Incident: The first full runs reached S4 with configuration already loaded before its test setup. The read-only mount made the default upload path unusable and, after setting `UPLOAD_DIR`, sign-in still lacked a JWT secret. The full run succeeded with `UPLOAD_DIR`, a test-only `JWT_SECRET` and `APP_TODAY` set before Node started.
+
+Checks: `npm test` passed 64/64, including all three R7 cases, on Node 22 and PostgreSQL 17. Root format and lint passed. Classroom replay 05 passed 26/26 in default mode after a fresh seed and Express restart. Separate HTTP checks exercised C7 winning before confirmation and C9 winning before queued writes, including a C5 request that arrived during open intake. After a valid API confirmation, C6 exposed only the owner's interview, C10 scoped assignments and CV access and accepted one assessment, and C11 exposed independent results and notifications only after publication. `git diff -- server/test docs/api` was empty. Dũng's direct review of the shared changes was pending.
+
+### 2026-12-06 - strengthening R7 concurrency and CSV coverage (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Address the review findings on concurrent writes, CSV file and row validation, and titles that need CSV escaping. [Concurrent-write and CSV review](brief.md#2026-12-06--trịnh-duy-nhân--review-r7-concurrent-writes-and-csv-assertions). [CSV escaping review](brief.md#2026-12-06--trịnh-duy-nhân--review-csv-escaping-cases).
+
+Changed: R7 now waits for overlapping HTTP requests to queue on the campaign lock before releasing it. It checks both a screening decision winning before confirmation and queued writes being refused after confirmation wins. CSV assertions compare the file name, UTF-8 content type, ordered columns and all decoded rows. The test creates three titles through C3, covering a comma, a double quote and an embedded newline separately.
+
+Checks: The concurrency and CSV structure update passed R7 4/4 and `npm test` 65/65. In a disposable copy, R7 detected C7 dropping the campaign lock while retaining the Confirmed check and the CSV exporter omitting A01 while still serving `200 text/csv`. After adding the special-character fixtures, R7 passed 4/4 again and three separate mutations failed at the CSV assertion when escaping was disabled for each character in turn. Root format and lint passed after both updates. `git diff -- server/test docs/api` contained only the R7 test changes.
+
+### 2026-12-06 - reviewing C9 confirmation and rechecking R7 (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Review C9 blockers, confirmed reads and CSV, and concurrent C3/C4/C5/C7/C8/C9 writes against the schedule contract. Run R7 and review it again after the test update. [Initial prompt](brief.md#2026-12-06--trịnh-duy-nhân--review-c9-confirmation-and-campaign-write-locks) and [follow-up](brief.md#2026-12-06--trịnh-duy-nhân--review-csv-escaping-cases).
+
+Findings: The initial R7 assertions covered writes after confirmation and checked only the CSV status and media type. The re-review verified the new concurrent-write case and the expanded CSV assertions. It found one remaining P3 gap for CSV values that require escaping. Commit `8f58251` includes separate cases for commas, double quotes and embedded newlines.
+
+Checks: R7 passed 3/3 on the initial review and 4/4 in three consecutive runs on the re-review, all on Node 22.23.5 and PostgreSQL 17.12. Separate HTTP requests verified combined blockers (`closesOn`, `applications`, and IDs A01, A02, A04 and A06) and the unchanged Draft after refusal. Queued writes showed that confirmation blocks later writes and that preceding C3, C4, C7 and C8 changes produce current blockers. A successful confirmation preserved assignments and returned the same schedule on GET. CSV headers and rows matched the Confirmed schedule. Root format and lint passed on the re-review.
+
+### 2026-12-06 - late entry for the 2026-12-05 C1/C3/C4 contract review and red R1 tests (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker, Node 22 and PostgreSQL 17.
+
+Asked for: Compare the C1/C3/C4 contracts with the official PA#4 rubric and write real HTTP tests for three publication refusals. [Verbatim prompt](brief.md#2026-12-05--trịnh-duy-nhân--verify-c1c3c4-contracts-and-write-the-red-r1-tests).
+
+Changed: Added `r1-campaign-publication.test.mjs`. The tests create a Draft through the API, exercise a missing interview date, reversed dates and a null quota, check the relevant `400` field and confirm the Draft survived. Each case corrects the input, publishes successfully and checks the public read.
+
+Checks: The PA#3 mock matched all 13 examples in contract 02 and all seven in 03 with `--strict-values` and separate fresh stores. After installing the missing server dependencies from the lockfile with install scripts disabled, all three Express tests reached `POST /api/executive/campaigns` and failed with `404` where Draft creation requires `201`. Format and lint passed. The test and contract diff was reviewed before implementation.
+
+### 2026-12-06 - late entry for the 2026-12-05 branch setup and R1 commit (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Implement C1/C3/C4, use a `pa4/` branch name and verify the committed red R1 test before editing the routes. [Implementation request](brief.md#2026-12-05--trịnh-duy-nhân--request-the-c1c3c4-implementation) · [Branch instructions](brief.md#2026-12-05--trịnh-duy-nhân--prepare-the-campaign-branch) · [Test-first instructions](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation).
+
+Changed: Created `pa4/nhan-campaigns` from the committed contract. After Nhân authorized the commit, staged only the original R1 publication tests in `943b94c`.
+
+Rejected: Starting the routes while the red R1 test was untracked. The initial branch request stopped at local creation while the test awaited its commit.
+
+### 2026-12-06 - late entry for the 2026-12-05 Express C1/C3/C4 implementation (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker, Node 22 and PostgreSQL 17.
+
+Asked for: Resume C1/C3/C4 once the committed R1 test had been rerun red. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation).
+
+Changed: Added public campaign reads, Executive Draft and publication routes, and Executive interview setup reads and writes. Separated field validation and SQL from route handling. Campaign writes use transactions, publication checks serialize overlapping intakes, and configured slots already referenced by applications stay fixed. Migration `005-position-quota.sql` allows whole Draft quotas above PostgreSQL's `integer` range.
+
+Incident: The first replay caught `500` on first publication because `overlaps` was used as a SQL alias. Renamed it to `has_overlap`. The first full runs also exposed S4 setup relying on a writable upload path and a configured JWT secret. A disposable database, writable `UPLOAD_DIR` and a test-only `JWT_SECRET` reproduced the grading environment.
+
+Checks: Commit `943b94c` reproduced the three expected Draft-route `404`s before implementation. Afterward `npm test` passed 40/40, and strict Express replay passed 13/13 for 02 and 7/7 for 03 on separate fresh seeds. Additional HTTP checks covered publication races, protected positions, slot preservation and `CAMPAIGN_LOCKED` with a Confirmed fixture. C8/C9 routes were pending at that point. Format and lint passed. The existing tests, contracts and seed remained intact.
+
+### 2026-12-06 - late entry for the 2026-12-05 campaign edge-case audit and contract follow-up (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, direct HTTP checks and disposable PostgreSQL 17 databases.
+
+Asked for: Audit edge cases without source edits, document the reproductions, and reconcile the proposed coverage with the existing contracts. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--audit-campaign-edge-cases-and-reconcile-the-documentation).
+
+Findings: An old C5 form reused `slot-1` against a new C4 date and time and received `201`. A queued submission referencing a removed slot received `500` from a foreign-key violation. Three 4,096-byte campaign, department and position IDs bypassed validation and returned `500`. An in-flight application also received `201` after C3 changed the intake opening date. The shared C5 responses and concurrency semantics were recorded for team review.
+
+Changed: Documented the findings in `checks/pa4/campaign-edge-cases.md`, updated the R1 evidence in `BACKEND.md`, and specified a 255-byte UTF-8 limit in contract 02. The draft added an executable 256-byte example. Its replay received `201` where the proposed spec expected `400`. The subsequent cross-contract review removed that example and kept the limit and field paths in the written contract. Git records the reviewed documentation, including additional coverage links, in `fd57a7f`.
+
+Checks: Compared executable blocks in all nine contract files and confirmed that the 112 existing exchanges were unchanged. Independent Express replays passed 8/8, 13/13 and 7/7 for 01, 02 and 03 in strict mode. Contract 04 passed 21/21 in default mode. Strict mode flagged the two deliberately omitted CSV/PDF response bodies. The 05–08 replays reached missing C8/C9 routes and could not create the Confirmed schedule their later examples expected. Format and document links passed.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 ID tests and implementation (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Node 22, PostgreSQL 17 and Git.
+
+Asked for: Update C3 after the contract was committed, commit the red ID test by itself, and enforce the write limit. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--cover-and-fix-campaign-write-id-limits).
+
+Changed: Added five HTTP cases covering the three field paths, with department and position checks on both POST and PATCH. A 255-byte multibyte input succeeds. The 256-byte requests expect `400` and verify that a refused create leaves no campaign and a refused PATCH leaves the previous Draft intact. After Nhân authorized the test-only commit, recorded it in `d6007d4`, reran it red with the routes present locally, then added the byte check in C3 request validation.
+
+Checks: In the pre-fix working tree, the new tests failed with `201` on POST and `200` on PATCH instead of `400`. All five passed after the fix. `npm test` passed 45/45 and the strict 02 and 03 replays passed 13/13 and 7/7. Format and lint passed, and `git diff -- server/test docs/api` was empty after the code change.
+
+### 2026-12-06 - late entry for the 2026-12-05 test push and replay comparison (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, Classroom checker and disposable PostgreSQL 17 databases.
+
+Asked for: Push the available commit, rerun the contract checks, and check the branch for a further push. [Verbatim prompts](brief.md#2026-12-05--trịnh-duy-nhân--push-the-id-tests-and-replay-the-contract).
+
+Changed: Pushed and verified `d6007d4` on `origin/pa4/nhan-campaigns`. The route and validation code was still local during the replay comparison. The later implementation commit `ad6c9a5` contains the campaign routes and C3 validation alongside the scheduling changes.
+
+Checks: On the working tree at the time, `npm test` passed 45/45 and independent Express replays passed 13/13, 7/7 and 21/21 for 02, 03 and 04. On an archive of the exact pushed commit `d6007d4`, all five C3 ID tests stopped at the 255-byte control request with `404`. The pushed commit lacked the C3 route, so that run never reached the oversized input. The second push request found the local and remote branch tips already at `d6007d4`.
+
+### 2026-12-06 - late entry for the 2026-12-05 R1 contract review (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Classroom checker and Git.
+
+Asked for: Check C1/C3/C4 against the official rubric and write the R1 HTTP tests only after the contract is ready. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Findings: The contract required `400 VALIDATION_FAILED` and an unchanged Draft when the closing date precedes the opening date. It left the field path unspecified. The mock used `fieldErrors.closesOn`.
+
+Rejected: Writing the field-specific assertion before the contract change was reviewed and committed. This review stopped before the tests recorded in the later R1 test entry.
+
+Checks: Compared the official rubric, `REQUIREMENTS.md` §12, the team plan, the three requested API files, the Express scaffold, migrations, seed and test harness. Counted 13 paired exchanges in contract 02 and seven in contract 03. Both passed Classroom replay with `--strict-values` on separate fresh mock stores.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 wording proposal (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex.
+
+Asked for: Propose the contract change before writing R1. [Verbatim request](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Proposed wording for `fieldErrors.closesOn`, `fieldErrors.interviewDate` and the zero-based position quota field, together with a dated `Changes` entry. The proposal used `quota: null` because a position row must include the quota key when saving the Draft. This step produced proposed text only.
+
+### 2026-12-06 - late entry for the 2026-12-05 checks around PR #6 (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, GitHub CLI, Git and Classroom checker.
+
+Asked for: Repeat the review after PR #6 merged, then rerun the check. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: The first check found PR #6 open and approved with green CI. The follow-up verified the merge and fast-forwarded local `pa4/docs` to `0c81a6a`. The merge introduced no changes to the contract files compared with the previously checked PR head.
+
+Checks: The checker again passed 13/13 and 7/7 in strict mode with separate fresh mock stores. The C3 date-order field path still needed clarification. `git diff -- server/test docs/api` was empty at the merge commit.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 contract edit and R1 preflight (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, Prettier and ESLint.
+
+Asked for: Apply the proposed contract clarification, then retry Part 1 under the original constraints. [Verbatim requests](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Updated only `docs/api/02-campaigns.md`. The new paragraph specifies the three R1 field paths, `400 VALIDATION_FAILED`, empty `applicationIds` and the unchanged Draft. Added a dated `Changes` line.
+
+Checks: Root `format:check` and `lint` passed. The diff showed only the contract paragraph and change row. On the retry, the contract edit was still uncommitted. The Windows preflight also found the Docker daemon stopped, no `DATABASE_URL` and no installed Express under `server/node_modules`. No R1 test was written or run during this preflight.
+
+### 2026-12-06 - late entry for the 2026-12-05 C3 contract commit and push (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Push the C3 clarification. Nhân explicitly authorized the contract-only commit after the initial push request. [Verbatim action request](brief.md#2026-12-05--trịnh-duy-nhân--review-the-r1-publication-contract-before-testing).
+
+Changed: Committed only `docs/api/02-campaigns.md` in `3751d97` and pushed it to `origin/pa4/docs`.
+
+Checks: Git reported the remote update from `0c81a6a` to `3751d97`. The local and tracking branch tips matched, the working tree was clean, and `git diff -- server/test docs/api` was empty.
+
+### 2026-12-06 - recording the C3 contract requests and evidence (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex and Git.
+
+Asked for: Update the brief and cumulative log for this chat, omit questions, and keep the documentation changes local. [Verbatim request](brief.md#2026-12-06--trịnh-duy-nhân--record-the-campaign-contract-requests-and-evidence).
+
+Changed: Added the original action requests to the PA#4 brief and appended this chat's contract review, merge recheck, clarification and publication evidence to the PA#4 log.
+
+### 2026-12-06 - final check of the merged pa4/docs before submission (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Nhân's messages after merging PR #7 and #8 into `pa4/docs`: check whether it is ready, fix what is needed, then submit (prompt in `brief.md`).
+
+Kept: every test assertion, the contracts and the seed; Nhân's changes to the C5/C7/C11 routes (campaign lock inside the C5 and PATCH transactions) after reading their diff.
+
+Changed:
+- `ef4b041` the two S4 test files now load `test/support/setup.mjs` before `src/`, so the suite no longer needs `JWT_SECRET` in the shell (BACKEND.md §9 had 58/65 without it). Test construction only.
+- `a5efe2c` Multer 2.4.0 → 2.5.0 for the high-severity advisories `npm audit` reported. 2.5.0 already adds one byte to the busboy limit, so the old `+1` in `routes/applications.mjs` was removed.
+- BACKEND.md §9/§10 and SELF_ASSESSMENT_REPORT.md: the checks below; criterion 6 raised to 15 now that the secret scan and S2/S3 replay are done; total 91.
+
+Incident: after the Multer upgrade, the S5 test "a CV of 5 MB plus one byte is refused and nothing is stored" failed (the request was accepted): our `maxCvBytes + 1` workaround and Multer 2.5.0's own `+1` stacked. Caught by the S5 test in `npm test`; fixed in the code (`a5efe2c`), the test was not touched.
+
+Checks: fresh clone of `pa4/docs` with the marker's `.env`: `npm ci --ignore-scripts`, `format:check`, `lint`, `npm test` 65/65 (88 s). After the two commits: `npm test` 65/65 with no `JWT_SECRET` set; `npm audit` 0 vulnerabilities, no package with an install script; Classroom `contract-check.mjs` per file with reseed and restart: 112/112. The BACKEND §5 S2 history commands over all 22 branches found no `.env`, password-bearing URL or JWT key; `JWT_SECRET= npm start` stops with the message; the S3 request with `Origin: http://attacker.example` gave 200 with no CORS header. Each test file as first committed, run on the final code: 57/62, the five failures being the three logged test-construction faults (`7e8cdc1`, `c3ec38b`, `670b0b1`). `vite build` reproduced the tracked `client/dist/`. `git diff -- server/test` reviewed: only the two import lines.

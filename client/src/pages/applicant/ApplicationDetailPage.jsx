@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
 import { AsyncState, useApiResource } from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
-import { RESULT_LABELS, formatCalendarDate, formatDateTime, formatInterview, statusBadgeClass } from '../../components/format.js';
+import {
+  RESULT_LABELS,
+  formatCalendarDate,
+  formatDateTime,
+  formatInterview,
+  statusBadgeClass,
+} from '../../components/format.js';
 import { applicantRoutes, publicRoutes } from '../../routes.js';
 import './applicant.css';
 
@@ -9,31 +15,50 @@ function TextBlock({ title, value, emptyText = 'Không có' }) {
   return (
     <div className="applicant-text-block">
       <h3>{title}</h3>
-      <p className={value ? 'applicant-prewrap' : 'app-muted'}>{value || emptyText}</p>
+      <p className={value ? 'applicant-prewrap' : 'app-muted'}>
+        {value || emptyText}
+      </p>
     </div>
   );
 }
 
 function AvailabilityList({ campaignId, slotIds }) {
-  const campaign = useApiResource(campaignId ? `/api/campaigns/${encodeURIComponent(campaignId)}` : null);
+  const campaign = useApiResource(
+    campaignId ? `/api/campaigns/${encodeURIComponent(campaignId)}` : null,
+  );
   const slots = campaign.data?.campaign?.availabilitySlots ?? [];
   const byId = new Map(slots.map((slot) => [slot.id, slot]));
-  if (!slotIds?.length) return <p className="app-muted">Không có khung giờ nào được chọn.</p>;
+  if (!slotIds?.length)
+    return <p className="app-muted">Không có khung giờ nào được chọn.</p>;
   return (
     <>
       {campaign.status === 'error' ? (
         <div className="app-inline-alert" role="alert">
-          <p>Không tải được giờ của từng khung; đang hiển thị mã khung giờ. {campaign.error?.message}</p>
-          <button type="button" className="app-button app-button--secondary" onClick={campaign.retry}>
+          <p>
+            Không tải được giờ của từng khung; đang hiển thị mã khung giờ.{' '}
+            {campaign.error?.message}
+          </p>
+          <button
+            type="button"
+            className="app-button app-button--secondary"
+            onClick={campaign.retry}
+          >
             Thử lại
           </button>
         </div>
       ) : null}
-      {campaign.data?.campaign?.interviewDate ? <p>Ngày phỏng vấn dự kiến: {formatCalendarDate(campaign.data.campaign.interviewDate)}</p> : null}
+      {campaign.data?.campaign?.interviewDate ? (
+        <p>
+          Ngày phỏng vấn dự kiến:{' '}
+          {formatCalendarDate(campaign.data.campaign.interviewDate)}
+        </p>
+      ) : null}
       <ul className="app-chip-list">
         {slotIds.map((slotId) => {
           const slot = byId.get(slotId);
-          return <li key={slotId}>{slot ? `${slot.start}–${slot.end}` : slotId}</li>;
+          return (
+            <li key={slotId}>{slot ? `${slot.start}–${slot.end}` : slotId}</li>
+          );
         })}
       </ul>
     </>
@@ -44,7 +69,10 @@ function ApplicationDetail({ application }) {
   const interview = formatInterview(application.interview);
   return (
     <div className="app-stack">
-      <section className="app-card app-stack" aria-labelledby="overview-heading">
+      <section
+        className="app-card app-stack"
+        aria-labelledby="overview-heading"
+      >
         <h2 id="overview-heading">Tổng quan</h2>
         <dl className="app-facts">
           <div>
@@ -58,7 +86,9 @@ function ApplicationDetail({ application }) {
           <div>
             <dt>Trạng thái</dt>
             <dd>
-              <span className={statusBadgeClass(application.status)}>{application.status}</span>
+              <span className={statusBadgeClass(application.status)}>
+                {application.status}
+              </span>
             </dd>
           </div>
           <div>
@@ -73,7 +103,9 @@ function ApplicationDetail({ application }) {
             <dt>Kết quả</dt>
             <dd>
               {application.result ? (
-                <span className={statusBadgeClass(application.result)}>{RESULT_LABELS[application.result] ?? application.result}</span>
+                <span className={statusBadgeClass(application.result)}>
+                  {RESULT_LABELS[application.result] ?? application.result}
+                </span>
               ) : (
                 'Chưa công bố'
               )}
@@ -119,27 +151,51 @@ function ApplicationDetail({ application }) {
         <TextBlock title="Lý do ứng tuyển" value={application.statement} />
       </section>
 
-      <section className="app-card app-stack" aria-labelledby="availability-heading">
+      <section
+        className="app-card app-stack"
+        aria-labelledby="availability-heading"
+      >
         <h2 id="availability-heading">Khung giờ có thể phỏng vấn</h2>
-        <AvailabilityList campaignId={application.campaignId} slotIds={application.availabilitySlotIds} />
+        <AvailabilityList
+          campaignId={application.campaignId}
+          slotIds={application.availabilitySlotIds}
+        />
       </section>
     </div>
   );
 }
 
 export function ApplicationDetailPage({ applicationId }) {
-  const resource = useApiResource(`/api/me/applications/${encodeURIComponent(applicationId)}`);
+  const resource = useApiResource(
+    `/api/me/applications/${encodeURIComponent(applicationId)}`,
+  );
   const application = resource.data?.application;
 
   return (
     <div className="app-stack">
-      <PageHeader title={application ? `Đơn ${application.id}: ${application.positionTitle}` : `Đơn ${applicationId}`} eyebrow="Chi tiết đơn ứng tuyển">
+      <PageHeader
+        title={
+          application
+            ? `Đơn ${application.id}: ${application.positionTitle}`
+            : `Đơn ${applicationId}`
+        }
+        eyebrow="Chi tiết đơn ứng tuyển"
+      >
         <p className="app-actions">
           <Link to={applicantRoutes.home}>← Quay lại danh sách đơn</Link>
-          {application ? <Link to={publicRoutes.campaign(application.campaignId)}>Xem chiến dịch</Link> : null}
+          {application ? (
+            <Link to={publicRoutes.campaign(application.campaignId)}>
+              Xem chiến dịch
+            </Link>
+          ) : null}
         </p>
       </PageHeader>
-      <AsyncState status={resource.status} error={resource.error} onRetry={resource.retry} loadingLabel="Đang tải chi tiết đơn…">
+      <AsyncState
+        status={resource.status}
+        error={resource.error}
+        onRetry={resource.retry}
+        loadingLabel="Đang tải chi tiết đơn…"
+      >
         {application ? <ApplicationDetail application={application} /> : null}
       </AsyncState>
     </div>

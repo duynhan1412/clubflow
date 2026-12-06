@@ -22,22 +22,516 @@ Executive only. No request body. Publishes every recorded, unpublished result in
 
 ## Errors and mock modes
 
-| Status | Code | When |
-| --- | --- | --- |
-| 400 | VALIDATION_FAILED | Invalid JSON, unknown properties, a body on publish, or `result` not Pass/Fail. |
-| 401 | UNAUTHENTICATED | Missing or invalid token. |
-| 403 | FORBIDDEN | Not an Executive. |
-| 404 | APPLICATION_NOT_FOUND / CAMPAIGN_NOT_FOUND | Unknown ID. |
-| 409 | SCHEDULE_NOT_CONFIRMED | The campaign schedule is not Confirmed. |
-| 409 | APPLICATION_NOT_SHORTLISTED | The application was not Shortlisted. |
-| 409 | RESULT_ALREADY_PUBLISHED | The result was already published. |
-| 500 | MOCK_UNAVAILABLE | Simulated error mode; nothing is written. |
+| Status | Code                                       | When                                                                            |
+| ------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| 400    | VALIDATION_FAILED                          | Invalid JSON, unknown properties, a body on publish, or `result` not Pass/Fail. |
+| 401    | UNAUTHENTICATED                            | Missing or invalid token.                                                       |
+| 403    | FORBIDDEN                                  | Not an Executive.                                                               |
+| 404    | APPLICATION_NOT_FOUND / CAMPAIGN_NOT_FOUND | Unknown ID.                                                                     |
+| 409    | SCHEDULE_NOT_CONFIRMED                     | The campaign schedule is not Confirmed.                                         |
+| 409    | APPLICATION_NOT_SHORTLISTED                | The application was not Shortlisted.                                            |
+| 409    | RESULT_ALREADY_PUBLISHED                   | The result was already published.                                               |
+| 500    | MOCK_UNAVAILABLE                           | Simulated error mode; nothing is written.                                       |
 
 All errors use the README envelope. Empty mode returns `publishedApplicationIds: []` and `notificationsCreated: 0` in the response only; the write still uses real data.
 
 ## Executable examples
 
-Run after 06-interviews.md, with fall-2026 Confirmed and no results recorded.
+Start from a fresh seed using the [PA#4 replay procedure](README.md#pa4-replay-from-a-fresh-seed). Check the publication gate on fall-2026, then confirm the schedule in this file before recording results.
+
+### Publication before schedule confirmation
+
+```http
+POST /api/executive/campaigns/fall-2026/results/publish HTTP/1.1
+Authorization: Bearer {{token:exec}}
+
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "SCHEDULE_NOT_CONFIRMED",
+    "message": "Confirm the interview schedule before publishing results.",
+    "fieldErrors": {},
+    "applicationIds": []
+  }
+}
+```
+
+### Prepare a confirmed schedule
+
+Extend the content interviewer’s availability and keep all seeded rooms selected.
+
+```http
+PUT /api/executive/campaigns/fall-2026/interview-setup HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "interviewDate": "2026-11-10",
+  "interviewWindow": {
+    "start": "09:00",
+    "end": "11:00"
+  },
+  "durationMinutes": 20,
+  "roomIds": [
+    "room-1",
+    "room-2",
+    "room-3"
+  ],
+  "interviewers": [
+    {
+      "id": "interviewer-1",
+      "positionIds": [
+        "pos-content"
+      ],
+      "availability": [
+        {
+          "start": "09:00",
+          "end": "10:20"
+        }
+      ]
+    },
+    {
+      "id": "interviewer-2",
+      "positionIds": [
+        "pos-communications"
+      ],
+      "availability": [
+        {
+          "start": "09:00",
+          "end": "11:00"
+        }
+      ]
+    },
+    {
+      "id": "interviewer-3",
+      "positionIds": [
+        "pos-design"
+      ],
+      "availability": [
+        {
+          "start": "09:00",
+          "end": "11:00"
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "interviewSetup": {
+    "campaignId": "fall-2026",
+    "interviewDate": "2026-11-10",
+    "interviewWindow": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "roomIds": [
+      "room-1",
+      "room-2",
+      "room-3"
+    ],
+    "interviewers": [
+      {
+        "id": "interviewer-1",
+        "name": "Đặng Thu Hà",
+        "positionIds": [
+          "pos-content"
+        ],
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "10:20"
+          }
+        ]
+      },
+      {
+        "id": "interviewer-2",
+        "name": "Võ Quốc Khánh",
+        "positionIds": [
+          "pos-communications"
+        ],
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "interviewer-3",
+        "name": "Bùi Mai Linh",
+        "positionIds": [
+          "pos-design"
+        ],
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room-1",
+        "name": "Lab 1",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-2",
+        "name": "Lab 2",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      },
+      {
+        "id": "room-3",
+        "name": "Lab 3",
+        "availability": [
+          {
+            "start": "09:00",
+            "end": "11:00"
+          }
+        ]
+      }
+    ],
+    "positions": [
+      {
+        "id": "pos-content",
+        "title": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng"
+      },
+      {
+        "id": "pos-communications",
+        "title": "Điều phối viên Truyền thông"
+      },
+      {
+        "id": "pos-design",
+        "title": "Thiết kế Trải nghiệm"
+      }
+    ]
+  }
+}
+```
+
+Resolve the seeded overlap and assign A04. Save all four assignments as a Draft.
+
+```http
+PUT /api/executive/campaigns/fall-2026/schedule HTTP/1.1
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{
+  "rows": [
+    {
+      "applicationId": "A01",
+      "time": {
+        "start": "09:00",
+        "end": "09:20"
+      },
+      "interviewerId": "interviewer-1",
+      "roomId": "room-1"
+    },
+    {
+      "applicationId": "A02",
+      "time": {
+        "start": "09:20",
+        "end": "09:40"
+      },
+      "interviewerId": "interviewer-2",
+      "roomId": "room-2"
+    },
+    {
+      "applicationId": "A03",
+      "time": {
+        "start": "09:20",
+        "end": "09:40"
+      },
+      "interviewerId": "interviewer-3",
+      "roomId": "room-3"
+    },
+    {
+      "applicationId": "A04",
+      "time": {
+        "start": "10:00",
+        "end": "10:20"
+      },
+      "interviewerId": "interviewer-1",
+      "roomId": "room-1"
+    }
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "schedule": {
+    "campaignId": "fall-2026",
+    "date": "2026-11-10",
+    "window": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "status": "Draft",
+    "confirmedAt": null,
+    "rows": [
+      {
+        "applicationId": "A01",
+        "status": "Proposed",
+        "time": {
+          "start": "09:00",
+          "end": "09:20"
+        },
+        "interviewerId": "interviewer-1",
+        "roomId": "room-1",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-1",
+        "applicantName": "Nguyễn Thị Minh Anh",
+        "positionId": "pos-content",
+        "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
+        "availabilitySlotIds": [
+          "slot-1",
+          "slot-2"
+        ],
+        "interviewerName": "Đặng Thu Hà",
+        "roomName": "Lab 1"
+      },
+      {
+        "applicationId": "A02",
+        "status": "Proposed",
+        "time": {
+          "start": "09:20",
+          "end": "09:40"
+        },
+        "interviewerId": "interviewer-2",
+        "roomId": "room-2",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-1",
+        "applicantName": "Nguyễn Thị Minh Anh",
+        "positionId": "pos-communications",
+        "positionTitle": "Điều phối viên Truyền thông",
+        "availabilitySlotIds": [
+          "slot-1",
+          "slot-2"
+        ],
+        "interviewerName": "Võ Quốc Khánh",
+        "roomName": "Lab 2"
+      },
+      {
+        "applicationId": "A03",
+        "status": "Proposed",
+        "time": {
+          "start": "09:20",
+          "end": "09:40"
+        },
+        "interviewerId": "interviewer-3",
+        "roomId": "room-3",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-2",
+        "applicantName": "Trần Quang Huy",
+        "positionId": "pos-design",
+        "positionTitle": "Thiết kế Trải nghiệm",
+        "availabilitySlotIds": [
+          "slot-2",
+          "slot-3"
+        ],
+        "interviewerName": "Bùi Mai Linh",
+        "roomName": "Lab 3"
+      },
+      {
+        "applicationId": "A04",
+        "status": "Proposed",
+        "time": {
+          "start": "10:00",
+          "end": "10:20"
+        },
+        "interviewerId": "interviewer-1",
+        "roomId": "room-1",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-3",
+        "applicantName": "Lê Hoàng Phúc",
+        "positionId": "pos-content",
+        "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
+        "availabilitySlotIds": [
+          "slot-4",
+          "slot-5",
+          "slot-6"
+        ],
+        "interviewerName": "Đặng Thu Hà",
+        "roomName": "Lab 1"
+      }
+    ]
+  },
+  "summary": {
+    "totalApplications": 5,
+    "reviewedApplications": 5,
+    "shortlistedApplications": 4,
+    "proposed": 4,
+    "conflict": 0,
+    "unassigned": 0,
+    "applicationsClosed": true,
+    "allApplicationsReviewed": true,
+    "canConfirm": true,
+    "blockingApplicationIds": []
+  }
+}
+```
+
+Confirm the saved Draft.
+
+```http
+POST /api/executive/campaigns/fall-2026/schedule/confirm HTTP/1.1
+Authorization: Bearer {{token:exec}}
+
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "schedule": {
+    "campaignId": "fall-2026",
+    "date": "2026-11-10",
+    "window": {
+      "start": "09:00",
+      "end": "11:00"
+    },
+    "durationMinutes": 20,
+    "status": "Confirmed",
+    "confirmedAt": "…",
+    "rows": [
+      {
+        "applicationId": "A01",
+        "status": "Proposed",
+        "time": {
+          "start": "09:00",
+          "end": "09:20"
+        },
+        "interviewerId": "interviewer-1",
+        "roomId": "room-1",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-1",
+        "applicantName": "Nguyễn Thị Minh Anh",
+        "positionId": "pos-content",
+        "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
+        "availabilitySlotIds": [
+          "slot-1",
+          "slot-2"
+        ],
+        "interviewerName": "Đặng Thu Hà",
+        "roomName": "Lab 1"
+      },
+      {
+        "applicationId": "A02",
+        "status": "Proposed",
+        "time": {
+          "start": "09:20",
+          "end": "09:40"
+        },
+        "interviewerId": "interviewer-2",
+        "roomId": "room-2",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-1",
+        "applicantName": "Nguyễn Thị Minh Anh",
+        "positionId": "pos-communications",
+        "positionTitle": "Điều phối viên Truyền thông",
+        "availabilitySlotIds": [
+          "slot-1",
+          "slot-2"
+        ],
+        "interviewerName": "Võ Quốc Khánh",
+        "roomName": "Lab 2"
+      },
+      {
+        "applicationId": "A03",
+        "status": "Proposed",
+        "time": {
+          "start": "09:20",
+          "end": "09:40"
+        },
+        "interviewerId": "interviewer-3",
+        "roomId": "room-3",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-2",
+        "applicantName": "Trần Quang Huy",
+        "positionId": "pos-design",
+        "positionTitle": "Thiết kế Trải nghiệm",
+        "availabilitySlotIds": [
+          "slot-2",
+          "slot-3"
+        ],
+        "interviewerName": "Bùi Mai Linh",
+        "roomName": "Lab 3"
+      },
+      {
+        "applicationId": "A04",
+        "status": "Proposed",
+        "time": {
+          "start": "10:00",
+          "end": "10:20"
+        },
+        "interviewerId": "interviewer-1",
+        "roomId": "room-1",
+        "conflictingApplicationIds": [],
+        "reason": null,
+        "applicantId": "applicant-3",
+        "applicantName": "Lê Hoàng Phúc",
+        "positionId": "pos-content",
+        "positionTitle": "Chuyên viên Nội dung Truyền thông và Kể chuyện Cộng đồng",
+        "availabilitySlotIds": [
+          "slot-4",
+          "slot-5",
+          "slot-6"
+        ],
+        "interviewerName": "Đặng Thu Hà",
+        "roomName": "Lab 1"
+      }
+    ]
+  },
+  "summary": {
+    "totalApplications": 5,
+    "reviewedApplications": 5,
+    "shortlistedApplications": 4,
+    "proposed": 4,
+    "conflict": 0,
+    "unassigned": 0,
+    "applicationsClosed": true,
+    "allApplicationsReviewed": true,
+    "canConfirm": false,
+    "blockingApplicationIds": []
+  }
+}
+```
 
 ### PUT /api/executive/applications/:applicationId/result
 
@@ -89,7 +583,7 @@ Content-Type: application/json
   "result": {
     "applicationId": "A01",
     "value": "Pass",
-    "recordedAt": "2026-11-06T15:00:00+07:00",
+    "recordedAt": "…",
     "publishedAt": null
   }
 }
@@ -113,7 +607,7 @@ Content-Type: application/json
   "result": {
     "applicationId": "A02",
     "value": "Fail",
-    "recordedAt": "2026-11-06T15:01:00+07:00",
+    "recordedAt": "…",
     "publishedAt": null
   }
 }
@@ -288,46 +782,14 @@ Content-Type: application/json
         "roomName": "Lab 2"
       },
       "result": "Fail"
-    },
-    {
-      "id": "A06",
-      "campaignId": "fall-2026",
-      "campaignName": "Tuyển thành viên CLB Công nghệ Mùa Thu 2026",
-      "positionId": "pos-design",
-      "positionTitle": "Thiết kế Trải nghiệm",
-      "submittedAt": "2026-10-25T10:00:00+07:00",
-      "status": "Rejected",
-      "interview": null,
-      "result": null
     }
   ]
 }
 ```
 
-A campaign without a Confirmed schedule cannot publish results:
-
-```http
-POST /api/executive/campaigns/contract-draft/results/publish HTTP/1.1
-Authorization: Bearer {{token:exec}}
-
-```
-
-```http
-HTTP/1.1 409 Conflict
-Content-Type: application/json
-
-{
-  "error": {
-    "code": "SCHEDULE_NOT_CONFIRMED",
-    "message": "Confirm the interview schedule before publishing results.",
-    "fieldErrors": {},
-    "applicationIds": []
-  }
-}
-```
-
 ## Changes
 
-| Date | Change and reason |
-| --- | --- |
+| Date       | Change and reason                                                                                                                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-30 | Initial C11 result contract before the mock handlers and UI: per-application Pass/Fail for Shortlisted applications after confirmation, one-shot publication that creates notifications, and refusal to change published results. |
+| 2026-12-04 | Check refusal to publish on the seeded Draft. Then repair and confirm its schedule before recording and publishing A01 and A02 results.                                                                                           |

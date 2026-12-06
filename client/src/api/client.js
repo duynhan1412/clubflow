@@ -1,12 +1,20 @@
 // Shared API client: relative /api requests, Bearer token, shared error envelope.
 
 export class ApiError extends Error {
-  constructor({ status = 0, code = 'NETWORK_ERROR', message = 'Không thể kết nối máy chủ. Vui lòng thử lại.', fieldErrors = {}, applicationIds = [], body = null } = {}) {
+  constructor({
+    status = 0,
+    code = 'NETWORK_ERROR',
+    message = 'Không thể kết nối máy chủ. Vui lòng thử lại.',
+    fieldErrors = {},
+    applicationIds = [],
+    body = null,
+  } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
-    this.fieldErrors = fieldErrors && typeof fieldErrors === 'object' ? fieldErrors : {};
+    this.fieldErrors =
+      fieldErrors && typeof fieldErrors === 'object' ? fieldErrors : {};
     this.applicationIds = Array.isArray(applicationIds) ? applicationIds : [];
     this.body = body;
   }
@@ -44,23 +52,36 @@ async function readSuccessBody(response, responseType) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new ApiError({ status: response.status, code: 'INVALID_RESPONSE', message: 'Máy chủ trả về dữ liệu không hợp lệ.' });
+    throw new ApiError({
+      status: response.status,
+      code: 'INVALID_RESPONSE',
+      message: 'Máy chủ trả về dữ liệu không hợp lệ.',
+    });
   }
 }
 
 export function createApiClient({ getToken, onUnauthorized } = {}) {
-  // withStatus: true resolves { status, data } so callers can tell 200 from 201.
-  async function api(path, { method = 'GET', body, responseType, headers, withStatus = false } = {}) {
+  async function api(
+    path,
+    { method = 'GET', body, responseType, headers } = {},
+  ) {
     const token = getToken?.() ?? null;
     const requestHeaders = new Headers(headers ?? {});
     if (!requestHeaders.has('Accept')) {
-      requestHeaders.set('Accept', responseType === 'blob' ? '*/*' : 'application/json');
+      requestHeaders.set(
+        'Accept',
+        responseType === 'blob' ? '*/*' : 'application/json',
+      );
     }
     if (token) requestHeaders.set('Authorization', `Bearer ${token}`);
 
     let requestBody;
     if (body !== undefined && body !== null) {
-      if (isFormData(body) || body instanceof Blob || typeof body === 'string') {
+      if (
+        isFormData(body) ||
+        body instanceof Blob ||
+        typeof body === 'string'
+      ) {
         requestBody = body;
       } else {
         requestHeaders.set('Content-Type', 'application/json');
@@ -70,7 +91,11 @@ export function createApiClient({ getToken, onUnauthorized } = {}) {
 
     let response;
     try {
-      response = await fetch(path, { method, headers: requestHeaders, body: requestBody });
+      response = await fetch(path, {
+        method,
+        headers: requestHeaders,
+        body: requestBody,
+      });
     } catch (cause) {
       const error = new ApiError({ status: 0, code: 'NETWORK_ERROR' });
       error.cause = cause;
@@ -82,8 +107,15 @@ export function createApiClient({ getToken, onUnauthorized } = {}) {
       const detail = errorBody?.error ?? {};
       const error = new ApiError({
         status: response.status,
-        code: typeof detail.code === 'string' && detail.code ? detail.code : `HTTP_${response.status}`,
-        message: typeof detail.message === 'string' && detail.message ? detail.message : STATUS_MESSAGES[response.status] ?? `Yêu cầu thất bại (HTTP ${response.status}).`,
+        code:
+          typeof detail.code === 'string' && detail.code
+            ? detail.code
+            : `HTTP_${response.status}`,
+        message:
+          typeof detail.message === 'string' && detail.message
+            ? detail.message
+            : (STATUS_MESSAGES[response.status] ??
+              `Yêu cầu thất bại (HTTP ${response.status}).`),
         fieldErrors: detail.fieldErrors,
         applicationIds: detail.applicationIds,
         body: errorBody,
@@ -92,15 +124,18 @@ export function createApiClient({ getToken, onUnauthorized } = {}) {
       throw error;
     }
 
-    const data = await readSuccessBody(response, responseType);
-    return withStatus ? { status: response.status, data } : data;
+    return readSuccessBody(response, responseType);
   }
 
   api.request = api;
   api.get = (path, options = {}) => api(path, { ...options, method: 'GET' });
-  api.delete = (path, options = {}) => api(path, { ...options, method: 'DELETE' });
-  api.post = (path, body, options = {}) => api(path, { ...options, method: 'POST', body });
-  api.put = (path, body, options = {}) => api(path, { ...options, method: 'PUT', body });
-  api.patch = (path, body, options = {}) => api(path, { ...options, method: 'PATCH', body });
+  api.delete = (path, options = {}) =>
+    api(path, { ...options, method: 'DELETE' });
+  api.post = (path, body, options = {}) =>
+    api(path, { ...options, method: 'POST', body });
+  api.put = (path, body, options = {}) =>
+    api(path, { ...options, method: 'PUT', body });
+  api.patch = (path, body, options = {}) =>
+    api(path, { ...options, method: 'PATCH', body });
   return api;
 }

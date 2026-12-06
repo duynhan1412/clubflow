@@ -14,22 +14,35 @@ export function useApiResource(path, { isEmpty } = {}) {
   const isEmptyRef = useRef(isEmpty);
   isEmptyRef.current = isEmpty;
   const requestRef = useRef(0);
-  const [state, setState] = useState({ status: 'loading', data: null, error: null });
+  const [state, setState] = useState({
+    status: 'loading',
+    data: null,
+    error: null,
+  });
 
   const load = useCallback(
     (showLoading) => {
       if (path == null) return undefined;
       const requestId = requestRef.current + 1;
       requestRef.current = requestId;
-      if (showLoading) setState((current) => ({ ...current, status: 'loading', error: null }));
+      if (showLoading)
+        setState((current) => ({ ...current, status: 'loading', error: null }));
       return api.get(path).then(
         (data) => {
           if (requestRef.current !== requestId) return;
-          setState({ status: statusFor(data, isEmptyRef.current), data, error: null });
+          setState({
+            status: statusFor(data, isEmptyRef.current),
+            data,
+            error: null,
+          });
         },
         (error) => {
           if (requestRef.current !== requestId) return;
-          setState((current) => ({ status: 'error', data: current.data, error }));
+          setState((current) => ({
+            status: 'error',
+            data: current.data,
+            error,
+          }));
         },
       );
     },
@@ -53,7 +66,8 @@ export function useApiResource(path, { isEmpty } = {}) {
   const reload = useCallback(() => load(false), [load]);
   const setData = useCallback((updater) => {
     setState((current) => {
-      const data = typeof updater === 'function' ? updater(current.data) : updater;
+      const data =
+        typeof updater === 'function' ? updater(current.data) : updater;
       return { status: statusFor(data, isEmptyRef.current), data, error: null };
     });
   }, []);
@@ -85,7 +99,11 @@ export function AsyncState({
         <p className="app-state__title">Không tải được dữ liệu</p>
         <p>{error?.message ?? 'Đã xảy ra lỗi. Vui lòng thử lại.'}</p>
         {onRetry ? (
-          <button type="button" className="app-button app-button--secondary" onClick={onRetry}>
+          <button
+            type="button"
+            className="app-button app-button--secondary"
+            onClick={onRetry}
+          >
             Thử lại
           </button>
         ) : null}
@@ -136,12 +154,17 @@ export function ErrorSummary({ error, fieldLabels = {}, title, ref }) {
 
   return (
     <div className="app-error-summary" role="alert" tabIndex={-1} ref={ref}>
-      <p className="app-error-summary__title">{title ?? error.message ?? 'Vui lòng kiểm tra lại thông tin.'}</p>
+      <p className="app-error-summary__title">
+        {title ?? error.message ?? 'Vui lòng kiểm tra lại thông tin.'}
+      </p>
       {entries.length ? (
         <ul>
           {entries.map(([name, message]) => (
             <li key={name}>
-              <a href={`#${fieldId(name)}`} onClick={(event) => focusField(event, name)}>
+              <a
+                href={`#${fieldId(name)}`}
+                onClick={(event) => focusField(event, name)}
+              >
                 {fieldLabels[name] ? `${fieldLabels[name]}: ` : ''}
                 {message}
               </a>
