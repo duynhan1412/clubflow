@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
+import './support/setup.mjs';
 import { query } from '../src/db/pool.mjs';
 import { request, resetDemo, signIn, useApi } from './support/api.mjs';
 

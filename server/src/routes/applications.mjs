@@ -39,10 +39,10 @@ const applyFields = [
 ];
 
 // The CV stays in memory until every check passes, so a refused file is never written to disk.
-// Busboy reports the limit once a file reaches fileSize, so allow one byte more and compare below.
+// Multer 2.5 treats fileSize as the largest allowed size: 5 MB passes, one byte more is a 413.
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: maxCvBytes + 1, files: 1, fields: 40, fieldSize: 20_000 },
+  limits: { fileSize: maxCvBytes, files: 1, fields: 40, fieldSize: 20_000 },
 }).single('cv');
 
 export const applicationNotFound = () =>

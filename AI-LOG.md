@@ -1268,3 +1268,20 @@ Tool: Codex and Git.
 Asked for: Update the brief and cumulative log for this chat, omit questions, and keep the documentation changes local. [Verbatim request](brief.md#2026-12-06--trịnh-duy-nhân--record-the-campaign-contract-requests-and-evidence).
 
 Changed: Added the original action requests to the PA#4 brief and appended this chat's contract review, merge recheck, clarification and publication evidence to the PA#4 log.
+
+### 2026-12-06 - final check of the merged pa4/docs before submission (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+Asked for: Nhân's messages after merging PR #7 and #8 into `pa4/docs`: check whether it is ready, fix what is needed, then submit (prompt in `brief.md`).
+
+Kept: every test assertion, the contracts and the seed; Nhân's changes to the C5/C7/C11 routes (campaign lock inside the C5 and PATCH transactions) after reading their diff.
+
+Changed:
+- `ef4b041` the two S4 test files now load `test/support/setup.mjs` before `src/`, so the suite no longer needs `JWT_SECRET` in the shell (BACKEND.md §9 had 58/65 without it). Test construction only.
+- `a5efe2c` Multer 2.4.0 → 2.5.0 for the high-severity advisories `npm audit` reported. 2.5.0 already adds one byte to the busboy limit, so the old `+1` in `routes/applications.mjs` was removed.
+- BACKEND.md §9/§10 and SELF_ASSESSMENT_REPORT.md: the checks below; criterion 6 raised to 15 now that the secret scan and S2/S3 replay are done; total 91.
+
+Incident: after the Multer upgrade, the S5 test "a CV of 5 MB plus one byte is refused and nothing is stored" failed (the request was accepted): our `maxCvBytes + 1` workaround and Multer 2.5.0's own `+1` stacked. Caught by the S5 test in `npm test`; fixed in the code (`a5efe2c`), the test was not touched.
+
+Checks: fresh clone of `pa4/docs` with the marker's `.env`: `npm ci --ignore-scripts`, `format:check`, `lint`, `npm test` 65/65 (88 s). After the two commits: `npm test` 65/65 with no `JWT_SECRET` set; `npm audit` 0 vulnerabilities, no package with an install script; Classroom `contract-check.mjs` per file with reseed and restart: 112/112. The BACKEND §5 S2 history commands over all 22 branches found no `.env`, password-bearing URL or JWT key; `JWT_SECRET= npm start` stops with the message; the S3 request with `Origin: http://attacker.example` gave 200 with no CORS header. Each test file as first committed, run on the final code: 57/62, the five failures being the three logged test-construction faults (`7e8cdc1`, `c3ec38b`, `670b0b1`). `vite build` reproduced the tracked `client/dist/`. `git diff -- server/test` reviewed: only the two import lines.

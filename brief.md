@@ -509,6 +509,10 @@ P3 kiểm tra csv chưa đủ: R7 chỉ kiểm tra 200 và kiểu text/csv. CSV 
 
 > cập nhật các log và brief cho các yêu cầu, bỏ qua các câu hỏi và không push, commit
 
+### 2026-12-06 · Tạ Đức Dũng · Final check of the merged pa4/docs before submission
+
+> (screenshot of Nhân's chat messages, no typed text) "ms merge lên pa4/docs r / xem thử ok chưa / có j sửa thêm r nộp luôn i" · (my reply) "oke"
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
