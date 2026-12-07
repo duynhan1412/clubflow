@@ -1285,3 +1285,19 @@ Changed:
 Incident: after the Multer upgrade, the S5 test "a CV of 5 MB plus one byte is refused and nothing is stored" failed (the request was accepted): our `maxCvBytes + 1` workaround and Multer 2.5.0's own `+1` stacked. Caught by the S5 test in `npm test`; fixed in the code (`a5efe2c`), the test was not touched.
 
 Checks: fresh clone of `pa4/docs` with the marker's `.env`: `npm ci --ignore-scripts`, `format:check`, `lint`, `npm test` 65/65 (88 s). After the two commits: `npm test` 65/65 with no `JWT_SECRET` set; `npm audit` 0 vulnerabilities, no package with an install script; Classroom `contract-check.mjs` per file with reseed and restart: 112/112. The BACKEND §5 S2 history commands over all 22 branches found no `.env`, password-bearing URL or JWT key; `JWT_SECRET= npm start` stops with the message; the S3 request with `Origin: http://attacker.example` gave 200 with no CORS header. Each test file as first committed, run on the final code: 57/62, the five failures being the three logged test-construction faults (`7e8cdc1`, `c3ec38b`, `670b0b1`). `vite build` reproduced the tracked `client/dist/`. `git diff -- server/test` reviewed: only the two import lines.
+
+## PA#5
+
+### 2026-12-07 - protecting main and documenting the R1 authorization decision (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git and GitHub CLI.
+
+Asked for:
+
+> Bật bảo vệ `main` theo kế hoạch, đưa bản tích hợp vào qua PR có review và CI xanh. Ghi nhận một việc Nhân thực sự tự làm bằng mục `Tool: none` hoặc `Rejected` phù hợp. Hiện AI log có PA#2–PA#4, chưa thấy mục PA#5 hay dòng `Tool: none`
+
+Changed: Enabled and verified protection on `main`. GitHub now requires a pull request with one approving review and successful GitHub Actions jobs for `format:check`, `lint` and `server tests`. The rules apply to administrators, dismiss stale approvals, require the branch to be up to date and block force pushes and deletion. [Branch protection](https://github.com/duynhan1412/clubflow/settings/branches).
+
+Checks: Dũng merged the PA#4 integration in PR #10 at `63c3162`. All three PR jobs had passed before the merge, and the post-merge check on `main` also passed. GitHub recorded zero reviews on PR #10, which merged before protection was enabled. [PR #10](https://github.com/duynhan1412/clubflow/pull/10) · [PR CI](https://github.com/duynhan1412/clubflow/actions/runs/47673672671) · [Main CI](https://github.com/duynhan1412/clubflow/actions/runs/47673855497).
+
+Rejected: On 2026-12-05 Nhân withheld authorization to start the C1/C3/C4 routes until the red R1 test was committed separately. He later explicitly authorized the test-only commit. Codex executed the Git operation. [Nhân's test-first instructions](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation) · [Original PA#4 entry](#2026-12-06---late-entry-for-the-2026-12-05-branch-setup-and-r1-commit-trịnh-duy-nhân--24127094) · [Test-only commit](https://github.com/duynhan1412/clubflow/commit/943b94c).
