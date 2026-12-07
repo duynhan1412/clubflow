@@ -1,28 +1,38 @@
-ClubFlow PA#5 | Fresh checkout of tag final
-Commit: f564fd0690c0cf890528085bcfbad69e3fa928cc
-Started (Asia/Saigon): 12/07/2026 14:52:28 +07:00
+ClubFlow PA#5 | Fresh clone of the submitted tree (tag final differs from this commit only by this file)
+Commit: 00e1c16197435e4e58fff80a5096f3376319f95c
+Started (Asia/Saigon): 12/07/2026 20:29:34 +07:00
+Environment: Docker node:22 (Debian) next to a postgres:17 container
 Node.js: v22.23.5
-npm: 11.19.1
+npm: 10.9.9
 PostgreSQL: 17.12; public tables before tests: 0
 Checkout status before setup: clean
 
 $ npm ci --ignore-scripts
 
-added 126 packages in 5m
+added 126 packages, and audited 127 packages in 2s
 
 24 packages are looking for funding
   run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
 Exit code: 0
 
 $ npm --prefix server ci --ignore-scripts
 
-added 102 packages, and audited 103 packages in 25s
+added 102 packages, and audited 103 packages in 955ms
 
 33 packages are looking for funding
   run `npm fund` for details
 
 found 0 vulnerabilities
 Exit code: 0
+
+server/.env: copied from .env.example; DATABASE_URL (empty database) and a random JWT_SECRET set, values not recorded
 
 $ npm run format:check
 
@@ -49,391 +59,391 @@ TAP version 13
 # Subtest: an unknown API path gets 404 in the shared error shape
 ok 1 - an unknown API path gets 404 in the shared error shape
   ---
-  duration_ms: 2925.9715
+  duration_ms: 662.762357
   type: 'test'
   ...
 # Subtest: broken JSON gets 400 in the shared error shape, not 500
 ok 2 - broken JSON gets 400 in the shared error shape, not 500
   ---
-  duration_ms: 101.9266
+  duration_ms: 10.942377
   type: 'test'
   ...
 # Subtest: C2 sign-in answers a JWT signed with JWT_SECRET that expires within 24 hours
 ok 3 - C2 sign-in answers a JWT signed with JWT_SECRET that expires within 24 hours
   ---
-  duration_ms: 3840.4329
+  duration_ms: 649.42752
   type: 'test'
   ...
 # Subtest: C2 an unknown e-mail and a wrong password get the same answer
 ok 4 - C2 an unknown e-mail and a wrong password get the same answer
   ---
-  duration_ms: 151.9556
+  duration_ms: 125.204455
   type: 'test'
   ...
 # Subtest: C2 sign-in with a blank or extra field gets 400 with a message per field
 ok 5 - C2 sign-in with a blank or extra field gets 400 with a message per field
   ---
-  duration_ms: 4.8774
+  duration_ms: 2.629159
   type: 'test'
   ...
 # Subtest: C2 the current user is read from a valid token and sign-out answers 204
 ok 6 - C2 the current user is read from a valid token and sign-out answers 204
   ---
-  duration_ms: 102.1915
+  duration_ms: 69.451506
   type: 'test'
   ...
 # Subtest: C2 a missing, foreign, unsigned, expired or edited token gets 401
 ok 7 - C2 a missing, foreign, unsigned, expired or edited token gets 401
   ---
-  duration_ms: 85.1056
+  duration_ms: 70.760681
   type: 'test'
   ...
 # Subtest: R1 publication is refused when a required interview date is missing and succeeds after correction
 ok 8 - R1 publication is refused when a required interview date is missing and succeeds after correction
   ---
-  duration_ms: 8110.3854
+  duration_ms: 1300.338309
   type: 'test'
   ...
 # Subtest: R1 publication is refused when the closing date is before the opening date and succeeds after correction
 ok 9 - R1 publication is refused when the closing date is before the opening date and succeeds after correction
   ---
-  duration_ms: 2867.7698
+  duration_ms: 1500.698377
   type: 'test'
   ...
 # Subtest: R1 publication is refused when a position has no quota and succeeds after correction
 ok 10 - R1 publication is refused when a position has no quota and succeeds after correction
   ---
-  duration_ms: 1954.6089
+  duration_ms: 700.285518
   type: 'test'
   ...
 # Subtest: R1 POST refuses a campaign ID over 255 UTF-8 bytes without changing state
 ok 11 - R1 POST refuses a campaign ID over 255 UTF-8 bytes without changing state
   ---
-  duration_ms: 3048.2059
+  duration_ms: 1212.46491
   type: 'test'
   ...
 # Subtest: R1 POST refuses a department ID over 255 UTF-8 bytes without changing state
 ok 12 - R1 POST refuses a department ID over 255 UTF-8 bytes without changing state
   ---
-  duration_ms: 3155.8272
+  duration_ms: 628.57774
   type: 'test'
   ...
 # Subtest: R1 PATCH refuses a department ID over 255 UTF-8 bytes without changing state
 ok 13 - R1 PATCH refuses a department ID over 255 UTF-8 bytes without changing state
   ---
-  duration_ms: 1015.9134
+  duration_ms: 680.500103
   type: 'test'
   ...
 # Subtest: R1 POST refuses a position ID over 255 UTF-8 bytes without changing state
 ok 14 - R1 POST refuses a position ID over 255 UTF-8 bytes without changing state
   ---
-  duration_ms: 2574.0437
+  duration_ms: 636.006576
   type: 'test'
   ...
 # Subtest: R1 PATCH refuses a position ID over 255 UTF-8 bytes without changing state
 ok 15 - R1 PATCH refuses a position ID over 255 UTF-8 bytes without changing state
   ---
-  duration_ms: 1141.8634
+  duration_ms: 610.025708
   type: 'test'
   ...
 # Subtest: R2 a valid application is stored with its CV
 ok 16 - R2 a valid application is stored with its CV
   ---
-  duration_ms: 8254.9759
+  duration_ms: 1248.952362
   type: 'test'
   ...
 # Subtest: R2 a statement over 300 words is refused and nothing is stored
 ok 17 - R2 a statement over 300 words is refused and nothing is stored
   ---
-  duration_ms: 2884.2834
+  duration_ms: 614.785279
   type: 'test'
   ...
 # Subtest: R2 availability outside the club slots is refused and nothing is stored
 ok 18 - R2 availability outside the club slots is refused and nothing is stored
   ---
-  duration_ms: 2524.0175
+  duration_ms: 608.408641
   type: 'test'
   ...
 # Subtest: R2 a missing CV, a non-PDF CV and missing fields are each explained
 ok 19 - R2 a missing CV, a non-PDF CV and missing fields are each explained
   ---
-  duration_ms: 2213.5745
+  duration_ms: 635.183157
   type: 'test'
   ...
 # Subtest: R2 a closed campaign refuses a new application and stores nothing
 ok 20 - R2 a closed campaign refuses a new application and stores nothing
   ---
-  duration_ms: 1552.4133
+  duration_ms: 611.315077
   type: 'test'
   ...
 # Subtest: R3 second application for the same position returns 409 with the id of A01
 ok 21 - R3 second application for the same position returns 409 with the id of A01
   ---
-  duration_ms: 2709.2724
+  duration_ms: 1208.318093
   type: 'test'
   ...
 # Subtest: R3 another position of the same campaign is allowed, the same one again is not
 ok 22 - R3 another position of the same campaign is allowed, the same one again is not
   ---
-  duration_ms: 2631.9171
+  duration_ms: 679.750077
   type: 'test'
   ...
 # Subtest: R4 rejecting A01 and changing its note leaves A02 as it was
 ok 23 - R4 rejecting A01 and changing its note leaves A02 as it was
   ---
-  duration_ms: 35447.328
+  duration_ms: 1241.45339
   type: 'test'
   ...
 # Subtest: R4 shortlisting A02 again does not change A01
 ok 24 - R4 shortlisting A02 again does not change A01
   ---
-  duration_ms: 4462.7466
+  duration_ms: 628.820242
   type: 'test'
   ...
 # Subtest: R4 a decision other than Shortlisted or Rejected is refused with a message for status
 ok 25 - R4 a decision other than Shortlisted or Rejected is refused with a message for status
   ---
-  duration_ms: 860.1744
+  duration_ms: 610.928151
   type: 'test'
   ...
 # Subtest: R5 generation follows the seeded placement order and explains A04 being Unassigned
 ok 26 - R5 generation follows the seeded placement order and explains A04 being Unassigned
   ---
-  duration_ms: 2649.1429
+  duration_ms: 1254.584466
   type: 'test'
   ...
 # Subtest: R5 chooses the first time, interviewer and room by contract order and skips Submitted applications
 ok 27 - R5 chooses the first time, interviewer and room by contract order and skips Submitted applications
   ---
-  duration_ms: 1599.2428
+  duration_ms: 850.63405
   type: 'test'
   ...
 # Subtest: R5 prefers an earlier time even when its qualified interviewer has a higher ID
 ok 28 - R5 prefers an earlier time even when its qualified interviewer has a higher ID
   ---
-  duration_ms: 1653.9232
+  duration_ms: 832.555961
   type: 'test'
   ...
 # Subtest: R5 explains an Unassigned application when no interviewer is qualified
 ok 29 - R5 explains an Unassigned application when no interviewer is qualified
   ---
-  duration_ms: 4336.791
+  duration_ms: 808.173433
   type: 'test'
   ...
 # Subtest: R5 explains an Unassigned application when no room is selected
 ok 30 - R5 explains an Unassigned application when no room is selected
   ---
-  duration_ms: 3652.0595
+  duration_ms: 813.6108
   type: 'test'
   ...
 # Subtest: R5 explains a booked interviewer by naming the blocking application in the reason
 ok 31 - R5 explains a booked interviewer by naming the blocking application in the reason
   ---
-  duration_ms: 5247.1503
+  duration_ms: 876.360457
   type: 'test'
   ...
 # Subtest: R5 explains an Unassigned application when its free interviewer has no free selected room
 ok 32 - R5 explains an Unassigned application when its free interviewer has no free selected room
   ---
-  duration_ms: 3016.0956
+  duration_ms: 799.166042
   type: 'test'
   ...
 # Subtest: R5 generates 15-minute appointments and ignores the trailing interval
 ok 33 - R5 generates 15-minute appointments and ignores the trailing interval
   ---
-  duration_ms: 3396.9195
+  duration_ms: 834.759513
   type: 'test'
   ...
 # Subtest: R5 generates 30-minute appointments and ignores the trailing interval
 ok 34 - R5 generates 30-minute appointments and ignores the trailing interval
   ---
-  duration_ms: 2787.1854
+  duration_ms: 859.288276
   type: 'test'
   ...
 # Subtest: R6 an applicant-only overlap names both applications and clears after moving one
 ok 35 - R6 an applicant-only overlap names both applications and clears after moving one
   ---
-  duration_ms: 2757.235
+  duration_ms: 664.12317
   type: 'test'
   ...
 # Subtest: R6 a room-only overlap names both applications and clears after changing rooms
 ok 36 - R6 a room-only overlap names both applications and clears after changing rooms
   ---
-  duration_ms: 1463.0429
+  duration_ms: 633.770728
   type: 'test'
   ...
 # Subtest: R6 a partial interviewer-only overlap names both applications and clears at the slot boundary
 ok 37 - R6 a partial interviewer-only overlap names both applications and clears at the slot boundary
   ---
-  duration_ms: 1389.7427
+  duration_ms: 868.483833
   type: 'test'
   ...
 # Subtest: R6 accepts an appointment covered by two adjacent applicant availability slots
 ok 38 - R6 accepts an appointment covered by two adjacent applicant availability slots
   ---
-  duration_ms: 2322.0807
+  duration_ms: 801.070828
   type: 'test'
   ...
 # Subtest: R6 reports all overlapping resources and sorted unique IDs even when a row fails qualification
 ok 39 - R6 reports all overlapping resources and sorted unique IDs even when a row fails qualification
   ---
-  duration_ms: 2119.2611
+  duration_ms: 617.061028
   type: 'test'
   ...
 # Subtest: R6 refuses a Rejected application in a Draft update and keeps the previous schedule
 ok 40 - R6 refuses a Rejected application in a Draft update and keeps the previous schedule
   ---
-  duration_ms: 2099.2978
+  duration_ms: 612.796337
   type: 'test'
   ...
 # Subtest: R7 refuses confirmation on the inclusive intake closing day
 ok 41 - R7 refuses confirmation on the inclusive intake closing day
   ---
-  duration_ms: 5628.5546
+  duration_ms: 1340.506055
   type: 'test'
   ...
 # Subtest: R7 refuses confirmation while an application is awaiting review
 ok 42 - R7 refuses confirmation while an application is awaiting review
   ---
-  duration_ms: 1298.0347
+  duration_ms: 783.692119
   type: 'test'
   ...
 # Subtest: R7 names Shortlisted applications without valid assignments, then confirms and locks the repaired Draft
 ok 43 - R7 names Shortlisted applications without valid assignments, then confirms and locks the repaired Draft
   ---
-  duration_ms: 1654.3651
+  duration_ms: 893.376147
   type: 'test'
   ...
 # Subtest: R7 confirmation serializes concurrent campaign, setup, application, screening and schedule writes
 ok 44 - R7 confirmation serializes concurrent campaign, setup, application, screening and schedule writes
   ---
-  duration_ms: 2525.9092
+  duration_ms: 1264.690537
   type: 'test'
   ...
 # Subtest: R8 only the assigned interviewer submits one assessment, after confirmation
 ok 45 - R8 only the assigned interviewer submits one assessment, after confirmation
   ---
-  duration_ms: 4356.4597
+  duration_ms: 1294.728811
   type: 'test'
   ...
 # Subtest: R8 an assessment with an invalid rating or empty comments is refused
 ok 46 - R8 an assessment with an invalid rating or empty comments is refused
   ---
-  duration_ms: 1329.7121
+  duration_ms: 606.735162
   type: 'test'
   ...
 # Subtest: R8 results wait for confirmation and only Shortlisted applications get one
 ok 47 - R8 results wait for confirmation and only Shortlisted applications get one
   ---
-  duration_ms: 2059.1117
+  duration_ms: 635.639832
   type: 'test'
   ...
 # Subtest: R8 Pass and Fail are per application; the applicant sees each after publication with a notification
 ok 48 - R8 Pass and Fail are per application; the applicant sees each after publication with a notification
   ---
-  duration_ms: 1102.6145
+  duration_ms: 770.874333
   type: 'test'
   ...
 # Subtest: S1 sign-in with SQL in the e-mail or password fails without a 500
 ok 49 - S1 sign-in with SQL in the e-mail or password fails without a 500
   ---
-  duration_ms: 2290.1387
+  duration_ms: 1176.970074
   type: 'test'
   ...
 # Subtest: S1 a real search, filter and sort still work
 ok 50 - S1 a real search, filter and sort still work
   ---
-  duration_ms: 2640.6685
+  duration_ms: 749.289092
   type: 'test'
   ...
 # Subtest: S1 SQL in search returns no extra rows and never 500
 ok 51 - S1 SQL in search returns no extra rows and never 500
   ---
-  duration_ms: 249.2026
+  duration_ms: 207.247473
   type: 'test'
   ...
 # Subtest: S1 SQL in a filter or sort parameter is refused with 400
 ok 52 - S1 SQL in a filter or sort parameter is refused with 400
   ---
-  duration_ms: 1178.7704
+  duration_ms: 1001.804234
   type: 'test'
   ...
 # Subtest: S2 the server stops with a message when JWT_SECRET is missing
 ok 53 - S2 the server stops with a message when JWT_SECRET is missing
   ---
-  duration_ms: 571.6376
+  duration_ms: 176.695397
   type: 'test'
   ...
 # Subtest: S2 the server starts and answers with JWT_SECRET set
 ok 54 - S2 the server starts and answers with JWT_SECRET set
   ---
-  duration_ms: 493.9533
+  duration_ms: 233.227467
   type: 'test'
   ...
 # Subtest: S3 C8 schedule read succeeds without allowing any origin or reflecting the attacker origin
 ok 55 - S3 C8 schedule read succeeds without allowing any origin or reflecting the attacker origin
   ---
-  duration_ms: 1654.3818
+  duration_ms: 682.172982
   type: 'test'
   ...
 # Subtest: S4 studentB reads only their own application and list
 ok 56 - S4 studentB reads only their own application and list
   ---
-  duration_ms: 3201.8458
+  duration_ms: 1232.6798
   type: 'test'
   ...
 # Subtest: S4 an applicant cannot open a CV, list or decide applications; no token gets 401
 ok 57 - S4 an applicant cannot open a CV, list or decide applications; no token gets 401
   ---
-  duration_ms: 1542.7655
+  duration_ms: 731.191942
   type: 'test'
   ...
 # Subtest: S4 the screening note on A01 appears in no answer to its applicant
 ok 58 - S4 the screening note on A01 appears in no answer to its applicant
   ---
-  duration_ms: 2848.2303
+  duration_ms: 686.206647
   type: 'test'
   ...
 # Subtest: S4 int-comms cannot read A01 or its CV or assess it, before or after confirmation
 ok 59 - S4 int-comms cannot read A01 or its CV or assess it, before or after confirmation
   ---
-  duration_ms: 4601.2877
+  duration_ms: 1234.792551
   type: 'test'
   ...
 # Subtest: S4 an interviewer lists only their own confirmed interviews; other roles get 403
 ok 60 - S4 an interviewer lists only their own confirmed interviews; other roles get 403
   ---
-  duration_ms: 4211.1902
+  duration_ms: 685.268724
   type: 'test'
   ...
 # Subtest: S4 studentA cannot record or publish a result
 ok 61 - S4 studentA cannot record or publish a result
   ---
-  duration_ms: 35797.9998
+  duration_ms: 655.509205
   type: 'test'
   ...
 # Subtest: S4 the A01 note appears in no interviewer or applicant answer, before and after confirmation and assessment
 ok 62 - S4 the A01 note appears in no interviewer or applicant answer, before and after confirmation and assessment
   ---
-  duration_ms: 2402.8723
+  duration_ms: 1250.050232
   type: 'test'
   ...
 # Subtest: S5 a CV of 5 MB plus one byte is refused and nothing is stored
 ok 63 - S5 a CV of 5 MB plus one byte is refused and nothing is stored
   ---
-  duration_ms: 4869.6309
+  duration_ms: 1286.652803
   type: 'test'
   ...
 # Subtest: S5 an HTML file named cv.pdf sent as application/pdf is refused
 ok 64 - S5 an HTML file named cv.pdf sent as application/pdf is refused
   ---
-  duration_ms: 3527.2986
+  duration_ms: 616.786067
   type: 'test'
   ...
 # Subtest: S5 a PDF named ../../index.js is stored under a server-made name and served as application/pdf
 ok 65 - S5 a PDF named ../../index.js is stored under a server-made name and served as application/pdf
   ---
-  duration_ms: 1137.8222
+  duration_ms: 686.824608
   type: 'test'
   ...
 1..65
@@ -444,5 +454,5 @@ ok 65 - S5 a PDF named ../../index.js is stored under a server-made name and ser
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 247321.0852
+# duration_ms 57822.625417
 Exit code: 0
