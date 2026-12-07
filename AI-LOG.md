@@ -1301,3 +1301,13 @@ Changed: Enabled and verified protection on `main`. GitHub now requires a pull r
 Checks: Dũng merged the PA#4 integration in PR #10 at `63c3162`. All three PR jobs had passed before the merge, and the post-merge check on `main` also passed. GitHub recorded zero reviews on PR #10, which merged before protection was enabled. [PR #10](https://github.com/duynhan1412/clubflow/pull/10) · [PR CI](https://github.com/duynhan1412/clubflow/actions/runs/47673672671) · [Main CI](https://github.com/duynhan1412/clubflow/actions/runs/47673855497).
 
 Rejected: On 2026-12-05 Nhân withheld authorization to start the C1/C3/C4 routes until the red R1 test was committed separately. He later explicitly authorized the test-only commit. Codex executed the Git operation. [Nhân's test-first instructions](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation) · [Original PA#4 entry](#2026-12-06---late-entry-for-the-2026-12-05-branch-setup-and-r1-commit-trịnh-duy-nhân--24127094) · [Test-only commit](https://github.com/duynhan1412/clubflow/commit/943b94c).
+
+### 2026-12-07 - PA#5 hand-in and PA#6 demo snapshot (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, GitHub Actions, Chrome, npm and PowerShell.
+
+Asked for: [Verbatim request](brief.md#2026-12-07--trịnh-duy-nhân--prepare-the-pa5-hand-in).
+
+Changed: Updated the PA#5 self-assessment and harness dossier and captured the Actions history in Chrome. Nhân authorized Codex to finalize the commit and prepare the local submission ZIP.
+
+Checks: GitHub showed successful PA#4 and PA#5 workflow runs, including an R7 failure followed by a successful implementation run. The ZIP's [gate transcript](checks/gates-final.txt) records the three clean-checkout commands and their exit codes for the submitted commit.

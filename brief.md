@@ -554,3 +554,7 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 2. Start the mock in `normal`, `slow`, `error` and `empty` via `MOCK_MODE`. Check loading, visible errors, Retry after restart, empty list messages and zero counts. Use the request log to check repeated requests and compare the frontend's request paths with the contract.
 3. Open and reload every browser route listed in `FRONTEND.md` directly on the production preview. Check 360, 768 and 1280 px with no page overflow or clipping. Check long Vietnamese names, 44 px standalone controls at 360 px, visible keyboard focus, meaningful landmarks, one logical `h1`, ordered headings, labelled inputs and links versus buttons. Validate the rendered HTML of the main screens in the W3C checker.
 4. Run the Classroom contract checker against a fresh normal-mode mock. Build a fresh `client/dist/` and check the preview with external network access off. Record actual results and remaining gaps in `AI-LOG.md`, `FRONTEND.md` and `SELF_ASSESSMENT_REPORT.md`.
+
+### 2026-12-07 — Trịnh Duy Nhân — Prepare the PA#5 hand-in
+
+> Cập nhật self accessment của PA5, chốt commit `final`, chạy ba gate từ bản sao sạch để tạo `checks/gates-final.txt`, chụp Actions thật vào `checks/ci-runs.png`, rồi đóng ZIP PA#5 kèm `.git` và bản build dùng cho PA#6.
