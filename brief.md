@@ -558,3 +558,7 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 ### 2026-12-07 — Trịnh Duy Nhân — Prepare the PA#5 hand-in
 
 > Cập nhật self accessment của PA5, chốt commit `final`, chạy ba gate từ bản sao sạch để tạo `checks/gates-final.txt`, chụp Actions thật vào `checks/ci-runs.png`, rồi đóng ZIP PA#5 kèm `.git` và bản build dùng cho PA#6.
+
+### 2026-12-07 — Tạ Đức Dũng — Review PR #11 and submit PA#4 and PA#5
+
+> (screenshot of Nhân's chat messages, no typed text) "moi tao pr len ay / kt thu r nop nhe thay / ca pa4 pa5 luon nhe"

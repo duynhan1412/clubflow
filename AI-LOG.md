@@ -1311,3 +1311,15 @@ Asked for: [Verbatim request](brief.md#2026-12-07--trịnh-duy-nhân--prepare-th
 Changed: Updated the PA#5 self-assessment and harness dossier and captured the Actions history in Chrome. Nhân authorized Codex to finalize the commit and prepare the local submission ZIP.
 
 Checks: GitHub showed successful PA#4 and PA#5 workflow runs, including an R7 failure followed by a successful implementation run. The ZIP's [gate transcript](checks/gates-final.txt) records the three clean-checkout commands and their exit codes for the submitted commit.
+
+### 2026-12-07 - reviewing PR #11 and preparing the PA#4 and PA#5 hand-in (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), Git, GitHub CLI and Docker.
+
+Asked for: Nhân's messages that PR #11 was open: check it, then hand in both PA#4 and PA#5 ([prompt](brief.md#2026-12-07--tạ-đức-dũng--review-pr-11-and-submit-pa4-and-pa5)).
+
+Kept: Nhân's HARNESS.md, PA#5 self-assessment (92) and Actions screenshot. The PA#4 ZIP stays the one built on 2026-12-06 from `63c3162`, because PR #11 replaces `SELF_ASSESSMENT_REPORT.md` with the PA#5 version.
+
+Changed: HARNESS §6 linked `AI-LOG.md#L146`, the blank line above the 2026-11-09 repository-setup entry; now `#L147`. `checks/gates-final.txt` is regenerated on the commit with this entry, so the transcript matches the submitted tree except for the transcript itself.
+
+Checks: every commit HARNESS.md and the PA#5 self-assessment name exists and matches its description; every `AI-LOG.md#L…` link lands on its entry (one off by one, fixed above); the PR adds to `AI-LOG.md` without changing any earlier line; `checks/ci-runs.png` shows PA#4 and PA#5 runs with the red R5–R7 test commits followed by the green `ad6c9a5`. Gate run from a fresh clone in `node:22` against PostgreSQL 17: see `checks/gates-final.txt`.
