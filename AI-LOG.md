@@ -1285,3 +1285,41 @@ Changed:
 Incident: after the Multer upgrade, the S5 test "a CV of 5 MB plus one byte is refused and nothing is stored" failed (the request was accepted): our `maxCvBytes + 1` workaround and Multer 2.5.0's own `+1` stacked. Caught by the S5 test in `npm test`; fixed in the code (`a5efe2c`), the test was not touched.
 
 Checks: fresh clone of `pa4/docs` with the marker's `.env`: `npm ci --ignore-scripts`, `format:check`, `lint`, `npm test` 65/65 (88 s). After the two commits: `npm test` 65/65 with no `JWT_SECRET` set; `npm audit` 0 vulnerabilities, no package with an install script; Classroom `contract-check.mjs` per file with reseed and restart: 112/112. The BACKEND §5 S2 history commands over all 22 branches found no `.env`, password-bearing URL or JWT key; `JWT_SECRET= npm start` stops with the message; the S3 request with `Origin: http://attacker.example` gave 200 with no CORS header. Each test file as first committed, run on the final code: 57/62, the five failures being the three logged test-construction faults (`7e8cdc1`, `c3ec38b`, `670b0b1`). `vite build` reproduced the tracked `client/dist/`. `git diff -- server/test` reviewed: only the two import lines.
+
+## PA#5
+
+### 2026-12-07 - protecting main and documenting the R1 authorization decision (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git and GitHub CLI.
+
+Asked for:
+
+> Bật bảo vệ `main` theo kế hoạch, đưa bản tích hợp vào qua PR có review và CI xanh. Ghi nhận một việc Nhân thực sự tự làm bằng mục `Tool: none` hoặc `Rejected` phù hợp. Hiện AI log có PA#2–PA#4, chưa thấy mục PA#5 hay dòng `Tool: none`
+
+Changed: Enabled and verified protection on `main`. GitHub now requires a pull request with one approving review and successful GitHub Actions jobs for `format:check`, `lint` and `server tests`. The rules apply to administrators, dismiss stale approvals, require the branch to be up to date and block force pushes and deletion. [Branch protection](https://github.com/duynhan1412/clubflow/settings/branches).
+
+Checks: Dũng merged the PA#4 integration in PR #10 at `63c3162`. All three PR jobs had passed before the merge, and the post-merge check on `main` also passed. GitHub recorded zero reviews on PR #10, which merged before protection was enabled. [PR #10](https://github.com/duynhan1412/clubflow/pull/10) · [PR CI](https://github.com/duynhan1412/clubflow/actions/runs/47673672671) · [Main CI](https://github.com/duynhan1412/clubflow/actions/runs/47673855497).
+
+Rejected: On 2026-12-05 Nhân withheld authorization to start the C1/C3/C4 routes until the red R1 test was committed separately. He later explicitly authorized the test-only commit. Codex executed the Git operation. [Nhân's test-first instructions](brief.md#2026-12-05--trịnh-duy-nhân--verify-the-committed-r1-test-before-implementation) · [Original PA#4 entry](#2026-12-06---late-entry-for-the-2026-12-05-branch-setup-and-r1-commit-trịnh-duy-nhân--24127094) · [Test-only commit](https://github.com/duynhan1412/clubflow/commit/943b94c).
+
+### 2026-12-07 - PA#5 hand-in and PA#6 demo snapshot (Trịnh Duy Nhân — 24127094)
+
+Tool: Codex, Git, GitHub Actions, Chrome, npm and PowerShell.
+
+Asked for: [Verbatim request](brief.md#2026-12-07--trịnh-duy-nhân--prepare-the-pa5-hand-in).
+
+Changed: Updated the PA#5 self-assessment and harness dossier and captured the Actions history in Chrome. Nhân authorized Codex to finalize the commit and prepare the local submission ZIP.
+
+Checks: GitHub showed successful PA#4 and PA#5 workflow runs, including an R7 failure followed by a successful implementation run. The ZIP's [gate transcript](checks/gates-final.txt) records the three clean-checkout commands and their exit codes for the submitted commit.
+
+### 2026-12-07 - reviewing PR #11 and preparing the PA#4 and PA#5 hand-in (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.5), Git, GitHub CLI and Docker.
+
+Asked for: Nhân's messages that PR #11 was open: check it, then hand in both PA#4 and PA#5 ([prompt](brief.md#2026-12-07--tạ-đức-dũng--review-pr-11-and-submit-pa4-and-pa5)).
+
+Kept: Nhân's HARNESS.md, PA#5 self-assessment (92) and Actions screenshot. The PA#4 ZIP stays the one built on 2026-12-06 from `63c3162`, because PR #11 replaces `SELF_ASSESSMENT_REPORT.md` with the PA#5 version.
+
+Changed: HARNESS §6 linked `AI-LOG.md#L146`, the blank line above the 2026-11-09 repository-setup entry; now `#L147`. `checks/gates-final.txt` is regenerated on the commit with this entry, so the transcript matches the submitted tree except for the transcript itself.
+
+Checks: every commit HARNESS.md and the PA#5 self-assessment name exists and matches its description; every `AI-LOG.md#L…` link lands on its entry (one off by one, fixed above); the PR adds to `AI-LOG.md` without changing any earlier line; `checks/ci-runs.png` shows PA#4 and PA#5 runs with the red R5–R7 test commits followed by the green `ad6c9a5`. Gate run from a fresh clone in `node:22` against PostgreSQL 17: see `checks/gates-final.txt`.
