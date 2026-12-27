@@ -1349,3 +1349,13 @@ Changed: Three slides (scope and product decisions, architecture, what does not 
 Rejected: Three statements in the assistant's own draft were wrong. The slides said the W1 diff held only the campaign change. The study notes named an S4 test for the confirmed-only interviewer query, but the R8 assessment test is the one that fails, and they implied that a test covers the pinned JWT algorithm.
 
 Checks: Removed seven lines one at a time in a temporary worktree and ran the related test files. Five removals turned a test red. Two did not, so these have no test: the pinned `algorithms` option in `auth.mjs`, and the CV clean-up after a failed insert in `applications.mjs`. In the browser, the Draft was refused with an error on its empty quota and then published, the restart with `-Keep` kept it, and “+ Gán khung giờ” placed A04 at 10:00 after the interviewer's hours were extended.
+
+### 2026-12-27 - publishing the recording and handing in PA#6 (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6) in Dũng's signed-in Chrome.
+
+Asked for: Dũng said Nhân had agreed, and asked the assistant to upload the video, fill in the form and hand in ([prompt](brief.md#2026-12-27--tạ-đức-dũng--pa6-publish-the-recording-and-hand-in)).
+
+Changed: The assistant uploaded the recording as an unlisted YouTube video, shared `SELF_ASSESSMENT_REPORT.pdf` from the school Drive with anyone who has the link, submitted the team form (shares 50/50, total 98) and turned in the slides, recording and self-assessment on Classroom at 21:08. Dũng authorized these steps; they are not a `Tool: none` task.
+
+Checks: The video and the PDF opened without signing in, and the downloaded PDF was identical to the local file. Every form answer was compared with the self-assessment before submission. After a reload, Classroom showed “Turned in” with the three files.

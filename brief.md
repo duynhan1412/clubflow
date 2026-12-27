@@ -574,3 +574,7 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 ### 2026-12-27 — Tạ Đức Dũng — PA#6: slides, demo script and oral study notes
 
 > làm luôn slide cho nhân đi, xong viết kịch bản demo với tài liệu ôn vấn đáp cho tôi
+
+### 2026-12-27 — Tạ Đức Dũng — PA#6: publish the recording and hand in
+
+> nhân ok rồi, đăng video lên youtube với điền form nộp bài luôn cho tôi đi
