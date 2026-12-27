@@ -1323,3 +1323,17 @@ Kept: Nhân's HARNESS.md, PA#5 self-assessment (92) and Actions screenshot. The 
 Changed: HARNESS §6 linked `AI-LOG.md#L146`, the blank line above the 2026-11-09 repository-setup entry; now `#L147`. `checks/gates-final.txt` is regenerated on the commit with this entry, so the transcript matches the submitted tree except for the transcript itself.
 
 Checks: every commit HARNESS.md and the PA#5 self-assessment name exists and matches its description; every `AI-LOG.md#L…` link lands on its entry (one off by one, fixed above); the PR adds to `AI-LOG.md` without changing any earlier line; `checks/ci-runs.png` shows PA#4 and PA#5 runs with the red R5–R7 test commits followed by the green `ad6c9a5`. Gate run from a fresh clone in `node:22` against PostgreSQL 17: see `checks/gates-final.txt`.
+
+## PA#6
+
+### 2026-12-27 - splitting PA#6, the test guard, the main-flow recording and the self-assessment (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), Chrome, Docker, PostgreSQL 17, puppeteer-core and ffmpeg.
+
+Asked for: Read the PA#6 requirements, split the work between both members, do Dũng's part and push it ([prompts](brief.md#2026-12-27--tạ-đức-dũng--pa6-read-the-requirements-split-the-work-and-do-dũngs-part)).
+
+Changed: `PA6-PLAN.md` from the rubric updated on 2026-12-12 (`2cd4cc4`). `checks/test-guard.mjs` and the `check:tests` CI job (`439be98`), required in `AGENTS.md` (`ccfa36f`). `docs/pa6/SELF_ASSESSMENT_REPORT.md`. The recording is kept outside the repository.
+
+Rejected: The assistant's first plan followed `REQUIREMENTS.md` §14, whose scoring and dates no longer apply; Dũng pointed it to the Classroom announcement. Its first demo plan was to restart the server with a later `APP_TODAY` to close applications; the rubric gives half the points for a step that needs a restart, so the demo moves the closing date in the campaign editor instead. The first recording was discarded because its captions did not match the picture.
+
+Checks: The guard refused four synthetic commits (test and code together, a test edit without a reason, a new `.skip`, a deleted test) and accepted two valid ones. On the PA#4 history it lists six test edits without a `Test-change` line and none mixed with code. One new campaign went through F1–F11 in the browser on the real API with the current date and no restart. Direct requests also returned 403 for an Applicant on Executive data, 404 for another applicant's A03, and 409 `CAMPAIGN_LOCKED` for campaign, decision and schedule writes after confirmation. An application sent just after closing was refused and the form kept its values.
