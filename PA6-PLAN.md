@@ -17,7 +17,7 @@ Written on 2026-12-27 from the rubric updated on 2026-12-12 (`PA6-rubric-final-d
 | Own commits       | Campaigns, interview setup, schedule, migrations, seed, format and lint CI    | Sign-in, applications, CVs, review, interviews, results, test harness, server test CI    |
 | Read before 12-29 | `applications.mjs`, `review.mjs`, `interviews.mjs`, `results.mjs`, `auth.mjs` | `scheduling.mjs`, `schedules.mjs`, `campaigns.mjs`, `migrations/`, `features/schedules/` |
 
-Slides (English): (1) scope F1–F11 and the product decisions we relied on; (2) one architecture diagram: React, `/api` proxy, Express, PostgreSQL, CV folder, JWT sign-in and roles; (3) what does not work yet.
+Slides (English), drafted by Dũng's assistant on 2026-12-27 at Dũng's request, for Nhân to check: (1) scope F1–F11 and the product decisions we relied on; (2) one architecture diagram: React, `/api` proxy, Express, PostgreSQL, CV folder, JWT sign-in and roles; (3) what does not work yet.
 
 ## W1: the change we present
 
