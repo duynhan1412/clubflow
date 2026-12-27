@@ -570,3 +570,7 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 > tôi mở sẵn browse tài khoản trường rồi đó, sẵn gg classroom luôn rồi, xài browse này đi
 
 > chưa cài, tự cài dùm tôi đi · chia việc cho tôi và nhân trước, xong sau đó làm phần của tôi trước rồi push lên đi
+
+### 2026-12-27 — Tạ Đức Dũng — PA#6: slides, demo script and oral study notes
+
+> làm luôn slide cho nhân đi, xong viết kịch bản demo với tài liệu ôn vấn đáp cho tôi

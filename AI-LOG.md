@@ -1337,3 +1337,15 @@ Changed: `PA6-PLAN.md` from the rubric updated on 2026-12-12 (`2cd4cc4`). `check
 Rejected: The assistant's first plan followed `REQUIREMENTS.md` §14, whose scoring and dates no longer apply; Dũng pointed it to the Classroom announcement. Its first demo plan was to restart the server with a later `APP_TODAY` to close applications; the rubric gives half the points for a step that needs a restart, so the demo moves the closing date in the campaign editor instead. The first recording was discarded because its captions did not match the picture.
 
 Checks: The guard refused four synthetic commits (test and code together, a test edit without a reason, a new `.skip`, a deleted test) and accepted two valid ones. On the PA#4 history it lists six test edits without a `Test-change` line and none mixed with code. One new campaign went through F1–F11 in the browser on the real API with the current date and no restart. Direct requests also returned 403 for an Applicant on Executive data, 404 for another applicant's A03, and 409 `CAMPAIGN_LOCKED` for campaign, decision and schedule writes after confirmation. An application sent just after closing was refused and the form kept its values.
+
+### 2026-12-27 - PA#6 slides, demo script and oral study notes (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), PowerShell, puppeteer-core, Node test runner and PostgreSQL 17.
+
+Asked for: Make the slides that the plan gave to Nhân, then a demo script and oral study notes for Dũng ([prompt](brief.md#2026-12-27--tạ-đức-dũng--pa6-slides-demo-script-and-oral-study-notes)).
+
+Changed: Three slides (scope and product decisions, architecture, what does not work yet) and one on the workflow. A start script for the demo that reseeds, starts both servers with the real date, creates the demo Draft through the API and opens one Chrome profile per role. These files and the study notes stay outside the repository. In the self-assessment, W1.2 now says that `git diff 8f58251 ad6c9a5` also holds the C8/C9 schedule routes.
+
+Rejected: Three statements in the assistant's own draft were wrong. The slides said the W1 diff held only the campaign change. The study notes named an S4 test for the confirmed-only interviewer query, but the R8 assessment test is the one that fails, and they implied that a test covers the pinned JWT algorithm.
+
+Checks: Removed seven lines one at a time in a temporary worktree and ran the related test files. Five removals turned a test red. Two did not, so these have no test: the pinned `algorithms` option in `auth.mjs`, and the CV clean-up after a failed insert in `applications.mjs`. In the browser, the Draft was refused with an error on its empty quota and then published, the restart with `-Keep` kept it, and “+ Gán khung giờ” placed A04 at 10:00 after the interviewer's hours were extended.
