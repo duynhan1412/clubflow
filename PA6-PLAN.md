@@ -29,5 +29,7 @@ One new campaign goes from publication to results, without restarting the server
 
 ## Open before the slot
 
+- Nhân: after confirmation, the schedule page still shows the last condition (“Không còn điều kiện chặn”) as a warning, because `canConfirm` is false for a confirmed schedule (`GateList` in `client/features/schedules/index.jsx`).
+- Nhân: read `docs/pa6/SELF_ASSESSMENT_REPORT.md` and agree with the 50/50 shares before the hand-in.
 - Neither member has a `Tool: none` entry in AI-LOG.md (W4.3). Each writes one only for work really done without an assistant.
 - Rehearse once from a cold start in a Meet call, sharing the entire screen. Both laptops hold the demoed commit.
