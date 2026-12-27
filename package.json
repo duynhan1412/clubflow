@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "format:check": "prettier --check .",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "eslint . --max-warnings 0",
+    "check:tests": "node checks/test-guard.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
