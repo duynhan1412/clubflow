@@ -1359,3 +1359,15 @@ Asked for: Dũng said Nhân had agreed, and asked the assistant to upload the vi
 Changed: The assistant uploaded the recording as an unlisted YouTube video, shared `SELF_ASSESSMENT_REPORT.pdf` from the school Drive with anyone who has the link, submitted the team form (shares 50/50, total 98) and turned in the slides, recording and self-assessment on Classroom at 21:08. Dũng authorized these steps; they are not a `Tool: none` task.
 
 Checks: The video and the PDF opened without signing in, and the downloaded PDF was identical to the local file. Every form answer was compared with the self-assessment before submission. After a reload, Classroom showed “Turned in” with the three files.
+
+### 2026-12-29 - redesigning the interface (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Research UI skills and comparable products, choose the style with the best UX and apply it ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-redesign-the-interface)).
+
+Changed: The assistant read three sets of UI guidance (a local `beautiful-ui` skill, Anthropic's `frontend-design`, Vercel's Web Interface Guidelines), a comparison of Ashby, Greenhouse and Lever, and Linear's account of its redesign. The Executive now works in a sidebar that lists the campaign's five steps with their real status, and the overview states the next action (`client/src/campaignProgress.js`). Applicants see a four-step progress line on each application. Three separate style sheets now share one set of tokens, buttons, fields and messages. The schedule shows each interview as a compact row with the confirmation conditions beside it; editors keep Save on screen; Shortlist and Reject stay visible beside the application. The public page has its Apply button at the top and one per position. These changes include Nhân's C1, C3, C4 and C8/C9 screens. No API, contract, server or test file changed.
+
+Rejected: The first render still cut off “Xem chi tiết” beside an open application, let text show through under the decision panel, and squeezed the quota error into four lines. While fixing these, the assistant removed a null check in `campaignProgress.js` and every Executive page crashed; the browser run of the demo flow caught it.
+
+Checks: On the production build and a freshly seeded database, the 18-step demo flow passed in a browser, from a refused publication to the published results and both notifications. Fourteen pages had no horizontal overflow at 360, 768 and 1280 px and no axe WCAG A/AA violation at 360 and 1280 px. At 360 px no control was under 44 px and no text under 16 px. `format:check` and `lint` passed. The server tests were not run locally because no server file changed.
