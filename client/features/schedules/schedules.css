@@ -114,10 +114,6 @@
   .schedule-empty {
     padding-inline: var(--cf-space-5);
   }
-
-  .schedule-rows .app-savebar {
-    padding-inline: var(--cf-space-5);
-  }
 }
 
 @media (min-width: 80rem) {

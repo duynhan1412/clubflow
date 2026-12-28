@@ -35,6 +35,7 @@
   --cf-radius-sm: 0.375rem;
   --cf-radius: 0.5rem;
   --cf-radius-lg: 0.75rem;
+  --cf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23545e74' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.25 4 4 4-4'/%3E%3C/svg%3E");
   --cf-shadow: 0 1px 2px rgb(24 29 46 / 5%), 0 2px 8px rgb(24 29 46 / 4%);
   --cf-shadow-raised:
     0 2px 4px rgb(24 29 46 / 6%), 0 12px 32px rgb(24 29 46 / 14%);
@@ -67,6 +68,7 @@
   --cf-danger-line: #85463f;
   --cf-warning: #f2c175;
   --cf-warning-soft: #3c2e17;
+  --cf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a9b2c7' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.25 4 4 4-4'/%3E%3C/svg%3E");
   --cf-shadow: none;
   --cf-shadow-raised: 0 12px 32px rgb(0 0 0 / 55%);
   --cf-shadow-bar: 0 -4px 16px rgb(0 0 0 / 40%);
@@ -131,6 +133,13 @@ dl,
 dd,
 fieldset {
   margin: 0;
+}
+
+/* No single word left alone on a last line. */
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
 
 strong,
@@ -275,6 +284,11 @@ svg {
   color: var(--cf-text);
 }
 
+/* The mobile strip scrolls and would clip a ring drawn outside the link. */
+.app-nav a:focus-visible {
+  outline-offset: -3px;
+}
+
 .app-nav a[aria-current='page'] {
   background: var(--cf-primary-soft);
   color: var(--cf-primary-dark);
@@ -332,6 +346,12 @@ svg {
 
 .app-nav--workspace a {
   white-space: nowrap;
+}
+
+/* Keeps the steps in place while their status loads. */
+.app-step__detail:empty::before,
+.app-nav__campaign:empty::before {
+  content: '\a0';
 }
 
 .app-nav__campaign,
@@ -520,10 +540,12 @@ svg {
     border-color 120ms ease;
 }
 
-.app-button:hover {
-  border-color: var(--cf-primary-dark);
-  background: var(--cf-primary-dark);
-  color: var(--cf-on-primary);
+@media (hover: hover) {
+  .app-button:hover {
+    border-color: var(--cf-primary-dark);
+    background: var(--cf-primary-dark);
+    color: var(--cf-on-primary);
+  }
 }
 
 .app-button--secondary {
@@ -532,10 +554,12 @@ svg {
   color: var(--cf-text);
 }
 
-.app-button--secondary:hover {
-  border-color: var(--cf-line-strong);
-  background: var(--cf-surface-alt);
-  color: var(--cf-text);
+@media (hover: hover) {
+  .app-button--secondary:hover {
+    border-color: var(--cf-line-strong);
+    background: var(--cf-surface-alt);
+    color: var(--cf-text);
+  }
 }
 
 .app-button--icon {
@@ -555,10 +579,18 @@ svg {
   color: var(--cf-danger);
 }
 
-.app-button--danger:hover {
-  border-color: var(--cf-danger);
-  background: var(--cf-danger-soft);
-  color: var(--cf-danger);
+@media (hover: hover) {
+  .app-button--danger:hover {
+    border-color: var(--cf-danger);
+    background: var(--cf-danger-soft);
+    color: var(--cf-danger);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-button:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.98;
+  }
 }
 
 .app-button:disabled,
@@ -569,9 +601,10 @@ svg {
   cursor: not-allowed;
 }
 
+/* Baseline alignment follows the text, so a badge sits level inside a sentence. */
 .app-badge {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.375rem;
   width: fit-content;
   max-width: 100%;
@@ -585,6 +618,7 @@ svg {
 
 .app-badge::before {
   content: '';
+  align-self: center;
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
@@ -621,7 +655,10 @@ svg {
 
 .app-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(11rem, 22%)), 1fr)
+  );
   gap: var(--cf-space-3) var(--cf-space-5);
 }
 
@@ -785,13 +822,43 @@ svg {
   color: var(--cf-text);
 }
 
+/* The browser's own arrow sits against the border and ignores the padding. */
+.app-field select {
+  padding-right: 2.25rem;
+  appearance: none;
+  background-image: var(--cf-chevron);
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+
 .app-field textarea {
   padding-block: var(--cf-space-2);
   resize: vertical;
 }
 
-.app-field input[type='file'] {
-  padding: var(--cf-space-2);
+.app-field ::-webkit-calendar-picker-indicator {
+  margin-inline-start: var(--cf-space-1);
+  cursor: pointer;
+}
+
+.app-field input:not([type='checkbox']):not([type='radio'])[type='file'] {
+  padding: 0.3125rem;
+  color: var(--cf-muted);
+}
+
+.app-field ::file-selector-button {
+  min-height: calc(var(--cf-tap) - 0.75rem);
+  margin: 0 var(--cf-space-3) 0 0;
+  padding: 0 var(--cf-space-3);
+  border: 0;
+  border-radius: calc(var(--cf-radius) - 0.3125rem + 0.125rem);
+  background: var(--cf-surface-alt);
+  color: var(--cf-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .app-field input:hover:not(:disabled),
@@ -839,7 +906,56 @@ input[type='radio'] {
   height: 1.25rem;
   flex-shrink: 0;
   margin: 0;
-  accent-color: var(--cf-primary);
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  border: 1.5px solid var(--cf-line-strong);
+  background: var(--cf-surface);
+  cursor: inherit;
+}
+
+input[type='checkbox'] {
+  border-radius: 0.25rem;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+:is(input[type='checkbox'], input[type='radio']):checked {
+  border-color: var(--cf-primary);
+  background: var(--cf-primary);
+}
+
+:is(input[type='checkbox'], input[type='radio']):checked::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: var(--cf-on-primary);
+}
+
+input[type='checkbox']:checked::before {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.75 8.5 3 3 5.5-6.5'/%3E%3C/svg%3E")
+    center / contain;
+}
+
+input[type='radio']:checked::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+:is(input[type='checkbox'], input[type='radio']):disabled {
+  opacity: 0.6;
+}
+
+/* High-contrast modes drop custom backgrounds, so they get the system control back. */
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'],
+  .app-field select {
+    appearance: auto;
+  }
 }
 
 /* A choice that is a whole selectable tile: slots, rooms, ratings, Pass/Fail. */
@@ -857,8 +973,10 @@ input[type='radio'] {
   cursor: pointer;
 }
 
-.app-choice:hover {
-  border-color: var(--cf-line-strong);
+@media (hover: hover) {
+  .app-choice:hover {
+    border-color: var(--cf-line-strong);
+  }
 }
 
 .app-choice:has(input:checked) {
@@ -972,6 +1090,14 @@ fieldset:disabled .app-choice {
   color: var(--cf-muted);
 }
 
+/* On phones the bar holds only the action until there is something to save. */
+@media (max-width: 47.99rem) {
+  .app-savebar__idle,
+  .app-savebar__row > .app-savebar__extra {
+    display: none;
+  }
+}
+
 /* ---------- Async states ---------- */
 
 .app-state {
@@ -1081,6 +1207,11 @@ fieldset:disabled .app-choice {
 
   .app-card {
     padding: var(--cf-space-5);
+  }
+
+  /* Same inset as the cards above it. */
+  .app-savebar {
+    padding-inline: var(--cf-space-5);
   }
 
   .app-stats {

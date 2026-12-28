@@ -1484,7 +1484,7 @@ export function CampaignEditorPage({
                 </p>
               ) : null}
               <div className="app-savebar__row">
-                <p>
+                <p className={isDirty ? undefined : 'app-savebar__idle'}>
                   {isDirty ? 'Có thay đổi chưa lưu.' : 'Không có thay đổi mới.'}
                 </p>
                 {savedId && !campaignId && getCampaignPath?.(savedId) ? (
@@ -2000,6 +2000,31 @@ export function InterviewSetupPage({
                   onChange={(value) => updateSetup('interviewDate', value)}
                   error={errors.interviewDate}
                 />
+                <div className="app-field">
+                  <label htmlFor="setup-duration">Thời lượng mỗi lượt</label>
+                  <select
+                    id="setup-duration"
+                    data-field-path="durationMinutes"
+                    value={setup.durationMinutes}
+                    onChange={(event) =>
+                      updateSetup('durationMinutes', Number(event.target.value))
+                    }
+                    aria-describedby={
+                      errors.durationMinutes
+                        ? 'setup-duration-error'
+                        : undefined
+                    }
+                    aria-invalid={errors.durationMinutes ? 'true' : undefined}
+                  >
+                    <option value={15}>15 phút</option>
+                    <option value={20}>20 phút</option>
+                    <option value={30}>30 phút</option>
+                  </select>
+                  <FieldError
+                    id="setup-duration"
+                    message={errors.durationMinutes}
+                  />
+                </div>
                 <Field
                   id="setup-window-start"
                   fieldPath="interviewWindow.start"
@@ -2028,31 +2053,6 @@ export function InterviewSetupPage({
                   }
                   error={errors['interviewWindow.end']}
                 />
-                <div className="app-field">
-                  <label htmlFor="setup-duration">Thời lượng mỗi lượt</label>
-                  <select
-                    id="setup-duration"
-                    data-field-path="durationMinutes"
-                    value={setup.durationMinutes}
-                    onChange={(event) =>
-                      updateSetup('durationMinutes', Number(event.target.value))
-                    }
-                    aria-describedby={
-                      errors.durationMinutes
-                        ? 'setup-duration-error'
-                        : undefined
-                    }
-                    aria-invalid={errors.durationMinutes ? 'true' : undefined}
-                  >
-                    <option value={15}>15 phút</option>
-                    <option value={20}>20 phút</option>
-                    <option value={30}>30 phút</option>
-                  </select>
-                  <FieldError
-                    id="setup-duration"
-                    message={errors.durationMinutes}
-                  />
-                </div>
               </div>
             </section>
 
@@ -2206,11 +2206,11 @@ export function InterviewSetupPage({
             </p>
           ) : null}
           <div className="app-savebar__row">
-            <p>
+            <p className={isDirty ? undefined : 'app-savebar__idle'}>
               {isDirty ? 'Có thay đổi chưa lưu.' : 'Không có thay đổi mới.'}
             </p>
             <Link
-              className="app-button app-button--secondary"
+              className="app-button app-button--secondary app-savebar__extra"
               to={campaignUiRoutes.schedule(campaignId)}
             >
               Mở lịch phỏng vấn

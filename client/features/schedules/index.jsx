@@ -396,7 +396,8 @@ function SetupOverview({ setup, schedule, setupPath }) {
                   <li key={person.id}>
                     <strong>{person.name}</strong>
                     <span>
-                      {titles.join(', ')} · {rangesLabel(person.availability)}
+                      {titles.join(', ')}, rảnh{' '}
+                      {rangesLabel(person.availability)}
                     </span>
                   </li>
                 );
@@ -471,7 +472,7 @@ function GateList({ summary, schedule, campaign, setup }) {
       passed: completeSetup,
       title: 'Thiết lập phỏng vấn hợp lệ',
       detail: completeSetup
-        ? `${formatDate(setup.interviewDate)} · ${setup.interviewWindow.start}–${setup.interviewWindow.end} · ${setup.durationMinutes} phút.`
+        ? `${formatDate(setup.interviewDate)}, ${rangesLabel([setup.interviewWindow])}, mỗi lượt ${setup.durationMinutes}\u00a0phút.`
         : 'Cần ngày phỏng vấn, khung giờ hợp lệ và thời lượng 15, 20 hoặc 30 phút.',
     },
     {
@@ -484,7 +485,7 @@ function GateList({ summary, schedule, campaign, setup }) {
     {
       passed: allRowsValid,
       title: 'Mỗi đơn Shortlisted có đúng một lịch hợp lệ',
-      detail: `${summary?.proposed ?? 0} Proposed · ${summary?.conflict ?? 0} Conflict · ${summary?.unassigned ?? 0} Unassigned.`,
+      detail: `${summary?.proposed ?? 0}\u00a0Proposed, ${summary?.conflict ?? 0}\u00a0Conflict, ${summary?.unassigned ?? 0}\u00a0Unassigned.`,
     },
   ];
   return (
@@ -1178,7 +1179,10 @@ export function SchedulePage({ api, campaignId, interviewSetupPath }) {
               ) : null}
               {schedule && !isConfirmed ? (
                 <div className="app-savebar__row">
-                  <p role="status">
+                  <p
+                    className={isDirty ? undefined : 'app-savebar__idle'}
+                    role="status"
+                  >
                     {isDirty
                       ? 'Có thay đổi chưa lưu. Lưu để kiểm tra lại lịch.'
                       : 'Mỗi lần lưu, mọi lượt được kiểm tra lại.'}

@@ -119,6 +119,10 @@
   white-space: pre-line;
 }
 
+.review-detail .app-facts > div:has(.review-slots) {
+  grid-column: 1 / -1;
+}
+
 .review-slots {
   display: flex;
   flex-wrap: wrap;
@@ -175,7 +179,7 @@
    on its own with the decision pinned to its end. */
 @media (min-width: 80rem) {
   .review-layout--with-detail {
-    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .review-layout--with-detail .review-table {
@@ -189,7 +193,15 @@
   }
 
   .review-layout--with-detail .review-table :is(th, td) {
-    padding-inline: var(--cf-space-3);
+    padding-inline: 0.625rem;
+  }
+
+  .review-layout--with-detail .review-table :is(th, td):first-child {
+    padding-left: var(--cf-space-4);
+  }
+
+  .review-layout--with-detail .review-table td:last-child {
+    padding-right: var(--cf-space-4);
   }
 
   .review-layout--with-detail .review-table__name {
@@ -211,7 +223,7 @@
 
   .review-detail .review-decision {
     position: sticky;
-    bottom: 0;
+    bottom: -1px;
     margin-inline: calc(-1 * var(--cf-space-5));
     padding: var(--cf-space-3) var(--cf-space-5) var(--cf-space-4);
     border-top: 1px solid var(--cf-line);

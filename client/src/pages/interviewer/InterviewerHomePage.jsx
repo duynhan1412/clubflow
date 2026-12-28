@@ -183,10 +183,7 @@ function InterviewCard({
         />
       </div>
 
-      <section
-        className="interview-card__assessment"
-        aria-labelledby={`${headingId}-assessment`}
-      >
+      <div className="interview-card__assessment">
         <h4 id={`${headingId}-assessment`} tabIndex={-1}>
           {assessment ? 'Đánh giá đã gửi' : 'Đánh giá buổi phỏng vấn'}
         </h4>
@@ -217,7 +214,7 @@ function InterviewCard({
             onAlreadySubmitted={onAlreadySubmitted}
           />
         )}
-      </section>
+      </div>
     </article>
   );
 }

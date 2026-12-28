@@ -28,12 +28,20 @@ const NEVER_EMPTY = () => false;
 const FILTER_KEYS = ['search', 'status', 'positionId', 'sort'];
 const DEFAULT_SORT = 'submittedAt';
 const SORT_OPTIONS = [
-  { value: 'submittedAt', label: 'Ngày nộp: cũ nhất trước' },
-  { value: '-submittedAt', label: 'Ngày nộp: mới nhất trước' },
-  { value: 'applicantName', label: 'Tên ứng viên: A–Z' },
-  { value: '-applicantName', label: 'Tên ứng viên: Z–A' },
+  { value: 'submittedAt', label: 'Nộp cũ nhất trước' },
+  { value: '-submittedAt', label: 'Nộp mới nhất trước' },
+  { value: 'applicantName', label: 'Tên A–Z' },
+  { value: '-applicantName', label: 'Tên Z–A' },
 ];
 const STATUS_OPTIONS = ['Submitted', 'Shortlisted', 'Rejected'];
+
+const STATISTICS = [
+  ['totalApplications', 'Tổng số đơn'],
+  ['applicants', 'Ứng viên'],
+  ['submitted', 'Submitted'],
+  ['shortlisted', 'Shortlisted', 'is-success'],
+  ['rejected', 'Rejected', 'is-danger'],
+];
 
 const FILTER_FIELD_KEYS = {
   'query.search': 'review-search',
@@ -253,35 +261,19 @@ export function ReviewPage({ campaignId }) {
         <h2 id="review-stats-heading" className="app-visually-hidden">
           Thống kê toàn chiến dịch
         </h2>
-        {statistics ? (
-          <ul className="app-stats">
-            <li>
-              <span>Tổng số đơn</span>
-              <strong>{statistics.totalApplications}</strong>
-            </li>
-            <li>
-              <span>Ứng viên</span>
-              <strong>{statistics.applicants}</strong>
-            </li>
-            <li>
-              <span>Submitted</span>
-              <strong>{statistics.submitted}</strong>
-            </li>
-            <li className={statistics.shortlisted ? 'is-success' : undefined}>
-              <span>Shortlisted</span>
-              <strong>{statistics.shortlisted}</strong>
-            </li>
-            <li className={statistics.rejected ? 'is-danger' : undefined}>
-              <span>Rejected</span>
-              <strong>{statistics.rejected}</strong>
-            </li>
-          </ul>
-        ) : list.status === 'error' ? (
+        {list.status === 'error' ? (
           <p className="app-muted">
             Thống kê sẽ hiển thị khi danh sách đơn tải lại thành công.
           </p>
         ) : (
-          <AsyncState status="loading" loadingLabel="Đang tải thống kê…" />
+          <ul className="app-stats" aria-busy={!statistics}>
+            {STATISTICS.map(([key, label, tone]) => (
+              <li key={key} className={statistics?.[key] ? tone : undefined}>
+                <span>{label}</span>
+                <strong>{statistics?.[key] ?? '–'}</strong>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 

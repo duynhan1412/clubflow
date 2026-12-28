@@ -49,7 +49,7 @@ export function ResultsPage({ campaignId }) {
 
   return (
     <div className="app-stack app-stack--page">
-      <PageHeader title="Kết quả phỏng vấn" eyebrow="Ban điều hành">
+      <PageHeader title="Kết quả phỏng vấn">
         <p>
           Ghi Đạt hoặc Không đạt cho từng đơn Shortlisted sau buổi phỏng vấn,
           rồi công bố cho ứng viên.
@@ -305,10 +305,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
         <p className="results-row__position">{row.positionTitle}</p>
       </div>
 
-      <section
-        className="results-row__assessment"
-        aria-labelledby={`${headingId}-assessment`}
-      >
+      <div className="results-row__assessment">
         <h4 id={`${headingId}-assessment`}>Đánh giá phỏng vấn</h4>
         <AsyncState
           status={
@@ -328,12 +325,9 @@ function ResultRow({ api, row, onRecorded, onStale }) {
             <p>Chưa có đánh giá cho đơn này.</p>
           )}
         </AsyncState>
-      </section>
+      </div>
 
-      <section
-        className="results-row__result"
-        aria-labelledby={`${headingId}-result`}
-      >
+      <div className="results-row__result">
         <h4 id={`${headingId}-result`}>Kết quả</h4>
         <p className="results-row__state">
           {row.result ? (
@@ -421,7 +415,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
             {describeError(state.error, RESULT_ERROR_MESSAGES)}
           </p>
         ) : null}
-      </section>
+      </div>
     </article>
   );
 }

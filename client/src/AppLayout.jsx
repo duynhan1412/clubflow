@@ -15,15 +15,13 @@ import { ThemeToggle } from './components/ThemeToggle.jsx';
 
 function useExecutiveCampaignId(enabled) {
   const match = useMatch('/executive/campaigns/:campaignId/*');
-  const routeId =
-    match?.params.campaignId && match.params.campaignId !== 'new'
-      ? match.params.campaignId
-      : null;
+  const routeId = match?.params.campaignId;
   // The public collection names the current campaign when the URL has no campaign context.
   const { data } = useApiResource(
     enabled && !routeId ? '/api/campaigns' : null,
   );
-  if (!enabled) return null;
+  // A campaign being created has no steps yet.
+  if (!enabled || routeId === 'new') return null;
   return routeId ?? data?.campaigns?.[0]?.id ?? null;
 }
 
@@ -64,9 +62,7 @@ function BrandMark() {
 function WorkspaceSteps({ progress }) {
   return (
     <>
-      {progress.campaign ? (
-        <p className="app-nav__campaign">{progress.campaign.name}</p>
-      ) : null}
+      <p className="app-nav__campaign">{progress.campaign?.name}</p>
       <ol>
         {progress.steps.map((step) => (
           <li key={step.key}>
@@ -114,7 +110,10 @@ export function AppLayout() {
     await signOut();
   }
 
-  const workspace = role === 'Executive';
+  // The session check must not swap the layout under an Executive who reloads a page.
+  const workspace =
+    role === 'Executive' ||
+    (status === 'checking' && pathname.startsWith('/executive'));
   return (
     <div className={`app-frame${workspace ? ' app-frame--workspace' : ''}`}>
       <a className="app-skip-link" href="#main-content">

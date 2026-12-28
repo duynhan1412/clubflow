@@ -39,7 +39,7 @@ export function formatCalendarDate(value) {
 
 export function formatInterview(interview) {
   if (!interview) return null;
-  return `${formatCalendarDate(interview.date)}, ${interview.start}–${interview.end} · ${interview.roomName}`;
+  return `${formatCalendarDate(interview.date)}, ${interview.start}\u2060–\u2060${interview.end}, ${interview.roomName}`;
 }
 
 export const RESULT_LABELS = {
