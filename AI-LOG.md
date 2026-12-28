@@ -1371,3 +1371,13 @@ Changed: The assistant read three sets of UI guidance (a local `beautiful-ui` sk
 Rejected: The first render still cut off “Xem chi tiết” beside an open application, let text show through under the decision panel, and squeezed the quota error into four lines. While fixing these, the assistant removed a null check in `campaignProgress.js` and every Executive page crashed; the browser run of the demo flow caught it.
 
 Checks: On the production build and a freshly seeded database, the 18-step demo flow passed in a browser, from a refused publication to the published results and both notifications. Fourteen pages had no horizontal overflow at 360, 768 and 1280 px and no axe WCAG A/AA violation at 360 and 1280 px. At 360 px no control was under 44 px and no text under 16 px. `format:check` and `lint` passed. The server tests were not run locally because no server file changed.
+
+### 2026-12-29 - checking the colours and adding a dark theme (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Dũng asked whether the colours were the best choice and where the light and dark modes were ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-colours-and-dark-theme)).
+
+Changed: The redesign had no dark theme, so the assistant added one with its own palette and a button in the header. The first visit follows the system setting and the choice is saved in `localStorage`. Colours that were written directly in the style sheets became tokens. The light palette was kept after its contrast was measured.
+
+Checks: Measured text contrast in the light palette was at least 5.75:1. On the production build, the 18-step demo flow passed in the dark theme, and axe found no WCAG A/AA violation on 14 pages at 360 and 1280 px in either theme. The system default, the button, the keyboard and the saved choice after a reload were each tried in the browser.

@@ -517,6 +517,10 @@ P3 kiểm tra csv chưa đủ: R7 chỉ kiểm tra 200 và kiểu text/csv. CSV 
 
 > xong hết rồi, bây giờ có một vấn đề là UI đang quá xấu. Hãy đi research các skill làm UI rồi enhance lại UI sao cho nó vừa đẹp, vừa UX tốt. Coi xem những app tương tự mà thế giới làm có UI như nào, chọn ra style có UX tốt nhất và là UI theo nó
 
+### 2026-12-29 — Tạ Đức Dũng — PA#6: colours and dark theme
+
+> màu này theo bạn đã tối ưu nhất cho app chưa, rồi sáng tối đâu
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
