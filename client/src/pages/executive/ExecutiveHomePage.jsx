@@ -2,7 +2,10 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { AsyncState, useApiResource } from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { StepMark } from '../../components/StepMark.jsx';
-import { formatCalendarDate } from '../../components/format.js';
+import {
+  formatCalendarDate,
+  formatShortDate,
+} from '../../components/format.js';
 import { executiveRoutes, publicRoutes } from '../../routes.js';
 import './executive-home.css';
 
@@ -42,9 +45,7 @@ function CampaignOverview({ campaign, progress }) {
           <h2 id={`campaign-${campaign.id}-heading`}>{campaign.name}</h2>
           <p className="app-muted">{campaign.hostClub}</p>
         </div>
-        <span className="app-badge app-badge--published">
-          {campaign.status}
-        </span>
+        <span className="app-badge app-badge--published">Đã công bố</span>
       </div>
       <NextStep progress={progress} />
       {progress ? (
@@ -92,6 +93,54 @@ function CampaignOverview({ campaign, progress }) {
   );
 }
 
+function campaignPeriod({ opensOn, closesOn }) {
+  if (!opensOn && !closesOn) return 'Chưa đặt ngày nhận đơn';
+  return `Nhận đơn ${opensOn ? formatShortDate(opensOn) : 'chưa đặt'}–${closesOn ? formatShortDate(closesOn) : 'chưa đặt'}`;
+}
+
+/** Drafts and earlier campaigns; the current one has its own overview above. */
+function OtherCampaigns({ currentId }) {
+  const resource = useApiResource('/api/executive/campaigns');
+  const campaigns = (resource.data?.campaigns ?? []).filter(
+    ({ id }) => id !== currentId,
+  );
+  if (resource.status === 'success' && !campaigns.length) return null;
+  return (
+    <section className="app-stack" aria-labelledby="other-campaigns-heading">
+      <h2 id="other-campaigns-heading">Chiến dịch khác</h2>
+      <AsyncState
+        status={resource.status}
+        error={resource.error}
+        onRetry={resource.retry}
+        loadingLabel="Đang tải các chiến dịch khác…"
+      >
+        <ul className="exec-campaigns">
+          {campaigns.map((campaign) => {
+            const draft = campaign.status === 'Draft';
+            return (
+              <li key={campaign.id}>
+                <Link to={executiveRoutes.campaign(campaign.id)}>
+                  <span className="exec-campaigns__name">
+                    <strong>{campaign.name || campaign.id}</strong>
+                    <span className="app-muted">
+                      {campaignPeriod(campaign)}
+                    </span>
+                  </span>
+                  <span
+                    className={`app-badge app-badge--${draft ? 'draft' : 'published'}`}
+                  >
+                    {draft ? 'Bản nháp' : 'Đã công bố'}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </AsyncState>
+    </section>
+  );
+}
+
 export function ExecutiveHomePage() {
   // The shell already tracks the current campaign's progress for its navigation.
   const progress = useOutletContext();
@@ -128,6 +177,9 @@ export function ExecutiveHomePage() {
           />
         ))}
       </AsyncState>
+      {resource.status === 'loading' ? null : (
+        <OtherCampaigns currentId={resource.data?.campaigns?.[0]?.id} />
+      )}
     </div>
   );
 }

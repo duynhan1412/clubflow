@@ -54,7 +54,51 @@
   color: var(--cf-muted);
 }
 
+.exec-campaigns {
+  padding: 0;
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-surface);
+  box-shadow: var(--cf-shadow);
+  overflow: hidden;
+  list-style: none;
+}
+
+.exec-campaigns li + li {
+  border-top: 1px solid var(--cf-line);
+}
+
+.exec-campaigns a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-space-2) var(--cf-space-4);
+  min-height: var(--cf-tap);
+  padding: var(--cf-space-3) var(--cf-space-4);
+  color: var(--cf-text);
+  text-decoration: none;
+}
+
+.exec-campaigns a:hover {
+  background: var(--cf-surface-alt);
+}
+
+/* The list clips its corners, so the ring is drawn inside the row. */
+.exec-campaigns a:focus-visible {
+  outline-offset: -3px;
+}
+
+.exec-campaigns__name {
+  display: grid;
+  min-width: 0;
+}
+
 @media (min-width: 48rem) {
+  .exec-campaigns a {
+    padding-inline: var(--cf-space-5);
+  }
+
   .exec-next {
     padding: var(--cf-space-5);
   }

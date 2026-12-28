@@ -7,6 +7,7 @@ import {
   insertDraft,
   isScheduleConfirmed,
   listCampaignApplicationIds,
+  listCampaignSummaries,
   lockCampaign,
   lockCampaignPositions,
   lockPublication,
@@ -98,6 +99,11 @@ async function getPublic(req, res) {
   });
   if (!campaign) throw campaignNotFound();
   res.json({ campaign: publicView(campaign) });
+}
+
+async function listExecutive(req, res) {
+  checkBodylessRequest(req);
+  res.json({ campaigns: await listCampaignSummaries() });
 }
 
 async function getExecutive(req, res) {
@@ -293,6 +299,7 @@ export function createCampaignsRouter(parseJson) {
   const executive = [authenticate, requireRole('Executive'), captureJson];
   router.get('/campaigns', captureJson, listPublic);
   router.get('/campaigns/:campaignId', captureJson, getPublic);
+  router.get('/executive/campaigns', executive, listExecutive);
   router.post('/executive/campaigns', executive, createCampaign);
   router.get(path, executive, getExecutive);
   router.patch(path, executive, patchCampaign);

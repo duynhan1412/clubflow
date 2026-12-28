@@ -418,6 +418,27 @@ function withCampaign(handle, write = false) {
   });
 }
 
+function listExecutive(context) {
+  const refusal = validateBodylessRequest(context);
+  if (refusal) return refusal;
+  const campaigns = context.store.campaigns
+    .map(({ id, name, hostClub, status, opensOn, closesOn }) => ({
+      id,
+      name,
+      hostClub,
+      status,
+      opensOn,
+      closesOn,
+    }))
+    .sort(
+      (a, b) =>
+        compare(a.status, b.status) ||
+        compare(b.opensOn ?? '9999-12-31', a.opensOn ?? '9999-12-31') ||
+        compare(a.id, b.id),
+    );
+  return { status: 200, body: { campaigns } };
+}
+
 function createCampaign({ store, query, body }) {
   const refusal = validateQuery(query) ?? validateWrite(body, true);
   if (refusal) return refusal;
@@ -485,6 +506,7 @@ export function registerRoutes(register) {
   const executiveCampaign = '/api/executive/campaigns/:campaignId';
   register('GET', '/api/campaigns', listPublic);
   register('GET', '/api/campaigns/:campaignId', getPublic);
+  register('GET', '/api/executive/campaigns', executiveOnly(listExecutive));
   register('POST', '/api/executive/campaigns', executiveOnly(createCampaign));
   register(
     'GET',
