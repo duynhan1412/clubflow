@@ -1381,3 +1381,15 @@ Asked for: Dũng asked whether the colours were the best choice and where the li
 Changed: The redesign had no dark theme, so the assistant added one with its own palette and a button in the header. The first visit follows the system setting and the choice is saved in `localStorage`. Colours that were written directly in the style sheets became tokens. The light palette was kept after its contrast was measured.
 
 Checks: Measured text contrast in the light palette was at least 5.75:1. On the production build, the 18-step demo flow passed in the dark theme, and axe found no WCAG A/AA violation on 14 pages at 360 and 1280 px in either theme. The system default, the button, the keyboard and the saved choice after a reload were each tried in the browser.
+
+### 2026-12-29 - fixing small interface defects (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Dũng saw that the dropdown arrows touched the border, and asked for a pass over similar small defects and for GitHub skills that help with them ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-small-interface-defects)).
+
+Changed: The assistant read three public skills without installing them: `jakubkrehel/make-interfaces-feel-better`, `aictrl-dev/skills` (`ui-polish`) and the polish guide of `pbakaus/impeccable`. Following their advice to measure first, it wrote a throwaway script, kept outside the repository, that looks for cut text, misaligned rows, clipped focus rings, crowded controls and layout jumps. Fixed: dropdown arrows, checkbox and radio colours in the dark theme, the file button, status badges that sat below their sentence, separators left at line ends, single words on a last line, names squeezed beside an open application, a cut sort label, the save bar's inset and its height on phones, and page jumps while loading. The new-campaign page no longer shows another campaign's steps.
+
+Rejected: The assistant's earlier axe run had covered the results page only while it was locked. With results open, axe reported regions with the same name on that page, so the fix also covers the interviewer page, which has the same structure.
+
+Checks: On the production build, the 18-step demo flow passed again in the light and dark themes. axe found no WCAG A/AA violation on 16 pages at 360 and 1280 px in both themes, now including confirmed schedules and published results. No page overflowed at 360, 768 or 1280 px. On phones, two text inputs hold a value longer than the field and scroll as usual.

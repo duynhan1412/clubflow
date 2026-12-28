@@ -521,6 +521,10 @@ P3 kiểm tra csv chưa đủ: R7 chỉ kiểm tra 200 và kiểu text/csv. CSV 
 
 > màu này theo bạn đã tối ưu nhất cho app chưa, rồi sáng tối đâu
 
+### 2026-12-29 — Tạ Đức Dũng — PA#6: small interface defects
+
+> (screenshot of three dropdowns whose arrows touch the right border) mấy cái mũi tên đi xuống đang bị sát quá nè. Bây giờ nhé, duyệt qua lại một lượt rồi tối ưu lại mấy lỗi UI nhỏ nhỏ như này đi. Lên github xem có skill nào để tối ưu mấy chuyện này không
+
 ## Handoff for future implementation prompts
 
 This section is the prepared handoff. The prompts above record work already requested. For each new task, name the feature, allowed files and expected checks, and refer to this handoff.
