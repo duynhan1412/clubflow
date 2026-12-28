@@ -6,7 +6,7 @@ This document adopts the existing README routes. All bodies are JSON; unknown qu
 
 ## Response schemas
 
-Public collection: `{ campaigns: PublicCampaign[] }`. Public detail: `{ campaign: PublicCampaign }`. Executive detail and successful writes: `{ campaign: ExecutiveCampaign }`. All listed response properties are always present; no internal store, accounts, passwords, applications, screening notes, assignments or results are embedded.
+Public collection: `{ campaigns: PublicCampaign[] }`. Public detail: `{ campaign: PublicCampaign }`. Executive collection: `{ campaigns: CampaignSummary[] }`. Executive detail and successful writes: `{ campaign: ExecutiveCampaign }`. All listed response properties are always present; no internal store, accounts, passwords, applications, screening notes, assignments or results are embedded.
 
 | PublicCampaign field                      | Type and meaning                                                                                     |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -19,6 +19,8 @@ Public collection: `{ campaigns: PublicCampaign[] }`. Public detail: `{ campaign
 | availabilitySlots                         | Array of { id: non-empty string, start: HH:mm, end: HH:mm }; campaign-local applicant input windows. |
 
 ExecutiveCampaign contains every public field, with status Draft or Published, plus `interviewWindow: { start, end } | null`, `durationMinutes: 15 | 20 | 30`, and `roomIds: string[]`. Dates and interviewWindow may be null in an incomplete Draft; required text may be empty there. Availability slots are empty until interview setup is configured. The Executive shape is a configuration view, not permission to PATCH its server-owned properties.
+
+CampaignSummary: `{ id, name, hostClub, status, opensOn, closesOn }`, with the same types as in ExecutiveCampaign. In a Draft, `name` and `hostClub` may be empty and the dates may be null.
 
 Department: `{ id: string, name: string, positions: Position[] }`. Position: `{ id: string, title: string, quota: integer | null, description: string, requirements: string }`. Department IDs are unique within the campaign. Position IDs are unique across all its departments. IDs are non-empty strings without surrounding whitespace. Referenced position IDs identify the same position across updates. Input text is stored as supplied and required-text checks use trimmed text. Free-text fields have no additional length limits.
 
@@ -347,6 +349,42 @@ Content-Type: application/json
     "fieldErrors": {},
     "applicationIds": []
   }
+}
+```
+
+### GET /api/executive/campaigns — C3
+
+Executive. No request body. Returns 200 with a CampaignSummary for every campaign, so an Executive can reopen a saved Draft. Drafts come first, then Published campaigns. Within each group the latest opensOn comes first, a missing opensOn precedes any date, and equal dates are ordered by ascending campaign ID. The collection is not paginated. The public collection never lists a Draft. Applicable errors: 400, 401, 403, 500.
+
+```http
+GET /api/executive/campaigns HTTP/1.1
+Authorization: Bearer {{token:exec}}
+
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "campaigns": [
+    {
+      "id": "contract-draft",
+      "name": "Contract draft",
+      "hostClub": "CLB Công nghệ và Sáng tạo",
+      "status": "Draft",
+      "opensOn": null,
+      "closesOn": null
+    },
+    {
+      "id": "fall-2026",
+      "name": "Tuyển thành viên CLB Công nghệ Mùa Thu 2026",
+      "hostClub": "CLB Công nghệ và Sáng tạo",
+      "status": "Published",
+      "opensOn": "2026-10-20",
+      "closesOn": "2026-11-05"
+    }
+  ]
 }
 ```
 
@@ -902,3 +940,4 @@ Content-Type: application/json
 | 2026-12-05 | Clarified the R1 publication error paths for a missing interview date, reversed intake dates, and an unset or non-positive position quota. The fresh-seed replay sequence is unchanged.                                                                         |
 | 2026-12-05 | Defined a 255-byte UTF-8 limit for campaign, department and position IDs in C3 writes so oversized keys return field errors. Existing fresh-seed examples still use the same IDs.                                                                               |
 | 2026-12-05 | Linked the PA#4 regression coverage for public campaign selection, write boundaries, concurrent publication, position references and confirmation locks.                                                                                                        |
+| 2026-12-29 | Added GET /api/executive/campaigns. The Executive home could list only Published campaigns, so a saved Draft could be reopened only by its URL. Existing routes and examples are unchanged.                                                                     |
