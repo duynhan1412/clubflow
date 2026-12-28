@@ -1393,3 +1393,15 @@ Changed: The assistant read three public skills without installing them: `jakubk
 Rejected: The assistant's earlier axe run had covered the results page only while it was locked. With results open, axe reported regions with the same name on that page, so the fix also covers the interviewer page, which has the same structure.
 
 Checks: On the production build, the 18-step demo flow passed again in the light and dark themes. axe found no WCAG A/AA violation on 16 pages at 360 and 1280 px in both themes, now including confirmed schedules and published results. No page overflowed at 360, 768 or 1280 px. On phones, two text inputs hold a value longer than the field and scroll as usual.
+
+### 2026-12-29 - listing Drafts on the Executive home (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), Node test runner, PostgreSQL 17, the Classroom contract checker, headless Chromium.
+
+Asked for: While rehearsing, Dũng could not reach the saved Draft from the interface and asked what to do if the examiner noticed. He then reported that Nhân agreed to the contract change and asked for the fix ([prompts](brief.md#2026-12-29--tạ-đức-dũng--pa6-reopen-a-draft-from-the-home-page)).
+
+Changed: `GET /api/executive/campaigns` returns a summary of every campaign, Drafts first, to Executives only. The contract was committed first, then two failing tests (404 instead of 200), then the server, mock and client. The Executive home lists the campaigns other than the current one with their status. This closes a limitation that the handed-in slides and self-assessment still name.
+
+Rejected: Adding Drafts to the public `GET /api/campaigns`, because anyone can call it. The S4 test checks that it still hides them.
+
+Checks: The two new tests and 17 related campaign, ownership and error-shape tests passed. `02-campaigns.md` matched 14/14 examples on Express and on the mock. In a browser, the Draft opened from the home page starting at another campaign, the 18-step demo flow passed on the production build, and axe found no violation on the home page in either theme.
