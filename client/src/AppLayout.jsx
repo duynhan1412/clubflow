@@ -11,6 +11,7 @@ import { ROLE_HOMES, useAuth } from './auth/AuthContext.jsx';
 import { useCampaignProgress } from './campaignProgress.js';
 import { useApiResource } from './components/AsyncState.jsx';
 import { StepMark } from './components/StepMark.jsx';
+import { ThemeToggle } from './components/ThemeToggle.jsx';
 
 function useExecutiveCampaignId(enabled) {
   const match = useMatch('/executive/campaigns/:campaignId/*');
@@ -141,23 +142,28 @@ export function AppLayout() {
             </ul>
             {progress ? <WorkspaceSteps progress={progress} /> : null}
           </nav>
-          {role ? (
-            <div className="app-account">
+          <div className="app-account">
+            {role ? (
               <p className="app-account__name">
                 <span>{user.name}</span>
                 <span className="app-account__role">
                   {ROLE_LABELS[role] ?? role}
                 </span>
               </p>
-              <button
-                type="button"
-                className="app-button app-button--secondary"
-                onClick={handleSignOut}
-              >
-                Đăng xuất
-              </button>
+            ) : null}
+            <div className="app-account__actions">
+              {role ? (
+                <button
+                  type="button"
+                  className="app-button app-button--secondary"
+                  onClick={handleSignOut}
+                >
+                  Đăng xuất
+                </button>
+              ) : null}
+              <ThemeToggle />
             </div>
-          ) : null}
+          </div>
         </div>
       </header>
       <Outlet context={progress} />

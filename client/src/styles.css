@@ -17,15 +17,19 @@
   --cf-surface-alt: #eff1f6;
   --cf-line: #e0e4ec;
   --cf-line-strong: #808a9f;
+  --cf-line-control: #c3cad8;
   --cf-text: #181d2e;
   --cf-muted: #545e74;
   --cf-primary: #3a45c2;
   --cf-primary-dark: #2a3399;
   --cf-primary-soft: #edeffc;
+  --cf-on-primary: #fff;
   --cf-success: #0b6b3a;
   --cf-success-soft: #e5f5ec;
+  --cf-on-success: #fff;
   --cf-danger: #b42318;
   --cf-danger-soft: #fdeeec;
+  --cf-danger-line: #e3aaa4;
   --cf-warning: #85400a;
   --cf-warning-soft: #fdf2df;
   --cf-radius-sm: 0.375rem;
@@ -34,8 +38,39 @@
   --cf-shadow: 0 1px 2px rgb(24 29 46 / 5%), 0 2px 8px rgb(24 29 46 / 4%);
   --cf-shadow-raised:
     0 2px 4px rgb(24 29 46 / 6%), 0 12px 32px rgb(24 29 46 / 14%);
+  --cf-shadow-bar: 0 -4px 16px rgb(24 29 46 / 8%);
+  --cf-scrim: rgb(24 29 46 / 50%);
   --cf-font:
     'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* Dark: lighter surfaces are nearer, and accents are light so that text and fills keep contrast. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --cf-bg: #11141d;
+  --cf-surface: #1a1e2a;
+  --cf-surface-alt: #252a39;
+  --cf-line: #2f3547;
+  --cf-line-strong: #7d87a1;
+  --cf-line-control: #4a536a;
+  --cf-text: #e9ecf5;
+  --cf-muted: #a9b2c7;
+  --cf-primary: #a3adff;
+  --cf-primary-dark: #c3c9ff;
+  --cf-primary-soft: #272d50;
+  --cf-on-primary: #11141d;
+  --cf-success: #74d6a0;
+  --cf-success-soft: #17362a;
+  --cf-on-success: #11141d;
+  --cf-danger: #ffa197;
+  --cf-danger-soft: #432322;
+  --cf-danger-line: #85463f;
+  --cf-warning: #f2c175;
+  --cf-warning-soft: #3c2e17;
+  --cf-shadow: none;
+  --cf-shadow-raised: 0 12px 32px rgb(0 0 0 / 55%);
+  --cf-shadow-bar: 0 -4px 16px rgb(0 0 0 / 40%);
+  --cf-scrim: rgb(0 0 0 / 60%);
 }
 
 *,
@@ -261,6 +296,11 @@ svg {
   font-weight: 600;
 }
 
+.app-account__actions {
+  display: flex;
+  gap: var(--cf-space-2);
+}
+
 .app-account__role {
   color: var(--cf-muted);
   font-weight: 400;
@@ -321,13 +361,13 @@ svg {
 .step-mark--done {
   border-color: var(--cf-success);
   background: var(--cf-success);
-  color: #fff;
+  color: var(--cf-on-success);
 }
 
 .step-mark--current {
   border-color: var(--cf-primary);
   background: var(--cf-primary);
-  color: #fff;
+  color: var(--cf-on-primary);
 }
 
 .step-mark--warning {
@@ -469,7 +509,7 @@ svg {
   border: 1px solid var(--cf-primary);
   border-radius: var(--cf-radius);
   background: var(--cf-primary);
-  color: #fff;
+  color: var(--cf-on-primary);
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -483,11 +523,11 @@ svg {
 .app-button:hover {
   border-color: var(--cf-primary-dark);
   background: var(--cf-primary-dark);
-  color: #fff;
+  color: var(--cf-on-primary);
 }
 
 .app-button--secondary {
-  border-color: #c3cad8;
+  border-color: var(--cf-line-control);
   background: var(--cf-surface);
   color: var(--cf-text);
 }
@@ -498,8 +538,19 @@ svg {
   color: var(--cf-text);
 }
 
+.app-button--icon {
+  flex: none;
+  width: var(--cf-tap);
+  padding: 0;
+}
+
+.app-button--icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .app-button--danger {
-  border-color: #e3aaa4;
+  border-color: var(--cf-danger-line);
   background: var(--cf-surface);
   color: var(--cf-danger);
 }
@@ -752,9 +803,9 @@ svg {
 .app-field
   :is(input, select, textarea):disabled:not([type='checkbox'], [type='radio']),
 .app-field textarea[readonly] {
-  border-color: #c3cad8;
+  border-color: var(--cf-line-control);
   background: var(--cf-surface-alt);
-  color: #3f4859;
+  color: var(--cf-muted);
 }
 
 .app-field input:disabled,
@@ -800,7 +851,7 @@ input[type='radio'] {
   width: 100%;
   min-height: var(--cf-tap);
   padding: var(--cf-space-1) var(--cf-space-3);
-  border: 1px solid #c3cad8;
+  border: 1px solid var(--cf-line-control);
   border-radius: var(--cf-radius);
   background: var(--cf-surface);
   cursor: pointer;
@@ -833,7 +884,7 @@ fieldset:disabled .app-choice {
   display: grid;
   gap: var(--cf-space-2);
   padding: var(--cf-space-3) var(--cf-space-4);
-  border: 1px solid #e3aaa4;
+  border: 1px solid var(--cf-danger-line);
   border-radius: var(--cf-radius);
   background: var(--cf-danger-soft);
   color: var(--cf-text);
@@ -880,7 +931,7 @@ fieldset:disabled .app-choice {
 
 .app-notice--error {
   background: var(--cf-danger-soft);
-  color: #8f1c13;
+  color: var(--cf-danger);
 }
 
 .app-notice ul {
@@ -905,7 +956,7 @@ fieldset:disabled .app-choice {
   border: 1px solid var(--cf-line);
   border-radius: var(--cf-radius-lg) var(--cf-radius-lg) 0 0;
   background: var(--cf-surface);
-  box-shadow: 0 -4px 16px rgb(24 29 46 / 8%);
+  box-shadow: var(--cf-shadow-bar);
 }
 
 .app-savebar__row {
@@ -946,7 +997,7 @@ fieldset:disabled .app-choice {
 }
 
 .app-state--error {
-  border-color: #e3aaa4;
+  border-color: var(--cf-danger-line);
   background: var(--cf-danger-soft);
 }
 
@@ -1132,6 +1183,10 @@ fieldset:disabled .app-choice {
 
   .app-nav--workspace a[aria-current='page'] .app-step__detail {
     color: inherit;
+  }
+
+  .app-account__actions > .app-button:not(.app-button--icon) {
+    flex: 1;
   }
 
   .app-frame--workspace .app-account {
