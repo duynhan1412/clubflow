@@ -13,14 +13,11 @@ export function NotificationsPage() {
   });
 
   return (
-    <div className="app-stack">
-      <PageHeader title="Thông báo" eyebrow="Kết quả ứng tuyển">
+    <div className="app-stack app-stack--page app-narrow">
+      <PageHeader title="Thông báo">
         <p>
           Mỗi đơn nhận một thông báo riêng khi câu lạc bộ công bố kết quả. Thông
           báo chỉ hiển thị trong ClubFlow.
-        </p>
-        <p>
-          <Link to={applicantRoutes.home}>← Quay lại đơn của tôi</Link>
         </p>
       </PageHeader>
       <section className="app-stack" aria-labelledby="notifications-heading">

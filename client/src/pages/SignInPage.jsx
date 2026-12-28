@@ -104,15 +104,15 @@ export function SignInPage() {
     fieldErrors[name] ? fieldErrorId(name) : undefined;
 
   return (
-    <div className="signin-page">
-      <PageHeader title="Đăng nhập" eyebrow="ClubFlow">
+    <div className="signin-page app-stack app-stack--page">
+      <PageHeader title="Đăng nhập">
         <p>
           Đăng nhập bằng tài khoản ClubFlow để ứng tuyển, duyệt đơn hoặc xem
           lịch phỏng vấn.
         </p>
       </PageHeader>
       {searchParams.get('reason') === 'expired' && !error ? (
-        <p className="app-inline-alert" role="status">
+        <p className="app-notice app-notice--warning" role="status">
           Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập
           lại để tiếp tục.
         </p>

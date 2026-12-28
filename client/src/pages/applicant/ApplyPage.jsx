@@ -531,7 +531,7 @@ function ApplicationForm({ campaign, initialPositionId }) {
           <ul className="apply-slots">
             {slots.map((slot, index) => (
               <li key={slot.id}>
-                <label className="app-check">
+                <label className="app-choice">
                   <input
                     type="checkbox"
                     id={
@@ -550,7 +550,7 @@ function ApplicationForm({ campaign, initialPositionId }) {
             ))}
           </ul>
         ) : (
-          <p className="app-inline-alert">
+          <p className="app-notice app-notice--warning">
             Chiến dịch chưa có khung giờ phỏng vấn để chọn.
           </p>
         )}
@@ -610,7 +610,7 @@ export function ApplyPage({ campaignId, initialPositionId }) {
   const campaign = resource.data?.campaign;
 
   return (
-    <div className="app-stack">
+    <div className="app-stack app-stack--page app-narrow">
       <PageHeader
         title="Nộp đơn ứng tuyển"
         eyebrow={campaign?.name ?? 'Ứng tuyển'}

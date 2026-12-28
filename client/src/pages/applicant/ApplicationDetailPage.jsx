@@ -9,6 +9,7 @@ import {
   statusBadgeClass,
 } from '../../components/format.js';
 import { applicantRoutes, publicRoutes } from '../../routes.js';
+import { ApplicationProgress } from './ApplicationProgress.jsx';
 import './applicant.css';
 
 function TextBlock({ title, value, emptyText = 'Không có' }) {
@@ -33,7 +34,7 @@ function AvailabilityList({ campaignId, slotIds }) {
   return (
     <>
       {campaign.status === 'error' ? (
-        <div className="app-inline-alert" role="alert">
+        <div className="app-notice app-notice--warning" role="alert">
           <p>
             Không tải được giờ của từng khung; đang hiển thị mã khung giờ.{' '}
             {campaign.error?.message}
@@ -74,6 +75,7 @@ function ApplicationDetail({ application }) {
         aria-labelledby="overview-heading"
       >
         <h2 id="overview-heading">Tổng quan</h2>
+        <ApplicationProgress application={application} />
         <dl className="app-facts">
           <div>
             <dt>Chiến dịch</dt>
@@ -172,17 +174,16 @@ export function ApplicationDetailPage({ applicationId }) {
   const application = resource.data?.application;
 
   return (
-    <div className="app-stack">
+    <div className="app-stack app-stack--page">
       <PageHeader
         title={
           application
             ? `Đơn ${application.id}: ${application.positionTitle}`
             : `Đơn ${applicationId}`
         }
-        eyebrow="Chi tiết đơn ứng tuyển"
       >
         <p className="app-actions">
-          <Link to={applicantRoutes.home}>← Quay lại danh sách đơn</Link>
+          <Link to={applicantRoutes.home}>Quay lại danh sách đơn</Link>
           {application ? (
             <Link to={publicRoutes.campaign(application.campaignId)}>
               Xem chiến dịch

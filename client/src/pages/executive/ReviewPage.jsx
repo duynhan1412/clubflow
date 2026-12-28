@@ -11,7 +11,6 @@ import {
 } from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import { formatCalendarDate, formatDateTime } from '../../components/format.js';
-import { executiveRoutes } from '../../routes.js';
 import {
   AssessmentView,
   CvButton,
@@ -222,27 +221,15 @@ export function ReviewPage({ campaignId }) {
   const draftSearchTooLong = draft.search.trim().length > 100;
 
   return (
-    <div className="review-page">
+    <div className="app-stack app-stack--page">
       <PageHeader
         title="Duyệt đơn ứng tuyển"
         eyebrow={campaignData?.name ?? 'Ban điều hành'}
       >
-        <p className="review-page__lead">
+        <p>
           Mỗi đơn được xét riêng theo vị trí. Chỉ đơn Shortlisted được chuyển
           sang xếp lịch phỏng vấn.
         </p>
-        <ul className="review-page__links">
-          <li>
-            <Link to={executiveRoutes.schedule(campaignId)}>
-              Xếp lịch phỏng vấn
-            </Link>
-          </li>
-          <li>
-            <Link to={executiveRoutes.results(campaignId)}>
-              Kết quả phỏng vấn
-            </Link>
-          </li>
-        </ul>
       </PageHeader>
 
       {schedule.status === 'error' ? (
@@ -253,7 +240,7 @@ export function ReviewPage({ campaignId }) {
         />
       ) : null}
       {locked ? (
-        <p className="review-locked" role="status">
+        <p className="app-notice" role="status">
           {confirmedSchedule?.confirmedAt
             ? `Lịch phỏng vấn đã được xác nhận lúc ${formatDateTime(confirmedSchedule.confirmedAt)}. `
             : 'Lịch phỏng vấn đã được xác nhận. '}
@@ -262,36 +249,35 @@ export function ReviewPage({ campaignId }) {
         </p>
       ) : null}
 
-      <section
-        className="review-section"
-        aria-labelledby="review-stats-heading"
-      >
-        <h2 id="review-stats-heading">Thống kê toàn chiến dịch</h2>
+      <section aria-labelledby="review-stats-heading">
+        <h2 id="review-stats-heading" className="app-visually-hidden">
+          Thống kê toàn chiến dịch
+        </h2>
         {statistics ? (
-          <ul className="review-stats">
-            <li className="review-stats__card">
+          <ul className="app-stats">
+            <li>
               <span>Tổng số đơn</span>
               <strong>{statistics.totalApplications}</strong>
             </li>
-            <li className="review-stats__card">
+            <li>
               <span>Ứng viên</span>
               <strong>{statistics.applicants}</strong>
             </li>
-            <li className="review-stats__card">
-              <span>{STATUS_LABELS.Submitted}</span>
+            <li>
+              <span>Submitted</span>
               <strong>{statistics.submitted}</strong>
             </li>
-            <li className="review-stats__card review-stats__card--shortlisted">
-              <span>{STATUS_LABELS.Shortlisted}</span>
+            <li className={statistics.shortlisted ? 'is-success' : undefined}>
+              <span>Shortlisted</span>
               <strong>{statistics.shortlisted}</strong>
             </li>
-            <li className="review-stats__card review-stats__card--rejected">
-              <span>{STATUS_LABELS.Rejected}</span>
+            <li className={statistics.rejected ? 'is-danger' : undefined}>
+              <span>Rejected</span>
               <strong>{statistics.rejected}</strong>
             </li>
           </ul>
         ) : list.status === 'error' ? (
-          <p className="review-hint">
+          <p className="app-muted">
             Thống kê sẽ hiển thị khi danh sách đơn tải lại thành công.
           </p>
         ) : (
@@ -300,10 +286,12 @@ export function ReviewPage({ campaignId }) {
       </section>
 
       <section
-        className="review-section app-card"
+        className="app-card app-stack"
         aria-labelledby="review-filter-heading"
       >
-        <h2 id="review-filter-heading">Lọc và xuất danh sách</h2>
+        <h2 id="review-filter-heading" className="app-visually-hidden">
+          Lọc danh sách
+        </h2>
         {hasListFieldErrors ? (
           <ErrorSummary
             error={summaryError(describeError(list.error), listFieldErrors)}
@@ -459,11 +447,6 @@ export function ReviewPage({ campaignId }) {
             />
           </div>
         ) : null}
-        <ExportCsv
-          api={api}
-          path={exportPath}
-          filename={`${campaignId}-applications.csv`}
-        />
       </section>
 
       <div
@@ -473,13 +456,17 @@ export function ReviewPage({ campaignId }) {
             : 'review-layout'
         }
       >
-        <section
-          className="review-section review-list"
-          aria-labelledby="review-list-heading"
-        >
-          <h2 id="review-list-heading" tabIndex={-1}>
-            Danh sách đơn
-          </h2>
+        <section className="app-stack" aria-labelledby="review-list-heading">
+          <div className="app-section-heading">
+            <h2 id="review-list-heading" tabIndex={-1}>
+              Danh sách đơn
+            </h2>
+            <ExportCsv
+              api={api}
+              path={exportPath}
+              filename={`${campaignId}-applications.csv`}
+            />
+          </div>
           {list.status === 'success' ? (
             applications.length === 0 ? (
               <ListEmpty
@@ -572,7 +559,9 @@ function ApplicationTable({ applications, pagination, selected, onOpen }) {
             <th scope="col">Vị trí</th>
             <th scope="col">Ngày nộp</th>
             <th scope="col">Trạng thái</th>
-            <th scope="col">Thao tác</th>
+            <th scope="col">
+              <span className="app-visually-hidden">Thao tác</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -608,7 +597,9 @@ function ApplicationTable({ applications, pagination, selected, onOpen }) {
                   className="app-button app-button--secondary"
                   onClick={() => onOpen(application.id)}
                 >
-                  Xem chi tiết
+                  <span>
+                    Xem<span className="review-open__more"> chi tiết</span>
+                  </span>
                   <span className="app-visually-hidden">
                     {' '}
                     đơn {application.id}
@@ -631,7 +622,7 @@ function ListEmpty({
 }) {
   if (filtersActive) {
     return (
-      <div className="review-empty">
+      <div className="app-state">
         <h3>Không có đơn phù hợp</h3>
         <p>Không có đơn nào khớp với bộ lọc hiện tại.</p>
         <Link className="app-button app-button--secondary" to={resetLink}>
@@ -642,7 +633,7 @@ function ListEmpty({
   }
   if (firstPageLink && totalApplications > 0) {
     return (
-      <div className="review-empty">
+      <div className="app-state">
         <h3>Trang này không có đơn</h3>
         <p>Danh sách có ít trang hơn số trang đang mở.</p>
         <Link className="app-button app-button--secondary" to={firstPageLink}>
@@ -685,15 +676,12 @@ function ExportCsv({ api, path, filename }) {
 
   return (
     <div className="review-export">
-      <p>
-        Tệp CSV chứa mọi đơn khớp bộ lọc đang áp dụng (không gồm ghi chú nội
-        bộ).
-      </p>
       <button
         type="button"
         className="app-button app-button--secondary"
         onClick={download}
         aria-disabled={busy || undefined}
+        aria-describedby="review-export-hint"
       >
         {busy
           ? 'Đang xuất CSV…'
@@ -701,6 +689,9 @@ function ExportCsv({ api, path, filename }) {
             ? 'Thử xuất CSV lại'
             : 'Xuất CSV'}
       </button>
+      <span id="review-export-hint" className="app-visually-hidden">
+        Tệp CSV chứa mọi đơn khớp bộ lọc đang áp dụng, không gồm ghi chú nội bộ.
+      </span>
       <p className="review-export__status" role="status" aria-live="polite">
         {state.status === 'done'
           ? `Đã tải xuống ${filename}.`
@@ -830,10 +821,10 @@ function ApplicationDetail({
 
   return (
     <section
-      className="review-section review-detail app-card"
+      className="app-card review-detail"
       aria-labelledby="review-detail-heading"
     >
-      <div className="review-detail__top">
+      <div className="app-section-heading">
         <h2 id="review-detail-heading" ref={headingRef} tabIndex={-1}>
           Chi tiết đơn {applicationId}
         </h2>
@@ -848,11 +839,11 @@ function ApplicationDetail({
 
       {application ? (
         <div className="review-detail__body">
-          <p className="review-detail__status">
+          <p>
             Trạng thái hiện tại: <StatusBadge status={application.status} />
           </p>
           {otherIds.length > 0 ? (
-            <p className="review-detail__note">
+            <p className="app-notice">
               Ứng viên còn có đơn {otherIds.join(', ')} — mỗi đơn được xét
               riêng.
             </p>
@@ -1015,7 +1006,7 @@ function ApplicationDetail({
                   ? 'Đang lưu ghi chú…'
                   : 'Lưu ghi chú'}
               </button>
-              <p className="review-hint" role="status" aria-live="polite">
+              <p className="app-muted" role="status" aria-live="polite">
                 {noteState.status === 'saved' ? 'Đã lưu ghi chú.' : ''}
               </p>
               {noteState.status === 'error' &&
@@ -1033,15 +1024,41 @@ function ApplicationDetail({
             </form>
           </section>
 
-          <section aria-labelledby="review-decision-heading">
+          <section aria-labelledby="review-assessment-heading">
+            <h3 id="review-assessment-heading">Đánh giá phỏng vấn</h3>
+            {application.assessment ? (
+              <AssessmentView assessment={application.assessment} />
+            ) : (
+              <p>Chưa có đánh giá phỏng vấn cho đơn này.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="review-result-heading">
+            <h3 id="review-result-heading">Kết quả</h3>
+            {application.result ? (
+              <p>
+                <ResultBadge value={application.result.value} />{' '}
+                {application.result.publishedAt
+                  ? `Đã công bố lúc ${formatDateTime(application.result.publishedAt)}.`
+                  : 'Đã lưu, chưa công bố cho ứng viên.'}
+              </p>
+            ) : (
+              <p>Chưa ghi kết quả.</p>
+            )}
+          </section>
+
+          <section
+            className="review-decision"
+            aria-labelledby="review-decision-heading"
+          >
             <h3 id="review-decision-heading">Quyết định xét duyệt</h3>
-            <p className="review-hint">
+            <p className="app-muted">
               Quyết định chỉ áp dụng cho đơn {application.id}
               {otherIds.length > 0
                 ? `; đơn ${otherIds.join(', ')} giữ nguyên trạng thái.`
                 : '.'}
             </p>
-            <div className="review-decision">
+            <div className="app-actions">
               <button
                 type="button"
                 className="app-button"
@@ -1067,7 +1084,7 @@ function ApplicationDetail({
                 Reject
               </button>
             </div>
-            <p className="review-hint" role="status" aria-live="polite">
+            <p className="app-muted" role="status" aria-live="polite">
               {decisionState.status === 'saving'
                 ? 'Đang lưu quyết định…'
                 : decisionState.message}
@@ -1091,29 +1108,6 @@ function ApplicationDetail({
                 ) : null}
               </div>
             ) : null}
-          </section>
-
-          <section aria-labelledby="review-assessment-heading">
-            <h3 id="review-assessment-heading">Đánh giá phỏng vấn</h3>
-            {application.assessment ? (
-              <AssessmentView assessment={application.assessment} />
-            ) : (
-              <p>Chưa có đánh giá phỏng vấn cho đơn này.</p>
-            )}
-          </section>
-
-          <section aria-labelledby="review-result-heading">
-            <h3 id="review-result-heading">Kết quả</h3>
-            {application.result ? (
-              <p>
-                <ResultBadge value={application.result.value} />{' '}
-                {application.result.publishedAt
-                  ? `Đã công bố lúc ${formatDateTime(application.result.publishedAt)}.`
-                  : 'Đã lưu, chưa công bố cho ứng viên.'}
-              </p>
-            ) : (
-              <p>Chưa ghi kết quả.</p>
-            )}
           </section>
         </div>
       ) : (

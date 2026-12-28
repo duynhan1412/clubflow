@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useBlocker } from 'react-router-dom';
+import { PageHeader } from '../../src/components/PageHeader.jsx';
+import { StepMark } from '../../src/components/StepMark.jsx';
 import './schedules.css';
 
 const API_ERROR_FALLBACK = 'Đã xảy ra lỗi. Vui lòng thử lại.';
@@ -9,8 +11,6 @@ export const scheduleUiRoutes = {
     `/executive/campaigns/${encodeURIComponent(campaignId)}/schedule`,
   interviewSetup: (campaignId) =>
     `/executive/campaigns/${encodeURIComponent(campaignId)}/interview-setup`,
-  campaign: (campaignId) =>
-    `/executive/campaigns/${encodeURIComponent(campaignId)}`,
 };
 
 function apiCall(api, path, options = {}) {
@@ -186,10 +186,21 @@ function covers(ranges, start, end) {
   );
 }
 
+/** Adjacent ranges read as one: 09:00–09:20 and 09:20–09:40 become 09:00–09:40. */
 function rangesLabel(ranges = []) {
-  return ranges.length
-    ? ranges.map((range) => `${range.start}–${range.end}`).join(', ')
-    : 'Chưa khai báo';
+  if (!ranges.length) return 'Chưa khai báo';
+  const merged = [];
+  for (const { start, end } of ranges.toSorted((a, b) =>
+    a.start.localeCompare(b.start),
+  )) {
+    const last = merged.at(-1);
+    if (last?.end === start) last.end = end;
+    else merged.push({ start, end });
+  }
+  // Word joiners keep one range on one line.
+  return merged
+    .map((range) => `${range.start}\u2060–\u2060${range.end}`)
+    .join(', ');
 }
 
 function formatDate(value) {
@@ -245,7 +256,7 @@ function FieldErrorDetails({ details, rows }) {
   const entries = Object.entries(details ?? {});
   if (!entries.length) return null;
   return (
-    <ul className="schedule-field-errors" aria-label="Chi tiết cần xử lý">
+    <ul aria-label="Chi tiết cần xử lý">
       {entries.map(([path, message]) => (
         <li key={path}>
           <strong>{fieldErrorLabel(path, rows)}:</strong> {message}
@@ -300,7 +311,7 @@ function buildPayload(rows, durationMinutes) {
 function StatePanel({ title, message, action, headingLevel = 'h2' }) {
   const Heading = headingLevel;
   return (
-    <section className="schedule-state" aria-live="polite">
+    <section className="app-state" aria-live="polite">
       <Heading>{title}</Heading>
       <p>{message}</p>
       {action}
@@ -308,47 +319,26 @@ function StatePanel({ title, message, action, headingLevel = 'h2' }) {
   );
 }
 
-function SummaryCards({ summary, hasDraft }) {
+function SummaryCounts({ summary, hasDraft }) {
   const items = [
-    {
-      label: 'Đơn Shortlisted',
-      value: summary?.shortlistedApplications ?? 0,
-      hint: 'mỗi đơn được xét riêng',
-      tone: '',
-    },
-    {
-      label: 'Proposed',
-      value: hasDraft ? (summary?.proposed ?? 0) : 0,
-      hint: 'lịch hợp lệ sau lần lưu gần nhất',
-      tone: 'is-proposed',
-    },
-    {
-      label: 'Conflict',
-      value: hasDraft ? (summary?.conflict ?? 0) : 0,
-      hint: 'xung đột hoặc chưa đúng điều kiện',
-      tone: 'is-conflict',
-    },
-    {
-      label: 'Unassigned',
-      value: summary?.unassigned ?? 0,
-      hint: 'chưa có một tổ hợp đầy đủ',
-      tone: 'is-unassigned',
-    },
+    ['Đơn Shortlisted', summary?.shortlistedApplications, ''],
+    ['Proposed', hasDraft && summary?.proposed, 'is-success'],
+    ['Conflict', hasDraft && summary?.conflict, 'is-danger'],
+    ['Unassigned', hasDraft && summary?.unassigned, 'is-warning'],
   ];
   return (
-    <section className="schedule-stats" aria-label="Tổng quan lịch nháp">
-      {items.map((item) => (
-        <article className={`schedule-stat ${item.tone}`} key={item.label}>
-          <span>{item.label}</span>
-          <strong>{String(item.value).padStart(2, '0')}</strong>
-          <small>{item.hint}</small>
-        </article>
+    <ul className="app-stats" aria-label="Tổng quan lịch nháp">
+      {items.map(([label, value, tone]) => (
+        <li className={value ? tone : undefined} key={label}>
+          <span>{label}</span>
+          <strong>{value || 0}</strong>
+        </li>
       ))}
-    </section>
+    </ul>
   );
 }
 
-function SetupOverview({ campaign, setup, schedule, setupPath }) {
+function SetupOverview({ setup, schedule, setupPath }) {
   const qualifiedInterviewers = (setup?.interviewers ?? []).filter(
     (interviewer) => (interviewer.positionIds ?? []).length > 0,
   );
@@ -357,20 +347,16 @@ function SetupOverview({ campaign, setup, schedule, setupPath }) {
     .filter(Boolean);
   return (
     <section
-      className="schedule-panel"
+      className="app-card app-stack"
       aria-labelledby="schedule-setup-heading"
     >
-      <header className="schedule-panel-heading">
-        <span className="schedule-section-number">01</span>
-        <div>
-          <h2 id="schedule-setup-heading">Thiết lập từ C4</h2>
-          <p>
-            Ngày, thời lượng, chuyên môn, lịch rảnh và phòng dùng để kiểm tra
-            từng lượt.
-          </p>
-        </div>
-      </header>
-      <dl className="schedule-setup-facts">
+      <div className="app-section-heading">
+        <h2 id="schedule-setup-heading">Thiết lập đang dùng</h2>
+        <Link className="app-button app-button--secondary" to={setupPath}>
+          Sửa thiết lập
+        </Link>
+      </div>
+      <dl className="app-facts">
         <div>
           <dt>Ngày phỏng vấn</dt>
           <dd>{formatDate(schedule?.date ?? setup?.interviewDate)}</dd>
@@ -436,13 +422,6 @@ function SetupOverview({ campaign, setup, schedule, setupPath }) {
           )}
         </div>
       </div>
-      <Link className="schedule-text-link" to={setupPath}>
-        Mở thiết lập phỏng vấn <span aria-hidden="true">→</span>
-      </Link>
-      <p className="schedule-campaign-meta">
-        Chiến dịch: {campaign?.name ?? campaign?.id} ·{' '}
-        {campaign?.status === 'Published' ? 'Đã công bố' : 'Bản nháp'}
-      </p>
     </section>
   );
 }
@@ -490,7 +469,7 @@ function GateList({ summary, schedule, campaign, setup }) {
     },
     {
       passed: completeSetup,
-      title: 'Thiết lập C4 hợp lệ',
+      title: 'Thiết lập phỏng vấn hợp lệ',
       detail: completeSetup
         ? `${formatDate(setup.interviewDate)} · ${setup.interviewWindow.start}–${setup.interviewWindow.end} · ${setup.durationMinutes} phút.`
         : 'Cần ngày phỏng vấn, khung giờ hợp lệ và thời lượng 15, 20 hoặc 30 phút.',
@@ -507,25 +486,18 @@ function GateList({ summary, schedule, campaign, setup }) {
       title: 'Mỗi đơn Shortlisted có đúng một lịch hợp lệ',
       detail: `${summary?.proposed ?? 0} Proposed · ${summary?.conflict ?? 0} Conflict · ${summary?.unassigned ?? 0} Unassigned.`,
     },
-    {
-      passed: Boolean(summary?.canConfirm),
-      title: 'Không còn điều kiện chặn',
-      detail: summary?.canConfirm
-        ? 'Máy chủ cho phép xác nhận lịch này.'
-        : 'Giải quyết các điều kiện ở trên rồi kiểm tra lại.',
-    },
   ];
   return (
     <ul className="schedule-gate-list">
       {checks.map((check) => (
-        <li
-          className={check.passed ? 'is-passed' : 'is-blocked'}
-          key={check.title}
-        >
-          <span aria-hidden="true">{check.passed ? '✓' : '!'}</span>
+        <li key={check.title}>
+          <StepMark state={check.passed ? 'done' : 'warning'} />
           <div>
             <strong>{check.title}</strong>
-            <small>{check.detail}</small>
+            <span className="app-visually-hidden">
+              {check.passed ? ' (đạt)' : ' (chưa đạt)'}
+            </span>
+            <p className="app-muted">{check.detail}</p>
           </div>
         </li>
       ))}
@@ -569,72 +541,40 @@ function ScheduleRowEditor({
   const applicantRanges = (row.availabilitySlotIds ?? [])
     .map((id) => slots.find((slot) => slot.id === id))
     .filter(Boolean);
-  const selectedPerson = interviewerCatalogue.find(
-    (person) => person.id === row.interviewerId,
-  );
   const serverRow = rows.find(
     (item) => item.applicationId === row.applicationId,
   );
   const conflictingIds = serverRow?.conflictingApplicationIds ?? [];
   const errorId = `schedule-row-error-${rowIndex}`;
+  const hintId = `schedule-row-hint-${rowIndex}`;
   const choices = timeChoices(setup, row.start);
   return (
     <article
-      className={`schedule-row-card is-${String(row.status ?? 'Unassigned').toLowerCase()}`}
+      className="schedule-row"
       aria-labelledby={`schedule-row-title-${rowIndex}`}
     >
-      <header className="schedule-row-heading">
+      <header className="app-section-heading">
         <div>
-          <p className="schedule-app-id">{row.applicationId}</p>
-          <h3 id={`schedule-row-title-${rowIndex}`}>{row.applicantName}</h3>
-          <p>{row.positionTitle}</p>
+          <h3 id={`schedule-row-title-${rowIndex}`}>
+            <span className="schedule-row__id">{row.applicationId}</span>{' '}
+            {row.applicantName}
+          </h3>
+          <p className="app-muted">{row.positionTitle}</p>
         </div>
         <span
-          className={`schedule-status is-${String(row.status ?? 'Unassigned').toLowerCase()}`}
+          className={`app-badge app-badge--${String(row.status ?? 'Unassigned').toLowerCase()}`}
         >
           {statusName(row.status)}
         </span>
       </header>
-      <dl className="schedule-row-context">
-        <div>
-          <dt>Thời gian ứng viên chọn</dt>
-          <dd>{rangesLabel(applicantRanges)}</dd>
-        </div>
-        <div>
-          <dt>Người phỏng vấn đủ chuyên môn</dt>
-          <dd>
-            {qualified.length
-              ? qualified
-                  .map(
-                    (person) =>
-                      `${person.name} (${rangesLabel(person.availability)})`,
-                  )
-                  .join('; ')
-              : 'Chưa có'}
-          </dd>
-        </div>
-        <div>
-          <dt>Phòng được chọn</dt>
-          <dd>
-            {roomChoices.length
-              ? roomChoices
-                  .map(
-                    (room) =>
-                      `${room.name} (${rangesLabel(room.availability)})`,
-                  )
-                  .join('; ')
-              : 'Chưa có'}
-          </dd>
-        </div>
-      </dl>
       <div className="schedule-edit-grid">
-        <div className="schedule-field">
+        <div className="app-field">
           <label htmlFor={`schedule-time-${rowIndex}`}>Bắt đầu</label>
           <select
             id={`schedule-time-${rowIndex}`}
             value={row.start}
             disabled={disabled}
-            aria-describedby={fieldError ? errorId : undefined}
+            aria-describedby={`${hintId}-time${fieldError ? ` ${errorId}` : ''}`}
             aria-invalid={fieldError ? 'true' : undefined}
             onChange={(event) =>
               onChange(row.applicationId, { start: event.target.value })
@@ -651,8 +591,11 @@ function ScheduleRowEditor({
               );
             })}
           </select>
+          <p className="app-field__hint" id={`${hintId}-time`}>
+            Ứng viên rảnh {rangesLabel(applicantRanges)}
+          </p>
         </div>
-        <div className="schedule-field">
+        <div className="app-field">
           <label htmlFor={`schedule-interviewer-${rowIndex}`}>
             Người phỏng vấn
           </label>
@@ -660,7 +603,7 @@ function ScheduleRowEditor({
             id={`schedule-interviewer-${rowIndex}`}
             value={row.interviewerId}
             disabled={disabled}
-            aria-describedby={fieldError ? errorId : undefined}
+            aria-describedby={`${hintId}-interviewer${fieldError ? ` ${errorId}` : ''}`}
             aria-invalid={fieldError ? 'true' : undefined}
             onChange={(event) =>
               onChange(row.applicationId, { interviewerId: event.target.value })
@@ -676,14 +619,26 @@ function ScheduleRowEditor({
               </option>
             ))}
           </select>
+          <p className="app-field__hint" id={`${hintId}-interviewer`}>
+            {selectedInterviewer
+              ? `Rảnh ${rangesLabel(selectedInterviewer.availability)}`
+              : qualified.length
+                ? qualified
+                    .map(
+                      (person) =>
+                        `${person.name} rảnh ${rangesLabel(person.availability)}`,
+                    )
+                    .join('; ')
+                : 'Chưa có người đủ chuyên môn'}
+          </p>
         </div>
-        <div className="schedule-field">
+        <div className="app-field">
           <label htmlFor={`schedule-room-${rowIndex}`}>Phòng</label>
           <select
             id={`schedule-room-${rowIndex}`}
             value={row.roomId}
             disabled={disabled}
-            aria-describedby={fieldError ? errorId : undefined}
+            aria-describedby={`${hintId}-room${fieldError ? ` ${errorId}` : ''}`}
             aria-invalid={fieldError ? 'true' : undefined}
             onChange={(event) =>
               onChange(row.applicationId, { roomId: event.target.value })
@@ -699,37 +654,42 @@ function ScheduleRowEditor({
               </option>
             ))}
           </select>
+          <p className="app-field__hint" id={`${hintId}-room`}>
+            {selectedRoom
+              ? `Trống ${rangesLabel(selectedRoom.availability)}`
+              : `${roomChoices.length} phòng đã chọn`}
+          </p>
         </div>
       </div>
       {fieldError ? (
-        <p className="schedule-row-field-error" id={errorId} role="alert">
+        <p className="app-field__error" id={errorId} role="alert">
           {fieldError}
         </p>
       ) : null}
       {row.reason ? (
-        <p
-          className={`schedule-row-reason is-${String(row.status ?? '').toLowerCase()}`}
+        <div
+          className={`app-notice app-notice--${row.status === 'Conflict' ? 'error' : 'warning'}`}
         >
-          <strong>
-            {row.status === 'Unassigned'
-              ? 'Lý do chưa xếp:'
-              : 'Lý do cần xử lý:'}
-          </strong>{' '}
-          {row.reason}
-        </p>
-      ) : null}
-      {conflictingIds.length ? (
-        <p className="schedule-conflicting-apps">
-          Đơn liên quan: {conflictingIds.join(', ')}
-        </p>
+          <p>
+            <strong>
+              {row.status === 'Unassigned'
+                ? 'Lý do chưa xếp:'
+                : 'Lý do cần xử lý:'}
+            </strong>{' '}
+            {row.reason}
+          </p>
+          {conflictingIds.length ? (
+            <p>Đơn liên quan: {conflictingIds.join(', ')}</p>
+          ) : null}
+        </div>
       ) : null}
       {row.status === 'Unassigned' &&
       !row.start &&
       !row.interviewerId &&
       !row.roomId ? (
-        <>
+        <div className="app-actions">
           <button
-            className="schedule-button schedule-button-tertiary"
+            className="app-button app-button--secondary"
             type="button"
             disabled={disabled || hasUnsavedChanges}
             onClick={() => onQuickAssign(row.applicationId)}
@@ -737,28 +697,17 @@ function ScheduleRowEditor({
             + Gán khung giờ
           </button>
           {hasUnsavedChanges ? (
-            <p className="schedule-quick-assign-help">
+            <p className="app-muted">
               Lưu các thay đổi đang nhập trước khi gán lượt này.
             </p>
           ) : null}
-        </>
-      ) : null}
-      {selectedPerson && row.interviewerId ? (
-        <p className="schedule-selected-resource">
-          Người đang chọn: {selectedPerson.name} ·{' '}
-          {rangesLabel(selectedPerson.availability)}
-        </p>
+        </div>
       ) : null}
     </article>
   );
 }
 
-export function SchedulePage({
-  api,
-  campaignId,
-  campaignPath,
-  interviewSetupPath,
-}) {
+export function SchedulePage({ api, campaignId, interviewSetupPath }) {
   const [attempt, setAttempt] = useState(0);
   const [loadStatus, setLoadStatus] = useState('loading');
   const [loadError, setLoadError] = useState(null);
@@ -774,7 +723,6 @@ export function SchedulePage({
   const schedulePath = `/api/executive/campaigns/${encodeURIComponent(campaignId)}/schedule`;
   const setupPath =
     interviewSetupPath ?? scheduleUiRoutes.interviewSetup(campaignId);
-  const campaignHref = campaignPath ?? scheduleUiRoutes.campaign(campaignId);
   const isConfirmed = schedule?.status === 'Confirmed';
   const isDirty = useMemo(
     () =>
@@ -1006,7 +954,7 @@ export function SchedulePage({
     if (!candidate) {
       setMessage({
         kind: 'warning',
-        text: `Chưa tìm được tổ hợp giờ, người phỏng vấn đủ chuyên môn và phòng rảnh cho ${applicationId}. Kiểm tra lại thiết lập C4 và thời gian ứng viên đã chọn.`,
+        text: `Chưa tìm được tổ hợp giờ, người phỏng vấn đủ chuyên môn và phòng rảnh cho ${applicationId}. Kiểm tra lại thiết lập phỏng vấn và thời gian ứng viên đã chọn.`,
       });
       return;
     }
@@ -1077,7 +1025,7 @@ export function SchedulePage({
 
   if (loadStatus === 'loading')
     return (
-      <main className="schedule-shell" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Đang tải lịch phỏng vấn"
           message="Đang lấy lịch, thiết lập và thông tin chiến dịch."
@@ -1087,13 +1035,13 @@ export function SchedulePage({
     );
   if (loadStatus === 'error')
     return (
-      <main className="schedule-shell" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Không tải được lịch"
           message={loadError?.message ?? API_ERROR_FALLBACK}
           action={
             <button
-              className="schedule-button schedule-button-secondary"
+              className="app-button app-button--secondary"
               type="button"
               onClick={() => setAttempt((value) => value + 1)}
             >
@@ -1116,178 +1064,157 @@ export function SchedulePage({
     summary?.canConfirm && !isDirty && !busy && !isConfirmed,
   );
 
+  const generateButton = (
+    <button
+      className={`app-button${schedule ? ' app-button--secondary' : ''}`}
+      type="button"
+      disabled={busy || isConfirmed || isDirty}
+      onClick={generateDraft}
+    >
+      {busy ? 'Đang xử lý…' : schedule ? 'Tạo lại lịch nháp' : 'Tạo lịch nháp'}
+    </button>
+  );
+
   return (
-    <main className="schedule-shell" id="main-content">
-      <nav className="schedule-breadcrumb" aria-label="Đường dẫn">
-        <Link to={campaignHref}>Chiến dịch</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={setupPath}>Thiết lập phỏng vấn</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Xếp lịch phỏng vấn</span>
-      </nav>
-      <section className="schedule-page-intro">
-        <div>
-          <p className="schedule-eyebrow">
-            {campaign?.name ?? 'QUẢN LÝ CHIẾN DỊCH'}
-          </p>
-          <h1>Xếp lịch phỏng vấn</h1>
-          <p className="schedule-lead">
-            Kiểm tra một lịch cho mỗi đơn Shortlisted. Lịch chỉ chuyển sang chỉ
-            đọc sau khi mọi điều kiện xác nhận đã được đáp ứng.
-          </p>
-        </div>
-        <span
-          className={`schedule-badge ${isConfirmed ? 'is-confirmed' : 'is-draft'}`}
-        >
-          {isConfirmed
-            ? 'Confirmed · chỉ đọc'
-            : schedule
-              ? 'Draft · có thể chỉnh sửa'
-              : 'Chưa có bản nháp'}
-        </span>
-      </section>
+    <main className="app-page app-stack app-stack--page" id="main-content">
+      <PageHeader
+        title="Xếp lịch phỏng vấn"
+        eyebrow={campaign?.name}
+        aside={
+          <span
+            className={`app-badge app-badge--${isConfirmed ? 'confirmed' : 'draft'}`}
+          >
+            {isConfirmed
+              ? 'Confirmed · chỉ đọc'
+              : schedule
+                ? 'Draft · có thể chỉnh sửa'
+                : 'Chưa có bản nháp'}
+          </span>
+        }
+      >
+        <p>
+          Mỗi đơn Shortlisted có một lượt phỏng vấn. Xác nhận khi mọi lượt đã
+          hợp lệ.
+        </p>
+      </PageHeader>
 
       {isConfirmed ? (
-        <p className="schedule-readonly-banner" role="status">
+        <p className="app-notice" role="status">
           Lịch đã xác nhận. Lịch, cấu hình chiến dịch và các quyết định xét đơn
           hiện chỉ xem được.
         </p>
       ) : null}
-      {isDirty ? (
-        <p className="schedule-unsaved-banner" role="status">
-          Có thay đổi chưa lưu. Trạng thái bên dưới phản ánh lần lưu gần nhất;
-          hãy lưu để kiểm tra lại lịch.
-        </p>
-      ) : null}
+      <SummaryCounts summary={summary} hasDraft={Boolean(schedule)} />
 
-      <SummaryCards summary={summary} hasDraft={Boolean(schedule)} />
-
-      <SetupOverview
-        campaign={campaign}
-        setup={setup}
-        schedule={schedule}
-        setupPath={setupPath}
-      />
-
-      <section
-        className="schedule-panel"
-        aria-labelledby="schedule-rows-heading"
-      >
-        <header className="schedule-panel-heading">
-          <span className="schedule-section-number">02</span>
-          <div>
+      <div className="schedule-layout">
+        <section
+          className="schedule-rows"
+          aria-labelledby="schedule-rows-heading"
+        >
+          <div className="app-section-heading schedule-rows__heading">
             <h2 id="schedule-rows-heading">Các lượt phỏng vấn</h2>
-            <p>
-              {schedule
-                ? `${schedule.rows.length} đơn Shortlisted · trạng thái được kiểm tra lại sau mỗi lần lưu.`
-                : 'Tạo lịch nháp để nhận các đơn Shortlisted và bắt đầu chỉnh sửa.'}
-            </p>
+            {schedule ? (
+              <div className="app-actions">
+                {generateButton}
+                <button
+                  className="app-button app-button--secondary"
+                  type="button"
+                  disabled={downloadBusy || isDirty}
+                  onClick={exportSchedule}
+                >
+                  {downloadBusy ? 'Đang xuất…' : 'Xuất CSV'}
+                </button>
+              </div>
+            ) : null}
           </div>
-        </header>
-        {schedule ? (
-          <div className="schedule-row-list">
-            {draftRows.map((row, index) => (
-              <ScheduleRowEditor
-                key={row.applicationId}
-                row={row}
-                rowIndex={index}
-                rows={schedule.rows}
-                setup={setup}
-                slots={slots}
-                disabled={editLocked}
-                hasUnsavedChanges={isDirty}
-                fieldError={rowErrors[index]}
-                onChange={changeRow}
-                onQuickAssign={quickAssign}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="schedule-empty">
-            <h3>Chưa có lịch nháp</h3>
-            <p>
-              Tạo lịch nháp từ các đơn đã Shortlisted. Máy chủ sẽ dùng ngày,
-              khung giờ, người phỏng vấn và phòng trong thiết lập C4.
-            </p>
-          </div>
-        )}
-        {schedule && draftRows.length === 0 ? (
-          <p className="schedule-empty-inline">
-            Chiến dịch hiện không có đơn Shortlisted.
-          </p>
-        ) : null}
-        {message ? (
-          <div
-            className={`schedule-message is-${message.kind}`}
-            role={message.kind === 'error' ? 'alert' : 'status'}
-            aria-live="polite"
-          >
-            <p>{message.text}</p>
-            <FieldErrorDetails details={message.details} rows={draftRows} />
-          </div>
-        ) : null}
-        <div className="schedule-actions">
           {schedule ? (
-            <button
-              className="schedule-button schedule-button-primary"
-              type="button"
-              disabled={busy || isConfirmed || !isDirty}
-              onClick={() => saveRows()}
-            >
-              {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
-            </button>
+            <div>
+              {draftRows.map((row, index) => (
+                <ScheduleRowEditor
+                  key={row.applicationId}
+                  row={row}
+                  rowIndex={index}
+                  rows={schedule.rows}
+                  setup={setup}
+                  slots={slots}
+                  disabled={editLocked}
+                  hasUnsavedChanges={isDirty}
+                  fieldError={rowErrors[index]}
+                  onChange={changeRow}
+                  onQuickAssign={quickAssign}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="schedule-empty">
+              <h3>Chưa có lịch nháp</h3>
+              <p>
+                {summary?.shortlistedApplications
+                  ? `${summary.shortlistedApplications} đơn Shortlisted sẽ được xếp giờ, người phỏng vấn và phòng theo thiết lập phỏng vấn.`
+                  : 'Chưa có đơn Shortlisted. Hãy duyệt đơn trước rồi quay lại tạo lịch.'}
+              </p>
+              {generateButton}
+            </div>
+          )}
+          {schedule && draftRows.length === 0 ? (
+            <p className="schedule-empty">
+              Chiến dịch hiện không có đơn Shortlisted.
+            </p>
+          ) : null}
+          {message || (schedule && !isConfirmed) ? (
+            <div className="app-savebar">
+              {message ? (
+                <div
+                  className={`app-notice app-notice--${message.kind}`}
+                  role={message.kind === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                >
+                  <p>{message.text}</p>
+                  <FieldErrorDetails
+                    details={message.details}
+                    rows={draftRows}
+                  />
+                </div>
+              ) : null}
+              {schedule && !isConfirmed ? (
+                <div className="app-savebar__row">
+                  <p role="status">
+                    {isDirty
+                      ? 'Có thay đổi chưa lưu. Lưu để kiểm tra lại lịch.'
+                      : 'Mỗi lần lưu, mọi lượt được kiểm tra lại.'}
+                  </p>
+                  <button
+                    className="app-button"
+                    type="button"
+                    disabled={busy || !isDirty}
+                    onClick={() => saveRows()}
+                  >
+                    {busy ? 'Đang lưu…' : 'Lưu thay đổi'}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+
+        <section
+          className="app-card app-stack schedule-approval"
+          aria-labelledby="schedule-approval-heading"
+        >
+          <h2 id="schedule-approval-heading">Điều kiện xác nhận</h2>
+          <GateList
+            summary={summary}
+            schedule={schedule}
+            campaign={campaign}
+            setup={setup}
+          />
+          {blockers.length ? (
+            <p className="app-notice app-notice--error">
+              Đơn đang chặn xác nhận: {blockers.join(', ')}
+            </p>
           ) : null}
           <button
-            className="schedule-button schedule-button-secondary"
-            type="button"
-            disabled={busy || isConfirmed || isDirty}
-            onClick={generateDraft}
-          >
-            {busy
-              ? 'Đang xử lý…'
-              : schedule
-                ? 'Tạo lại lịch nháp'
-                : 'Tạo lịch nháp'}
-          </button>
-          <button
-            className="schedule-button schedule-button-secondary"
-            type="button"
-            disabled={downloadBusy || !schedule || isDirty}
-            onClick={exportSchedule}
-          >
-            {downloadBusy ? 'Đang xuất…' : 'Xuất CSV'}
-          </button>
-        </div>
-      </section>
-
-      <section
-        className="schedule-panel schedule-approval-panel"
-        aria-labelledby="schedule-approval-heading"
-      >
-        <header className="schedule-panel-heading">
-          <span className="schedule-section-number">03</span>
-          <div>
-            <h2 id="schedule-approval-heading">Điều kiện xác nhận</h2>
-            <p>
-              Máy chủ kiểm tra lại cấu hình, đơn đã duyệt và toàn bộ lượt tại
-              thời điểm xác nhận.
-            </p>
-          </div>
-        </header>
-        <GateList
-          summary={summary}
-          schedule={schedule}
-          campaign={campaign}
-          setup={setup}
-        />
-        {blockers.length ? (
-          <p className="schedule-blocker-list">
-            <strong>Đơn đang chặn xác nhận:</strong> {blockers.join(', ')}
-          </p>
-        ) : null}
-        <div className="schedule-actions">
-          <button
-            className="schedule-button schedule-button-primary"
+            className="app-button"
             type="button"
             disabled={!canConfirm}
             onClick={confirmSchedule}
@@ -1298,20 +1225,13 @@ export function SchedulePage({
                 ? 'Đã xác nhận'
                 : 'Phê duyệt & xác nhận lịch'}
           </button>
-          <Link
-            className="schedule-button schedule-button-secondary"
-            to={setupPath}
-          >
-            Sửa thiết lập C4
-          </Link>
-        </div>
-        {!summary?.canConfirm && !isConfirmed ? (
-          <p className="schedule-confirm-help">
-            Nút xác nhận sẽ mở khi lịch được lưu và máy chủ báo đủ điều kiện.
-            Các đơn cần xử lý được liệt kê ở trên.
-          </p>
-        ) : null}
-      </section>
+          {!summary?.canConfirm && !isConfirmed ? (
+            <p className="app-muted">Nút mở khi mọi điều kiện ở trên đã đạt.</p>
+          ) : null}
+        </section>
+      </div>
+
+      <SetupOverview setup={setup} schedule={schedule} setupPath={setupPath} />
     </main>
   );
 }

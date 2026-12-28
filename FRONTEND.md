@@ -98,6 +98,7 @@ Every API-backed screen has loading, error with Retry, empty and success states.
 | Library                        | Why                                                                      |
 | ------------------------------ | ------------------------------------------------------------------------ |
 | `react`, `react-dom`           | UI                                                                       |
+| `@fontsource/be-vietnam-pro`   | Typeface drawn for Vietnamese, bundled so the build works offline        |
 | `react-router-dom`             | Data router, protected routes, `useBlocker` for unsaved changes in C3/C4 |
 | `vite`, `@vitejs/plugin-react` | Dev server with the `/api` proxy, production build                       |
 
