@@ -562,3 +562,19 @@ Use one timeline everywhere: applications 2026-10-20 through 2026-11-05 and inte
 ### 2026-12-07 — Tạ Đức Dũng — Review PR #11 and submit PA#4 and PA#5
 
 > (screenshot of Nhân's chat messages, no typed text) "moi tao pr len ay / kt thu r nop nhe thay / ca pa4 pa5 luon nhe"
+
+### 2026-12-27 — Tạ Đức Dũng — PA#6: read the requirements, split the work and do Dũng's part
+
+> kiểm tra pa6 xem yêu cầu làm cái gì rồi làm đi
+
+> tôi mở sẵn browse tài khoản trường rồi đó, sẵn gg classroom luôn rồi, xài browse này đi
+
+> chưa cài, tự cài dùm tôi đi · chia việc cho tôi và nhân trước, xong sau đó làm phần của tôi trước rồi push lên đi
+
+### 2026-12-27 — Tạ Đức Dũng — PA#6: slides, demo script and oral study notes
+
+> làm luôn slide cho nhân đi, xong viết kịch bản demo với tài liệu ôn vấn đáp cho tôi
+
+### 2026-12-27 — Tạ Đức Dũng — PA#6: publish the recording and hand in
+
+> nhân ok rồi, đăng video lên youtube với điền form nộp bài luôn cho tôi đi

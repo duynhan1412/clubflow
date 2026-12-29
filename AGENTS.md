@@ -15,7 +15,7 @@ Coordinate changes to a teammate's files and cross-resource contracts. Both memb
 
 - Target Node 22, Express, PostgreSQL 17 via `pg`, `bcryptjs`, `jsonwebtoken`, and Multer. Put the API under `/api` and listen on `PORT` on all interfaces. Keep routes, middleware, data access and environment loading in separate modules under `server/src/`.
 - Commit schema migrations, `server/package-lock.json` and `server/.env.example`. Document `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY` and `CORS_ORIGIN` if used. Read the database address only from `DATABASE_URL`. Make `npm run seed` restore the same fictional fixtures on empty and already seeded databases, including the required demo accounts and A01 screening note.
-- Run `npm run format:check` and `npm run lint` at the root. For PA#4 marking, run `npm ci --ignore-scripts`, `npm test`, `npm run seed` and `npm start` in `server/`. Tests start with an empty database, create their own data and finish offline within five minutes. The server must answer within 30 seconds of startup.
+- Run `npm run format:check`, `npm run lint` and `npm run check:tests` at the root. `check:tests` fails when a commit changes an existing server test together with code, or without a `Test-change: <reason>` line in its message. For PA#4 marking, run `npm ci --ignore-scripts`, `npm test`, `npm run seed` and `npm start` in `server/`. Tests start with an empty database, create their own data and finish offline within five minutes. The server must answer within 30 seconds of startup.
 
 ## Contract, tests and integration
 
