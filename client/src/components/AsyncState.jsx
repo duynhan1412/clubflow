@@ -87,7 +87,11 @@ export function AsyncState({
 }) {
   if (status === 'loading') {
     return (
-      <div className="app-state" role="status" aria-live="polite">
+      <div
+        className="app-state app-state--loading"
+        role="status"
+        aria-live="polite"
+      >
         <span className="app-state__spinner" aria-hidden="true" />
         <p>{loadingLabel}</p>
       </div>
@@ -112,7 +116,7 @@ export function AsyncState({
   }
   if (status === 'empty') {
     return (
-      <div className="app-state app-state--empty">
+      <div className="app-state">
         <p className="app-state__title">{emptyTitle}</p>
         {emptyMessage ? <p>{emptyMessage}</p> : null}
         {emptyAction ?? null}

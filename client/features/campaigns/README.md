@@ -7,16 +7,16 @@ other frontend contributor.
 
 ## Route handoff
 
-| Screen          | Suggested route                                    | Component props                                                                                                      |
-| --------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Public campaign | `/` or `/campaigns/:campaignId`                    | `api`, optional `campaignId`, optional `isSignedIn`, optional `applyPathForCampaign`                                 |
-| New campaign    | `/executive/campaigns/new`                         | `api`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath`               |
-| Edit campaign   | `/executive/campaigns/:campaignId`                 | `api`, `campaignId`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`, `reviewPath`, `schedulePath` |
-| Interview setup | `/executive/campaigns/:campaignId/interview-setup` | `api`, `campaignId`, optional `initialInterviewDate`, `campaignPath`                                                 |
+| Screen          | Suggested route                                    | Component props                                                                                      |
+| --------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Public campaign | `/` or `/campaigns/:campaignId`                    | `api`, `applyPathForCampaign(campaignId, positionId?)`, optional `campaignId`, optional `isSignedIn` |
+| New campaign    | `/executive/campaigns/new`                         | `api`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`                             |
+| Edit campaign   | `/executive/campaigns/:campaignId`                 | `api`, `campaignId`, optional `onNavigate`, `getCampaignPath`, `getInterviewSetupPath`               |
+| Interview setup | `/executive/campaigns/:campaignId/interview-setup` | `api`, `campaignId`, optional `initialInterviewDate`                                                 |
 
 `campaignUiRoutes` exports route builders. Supply a path prop only when that
-destination is registered in the host router; missing review, schedule,
-campaign, and interview-setup paths are displayed as non-links. C3 calls
+destination is registered in the host router. The shell's workspace navigation
+links the five campaign steps. C3 calls
 `getInterviewSetupPath(campaignId, interviewDate)` so the host can forward the
 form's current date in the setup route; `campaignUiRoutes.interviewSetup` adds
 that query parameter. Pass the parsed value as C4's `initialInterviewDate`.

@@ -39,7 +39,7 @@ function LandingRoute() {
       campaignId={campaignId}
       signInPath={publicRoutes.signIn}
       isSignedIn={status === 'signedIn'}
-      applyPathForCampaign={(id) => applicantRoutes.apply(id)}
+      applyPathForCampaign={applicantRoutes.apply}
     />
   );
 }
@@ -56,10 +56,6 @@ function CampaignEditorRoute() {
       onNavigate={(path) => navigate(path)}
       getCampaignPath={campaignUiRoutes.campaign}
       getInterviewSetupPath={campaignUiRoutes.interviewSetup}
-      reviewPath={campaignId ? executiveRoutes.review(campaignId) : undefined}
-      schedulePath={
-        campaignId ? executiveRoutes.schedule(campaignId) : undefined
-      }
     />
   );
 }
@@ -74,7 +70,6 @@ function InterviewSetupRoute() {
       api={api}
       campaignId={campaignId}
       initialInterviewDate={searchParams.get('interviewDate') ?? undefined}
-      campaignPath={executiveRoutes.campaign(campaignId)}
     />
   );
 }
@@ -87,7 +82,6 @@ function ScheduleRoute() {
       key={campaignId}
       api={api}
       campaignId={campaignId}
-      campaignPath={executiveRoutes.campaign(campaignId)}
       interviewSetupPath={executiveRoutes.interviewSetup(campaignId)}
     />
   );

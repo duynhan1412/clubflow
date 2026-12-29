@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker } from 'react-router-dom';
+import { PageHeader } from '../../src/components/PageHeader.jsx';
+import { StepMark } from '../../src/components/StepMark.jsx';
 import './campaigns.css';
 
 const API_ERROR_FALLBACK = 'Đã xảy ra lỗi. Vui lòng thử lại.';
@@ -229,7 +231,7 @@ function formatDate(value) {
 function FieldError({ id, message }) {
   if (!message) return null;
   return (
-    <p className="cf-field-error" id={`${id}-error`}>
+    <p className="app-field__error" id={`${id}-error`}>
       {message}
     </p>
   );
@@ -261,7 +263,7 @@ function Field({
   };
 
   return (
-    <div className="cf-field">
+    <div className="app-field">
       <label htmlFor={id}>
         {label}
         {required ? (
@@ -277,7 +279,7 @@ function Field({
         <input {...common} type={type} />
       )}
       {hint ? (
-        <p className="cf-field-hint" id={hintId}>
+        <p className="app-field__hint" id={hintId}>
           {hint}
         </p>
       ) : null}
@@ -289,7 +291,7 @@ function Field({
 function StatePanel({ title, message, action, headingLevel = 'h2' }) {
   const Heading = headingLevel;
   return (
-    <section className="cf-state-panel" aria-live="polite">
+    <section className="app-state" aria-live="polite">
       <Heading>{title}</Heading>
       <p>{message}</p>
       {action}
@@ -354,17 +356,17 @@ function UnsavedChangesPrompt({ blocker }) {
         <p id="unsaved-description">
           Nếu rời trang, các thay đổi này sẽ bị bỏ.
         </p>
-        <div className="cf-action-row">
+        <div className="app-actions">
           <button
             ref={stayButtonRef}
-            className="cf-button cf-button-secondary"
+            className="app-button app-button--secondary"
             type="button"
             onClick={() => blocker.reset()}
           >
             Ở lại trang
           </button>
           <button
-            className="cf-button cf-button-danger"
+            className="app-button app-button--danger"
             type="button"
             onClick={() => blocker.proceed()}
           >
@@ -379,7 +381,7 @@ function UnsavedChangesPrompt({ blocker }) {
 function RetryButton({ onClick, children = 'Thử lại' }) {
   return (
     <button
-      className="cf-button cf-button-secondary"
+      className="app-button app-button--secondary"
       type="button"
       onClick={onClick}
     >
@@ -393,82 +395,95 @@ function CampaignCard({
   signInPath,
   isSignedIn,
   applyPathForCampaign,
+  topLevel,
 }) {
-  const applyPath =
-    applyPathForCampaign?.(campaign.id) ??
-    `/campaigns/${encodeURIComponent(campaign.id)}/apply`;
-  const applyHref = isSignedIn
-    ? applyPath
-    : `${signInPath}?returnTo=${encodeURIComponent(applyPath)}`;
+  // A lone campaign is the page's subject, so its name is the h1.
+  const [Title, Section, Department, Position] = (
+    topLevel ? [1, 2, 3, 4] : [2, 3, 4, 5]
+  ).map((level) => `h${level}`);
+  const applyHref = (positionId) => {
+    const path = applyPathForCampaign(campaign.id, positionId);
+    return isSignedIn
+      ? path
+      : `${signInPath}?returnTo=${encodeURIComponent(path)}`;
+  };
   return (
-    <article className="cf-panel cf-public-campaign">
-      <header className="cf-campaign-heading">
-        <div>
-          <p className="cf-eyebrow">{campaign.hostClub}</p>
-          <h2>{campaign.name}</h2>
-        </div>
-        <span className="cf-status-pill">Đã công bố</span>
+    <article className="cf-public">
+      <header className="cf-public__header">
+        <span className="app-badge app-badge--published">Đã công bố</span>
+        <Title>{campaign.name}</Title>
+        <p className="cf-public__club">{campaign.hostClub}</p>
       </header>
-      <dl className="cf-campaign-dates">
-        <div>
-          <dt>Mở đơn</dt>
-          <dd>{formatDate(campaign.opensOn)}</dd>
-        </div>
-        <div>
-          <dt>Đóng đơn</dt>
-          <dd>{formatDate(campaign.closesOn)}</dd>
-        </div>
-        <div>
-          <dt>Phỏng vấn dự kiến</dt>
-          <dd>{formatDate(campaign.interviewDate)}</dd>
-        </div>
-      </dl>
-      <section
-        className="cf-copy-block"
-        aria-labelledby={`campaign-description-${campaign.id}`}
+      <aside
+        className="app-card app-stack cf-public__apply"
+        aria-label="Thời gian và ứng tuyển"
       >
-        <h3 id={`campaign-description-${campaign.id}`}>
-          Giới thiệu chiến dịch
-        </h3>
-        <p>{campaign.description}</p>
-      </section>
-      <section
-        className="cf-copy-block"
-        aria-labelledby={`campaign-instructions-${campaign.id}`}
-      >
-        <h3 id={`campaign-instructions-${campaign.id}`}>Hướng dẫn ứng tuyển</h3>
-        <p>{campaign.instructions}</p>
-      </section>
-      <section
-        className="cf-copy-block"
-        aria-labelledby={`campaign-positions-${campaign.id}`}
-      >
-        <div className="cf-section-heading">
+        <dl className="cf-dates">
           <div>
-            <p className="cf-section-index">01</p>
-            <h3 id={`campaign-positions-${campaign.id}`}>
-              Ban &amp; vị trí tuyển
-            </h3>
+            <dt>Mở đơn</dt>
+            <dd>{formatDate(campaign.opensOn)}</dd>
           </div>
-          <p>{campaign.departments?.length ?? 0} ban</p>
-        </div>
-        {campaign.departments?.length ? (
-          <div className="cf-position-list">
-            {campaign.departments.map((department) => (
-              <section className="cf-department" key={department.id}>
-                <h4>{department.name}</h4>
+          <div>
+            <dt>Đóng đơn</dt>
+            <dd>{formatDate(campaign.closesOn)}</dd>
+          </div>
+          <div>
+            <dt>Phỏng vấn dự kiến</dt>
+            <dd>{formatDate(campaign.interviewDate)}</dd>
+          </div>
+        </dl>
+        <Link className="app-button" to={applyHref()}>
+          {isSignedIn ? 'Bắt đầu ứng tuyển' : 'Đăng nhập để ứng tuyển'}
+        </Link>
+        <p className="app-muted">
+          Giờ{' '}
+          {campaign.timeZone === 'Asia/Ho_Chi_Minh'
+            ? 'Việt Nam (UTC+7)'
+            : campaign.timeZone}
+        </p>
+      </aside>
+      <div className="cf-public__body">
+        <section
+          className="cf-copy-block"
+          aria-labelledby={`campaign-description-${campaign.id}`}
+        >
+          <Section id={`campaign-description-${campaign.id}`}>
+            Giới thiệu chiến dịch
+          </Section>
+          <p>{campaign.description}</p>
+        </section>
+        <section
+          className="cf-copy-block"
+          aria-labelledby={`campaign-instructions-${campaign.id}`}
+        >
+          <Section id={`campaign-instructions-${campaign.id}`}>
+            Hướng dẫn ứng tuyển
+          </Section>
+          <p>{campaign.instructions}</p>
+        </section>
+        <section
+          className="app-stack"
+          aria-labelledby={`campaign-positions-${campaign.id}`}
+        >
+          <Section id={`campaign-positions-${campaign.id}`}>
+            Ban &amp; vị trí tuyển
+          </Section>
+          {campaign.departments?.length ? (
+            campaign.departments.map((department) => (
+              <section className="app-card cf-department" key={department.id}>
+                <Department>{department.name}</Department>
                 {department.positions?.length ? (
                   department.positions.map((position) => (
-                    <article className="cf-position-card" key={position.id}>
-                      <div className="cf-position-heading">
-                        <h5>{position.title}</h5>
+                    <article className="cf-position" key={position.id}>
+                      <div className="app-section-heading">
+                        <Position>{position.title}</Position>
                         <span className="cf-quota">
                           {position.quota == null
                             ? 'Chưa đặt chỉ tiêu'
                             : `${position.quota} chỉ tiêu`}
                         </span>
                       </div>
-                      <dl>
+                      <dl className="cf-position__facts">
                         <div>
                           <dt>Mô tả công việc</dt>
                           <dd>{position.description}</dd>
@@ -478,30 +493,31 @@ function CampaignCard({
                           <dd>{position.requirements}</dd>
                         </div>
                       </dl>
+                      <p>
+                        <Link
+                          className="app-button app-button--secondary"
+                          to={applyHref(position.id)}
+                        >
+                          Ứng tuyển vị trí này
+                          <span className="app-visually-hidden">
+                            : {position.title}
+                          </span>
+                        </Link>
+                      </p>
                     </article>
                   ))
                 ) : (
-                  <p className="cf-muted">Ban này chưa có vị trí tuyển.</p>
+                  <p className="app-muted">Ban này chưa có vị trí tuyển.</p>
                 )}
               </section>
-            ))}
-          </div>
-        ) : (
-          <p className="cf-muted">Chiến dịch chưa có ban hoặc vị trí tuyển.</p>
-        )}
-      </section>
-      <footer className="cf-campaign-footer">
-        <p>
-          Thời gian địa phương:{' '}
-          {campaign.timeZone === 'Asia/Ho_Chi_Minh'
-            ? 'Việt Nam (UTC+7)'
-            : campaign.timeZone}
-        </p>
-        <Link className="cf-button cf-button-primary" to={applyHref}>
-          {isSignedIn ? 'Bắt đầu ứng tuyển' : 'Đăng nhập để ứng tuyển'}{' '}
-          <span aria-hidden="true">→</span>
-        </Link>
-      </footer>
+            ))
+          ) : (
+            <p className="app-muted">
+              Chiến dịch chưa có ban hoặc vị trí tuyển.
+            </p>
+          )}
+        </section>
+      </div>
     </article>
   );
 }
@@ -544,6 +560,7 @@ export function CampaignLandingPage({
   }, [api, path, attempt]);
 
   let content;
+  let topLevel = false;
   if (resource.status === 'loading') {
     content = (
       <StatePanel
@@ -565,6 +582,7 @@ export function CampaignLandingPage({
     const campaigns = resource.value?.campaign
       ? [resource.value.campaign]
       : (resource.value?.campaigns ?? []);
+    topLevel = campaigns.length === 1;
     content = campaigns.length ? (
       <div className="cf-public-list">
         {campaigns.map((campaign) => (
@@ -574,6 +592,7 @@ export function CampaignLandingPage({
             signInPath={signInPath}
             isSignedIn={isSignedIn}
             applyPathForCampaign={applyPathForCampaign}
+            topLevel={topLevel}
           />
         ))}
       </div>
@@ -586,19 +605,12 @@ export function CampaignLandingPage({
   }
 
   return (
-    <main className="cf-shell cf-page" id="main-content">
-      <p className="cf-breadcrumb">
-        ClubFlow <span aria-hidden="true">/</span> Tuyển thành viên
-      </p>
-      <section className="cf-page-intro">
-        <div className="cf-intro-copy">
-          <p className="cf-eyebrow">CƠ HỘI THAM GIA CÂU LẠC BỘ</p>
-          <h1>Chiến dịch tuyển thành viên</h1>
-          <p className="cf-lead">
-            Tìm vị trí phù hợp và xem thông tin ứng tuyển từ câu lạc bộ.
-          </p>
-        </div>
-      </section>
+    <main className="app-page app-stack app-stack--page" id="main-content">
+      {topLevel ? null : (
+        <PageHeader title="Chiến dịch tuyển thành viên">
+          <p>Tìm vị trí phù hợp và xem thông tin ứng tuyển từ câu lạc bộ.</p>
+        </PageHeader>
+      )}
       {content}
     </main>
   );
@@ -666,6 +678,59 @@ function validateCampaign(form, { needsId, publish }) {
   return errors;
 }
 
+const PUBLISH_CHECKS = [
+  {
+    label: 'Tên, câu lạc bộ, giới thiệu và hướng dẫn',
+    fields: ['name', 'hostClub', 'description', 'instructions'],
+  },
+  {
+    label: 'Ngày mở đơn, đóng đơn và phỏng vấn theo đúng thứ tự',
+    fields: ['opensOn', 'closesOn', 'interviewDate'],
+  },
+  {
+    label: 'Mỗi ban có vị trí đủ chỉ tiêu, mô tả và yêu cầu',
+    fields: ['departments'],
+  },
+];
+
+/** What still blocks publication, from the same rules the Publish button applies. */
+function PublishChecklist({ form, setup }) {
+  const invalid = Object.keys(
+    validateCampaign(form, { needsId: false, publish: true }),
+  );
+  const checks = [
+    ...PUBLISH_CHECKS.map(({ label, fields }) => ({
+      label,
+      passed: !invalid.some((path) => fields.includes(path.split('.')[0])),
+    })),
+    {
+      label: 'Khung giờ trong Thiết lập phỏng vấn',
+      passed: Boolean(setup?.interviewWindow),
+    },
+  ];
+  return (
+    <section
+      className="app-card app-stack"
+      aria-labelledby="publish-checklist-heading"
+    >
+      <h2 id="publish-checklist-heading">Trước khi công bố</h2>
+      <ul className="cf-checklist">
+        {checks.map(({ label, passed }) => (
+          <li key={label}>
+            <StepMark state={passed ? 'done' : 'todo'} />
+            <span>
+              {label}
+              <span className="app-visually-hidden">
+                {passed ? ': đã đủ' : ': còn thiếu'}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function PreviewCampaign({ form }) {
   const positions = form.departments.flatMap((department) =>
     department.positions.map((position) => ({
@@ -674,12 +739,15 @@ function PreviewCampaign({ form }) {
     })),
   );
   return (
-    <section className="cf-preview" aria-label="Bản xem trước chiến dịch">
-      <p className="cf-preview-label">XEM TRƯỚC · DỮ LIỆU CHƯA LƯU</p>
+    <section
+      className="app-card app-stack"
+      aria-label="Bản xem trước chiến dịch"
+    >
+      <p className="app-badge app-badge--draft">Xem trước, chưa lưu</p>
       <h2>{form.name || 'Tên chiến dịch'}</h2>
-      <p className="cf-muted">{form.hostClub || 'Câu lạc bộ tổ chức'}</p>
+      <p className="app-muted">{form.hostClub || 'Câu lạc bộ tổ chức'}</p>
       <p>{form.description || 'Phần giới thiệu sẽ hiển thị tại đây.'}</p>
-      <dl className="cf-campaign-dates">
+      <dl className="cf-dates">
         <div>
           <dt>Mở đơn</dt>
           <dd>{formatDate(form.opensOn)}</dd>
@@ -695,12 +763,12 @@ function PreviewCampaign({ form }) {
       </dl>
       <h3>Vị trí tuyển</h3>
       {positions.length ? (
-        <div className="cf-preview-positions">
+        <div>
           {positions.map((position) => (
-            <article className="cf-preview-position" key={position.id}>
-              <div className="cf-position-heading">
+            <article className="cf-position" key={position.id}>
+              <div className="app-section-heading">
                 <div>
-                  <p className="cf-muted">
+                  <p className="app-muted">
                     {position.departmentName || 'Chưa đặt tên ban'}
                   </p>
                   <h4>{position.title || 'Chưa đặt tên vị trí'}</h4>
@@ -711,7 +779,7 @@ function PreviewCampaign({ form }) {
                     : `${position.quota} chỉ tiêu`}
                 </span>
               </div>
-              <dl>
+              <dl className="cf-position__facts">
                 <div>
                   <dt>Mô tả công việc</dt>
                   <dd>
@@ -727,7 +795,7 @@ function PreviewCampaign({ form }) {
           ))}
         </div>
       ) : (
-        <p className="cf-muted">Chưa có vị trí.</p>
+        <p className="app-muted">Chưa có vị trí.</p>
       )}
       <h3>Hướng dẫn ứng tuyển</h3>
       <p>{form.instructions || 'Hướng dẫn ứng tuyển sẽ hiển thị tại đây.'}</p>
@@ -745,7 +813,7 @@ function DepartmentEditor({
 }) {
   const departmentPath = `departments.${departmentIndex}`;
   return (
-    <fieldset className="cf-editor-card">
+    <fieldset className="cf-department-editor">
       <legend>Ban {departmentIndex + 1}</legend>
       <div className="cf-field-grid">
         <Field
@@ -765,15 +833,15 @@ function DepartmentEditor({
           error={errors[`${departmentPath}.name`]}
         />
       </div>
-      <div className="cf-subsection-heading">
+      <div className="app-section-heading">
         <div>
           <h3>Vị trí tuyển</h3>
-          <p>
-            Mã vị trí phải được giữ nguyên khi cập nhật dữ liệu đã tham chiếu.
+          <p className="app-muted">
+            Không đổi mã vị trí khi đã có người nộp đơn.
           </p>
         </div>
         <button
-          className="cf-button cf-button-secondary"
+          className="app-button app-button--secondary"
           type="button"
           data-field-path={`${departmentPath}.positions`}
           aria-describedby={
@@ -788,7 +856,7 @@ function DepartmentEditor({
       </div>
       {errors[`${departmentPath}.positions`] ? (
         <p
-          className="cf-field-error"
+          className="app-field__error"
           id={`${departmentPath}-positions-error`}
           role="alert"
         >
@@ -831,8 +899,9 @@ function DepartmentEditor({
                     updatePosition(positionIndex, 'quota', value)
                   }
                   error={errors[`${positionPath}.quota`]}
-                  hint="Nhập số nguyên; để trống nếu đang lưu bản nháp."
                 />
+              </div>
+              <div className="cf-field-grid">
                 <Field
                   id={`department-${departmentIndex}-position-${positionIndex}-description`}
                   fieldPath={`${positionPath}.description`}
@@ -857,7 +926,7 @@ function DepartmentEditor({
                 />
               </div>
               <button
-                className="cf-button cf-button-danger"
+                className="app-button app-button--danger cf-remove"
                 type="button"
                 onClick={() =>
                   updateDepartment('remove-position', positionIndex)
@@ -869,10 +938,10 @@ function DepartmentEditor({
           );
         })
       ) : (
-        <p className="cf-muted">Chưa có vị trí trong ban này.</p>
+        <p className="app-muted">Chưa có vị trí trong ban này.</p>
       )}
       <button
-        className="cf-button cf-button-danger"
+        className="app-button app-button--danger cf-remove"
         type="button"
         onClick={onRemove}
       >
@@ -936,13 +1005,17 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
 
   return (
     <>
-      <section className="cf-panel" aria-labelledby="campaign-overview-heading">
-        <div className="cf-section-heading">
+      <section
+        className="app-card app-stack"
+        aria-labelledby="campaign-overview-heading"
+      >
+        <div className="app-section-heading">
           <div>
-            <p className="cf-section-index">01</p>
             <h2 id="campaign-overview-heading">Thông tin chiến dịch</h2>
           </div>
-          <p>Dấu * là bắt buộc để công bố; bản nháp có thể chưa hoàn chỉnh.</p>
+          <p className="app-muted">
+            Trường có dấu * cần điền trước khi công bố.
+          </p>
         </div>
         {!currentCampaignId ? (
           <Field
@@ -955,8 +1028,9 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
             hint="Mã do bạn chọn, dùng để nhận diện chiến dịch trong đường dẫn."
           />
         ) : (
-          <p className="cf-readonly-line">
-            <strong>Mã chiến dịch:</strong> {currentCampaignId}
+          <p>
+            <span className="app-muted">Mã chiến dịch:</span>{' '}
+            <strong>{currentCampaignId}</strong>
           </p>
         )}
         <Field
@@ -989,15 +1063,16 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
         />
       </section>
 
-      <section className="cf-panel" aria-labelledby="campaign-dates-heading">
-        <div className="cf-section-heading">
+      <section
+        className="app-card app-stack"
+        aria-labelledby="campaign-dates-heading"
+      >
+        <div className="app-section-heading">
           <div>
-            <p className="cf-section-index">02</p>
             <h2 id="campaign-dates-heading">Thời gian &amp; hướng dẫn</h2>
           </div>
-          <p>Ngày phỏng vấn được lưu cùng khung giờ và thời lượng.</p>
         </div>
-        <div className="cf-field-grid cf-field-grid-dates">
+        <div className="cf-field-grid cf-field-grid--dates">
           <Field
             id="campaign-opens-on"
             fieldPath="opensOn"
@@ -1021,12 +1096,11 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
           <Field
             id="campaign-interview-date"
             fieldPath="interviewDate"
-            label="Ngày phỏng vấn dự kiến"
+            label="Ngày phỏng vấn"
             type="date"
             value={form.interviewDate}
             onChange={(value) => updateField('interviewDate', value)}
             error={errors.interviewDate}
-            hint="Chọn ngày cùng với khung giờ và thời lượng phỏng vấn."
             required
           />
         </div>
@@ -1042,14 +1116,16 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
         />
       </section>
 
-      <section className="cf-panel" aria-labelledby="departments-heading">
-        <div className="cf-section-heading">
+      <section
+        className="app-card app-stack"
+        aria-labelledby="departments-heading"
+      >
+        <div className="app-section-heading">
           <div>
-            <p className="cf-section-index">03</p>
             <h2 id="departments-heading">Ban &amp; vị trí tuyển</h2>
           </div>
           <button
-            className="cf-button cf-button-secondary"
+            className="app-button app-button--secondary"
             type="button"
             data-field-path="departments"
             aria-describedby={
@@ -1074,7 +1150,7 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
           </button>
         </div>
         {errors.departments ? (
-          <p className="cf-field-error" id="departments-error" role="alert">
+          <p className="app-field__error" id="departments-error" role="alert">
             {errors.departments}
           </p>
         ) : null}
@@ -1104,7 +1180,7 @@ function CampaignFields({ form, setForm, errors, currentCampaignId }) {
             ))}
           </div>
         ) : (
-          <p className="cf-empty-inline">
+          <p className="cf-empty">
             Chưa có ban. Thêm ban để bắt đầu khai báo vị trí tuyển.
           </p>
         )}
@@ -1117,8 +1193,6 @@ export function CampaignEditorPage({
   api,
   campaignId,
   onNavigate,
-  reviewPath,
-  schedulePath,
   getCampaignPath,
   getInterviewSetupPath,
 }) {
@@ -1322,9 +1396,13 @@ export function CampaignEditorPage({
     }
   }
 
+  const published = status === 'Published';
+  const positions = form.departments.flatMap(
+    (department) => department.positions,
+  );
   if (loadStatus === 'loading') {
     return (
-      <main className="cf-shell cf-page" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Đang tải chiến dịch"
           message="Đang lấy nội dung và cấu hình phỏng vấn."
@@ -1335,7 +1413,7 @@ export function CampaignEditorPage({
   }
   if (loadStatus === 'error') {
     return (
-      <main className="cf-shell cf-page" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Không tải được chiến dịch"
           message={loadError.message}
@@ -1349,39 +1427,27 @@ export function CampaignEditorPage({
   }
 
   return (
-    <main className="cf-shell cf-page" id="main-content">
-      <p className="cf-breadcrumb">
-        ClubFlow <span aria-hidden="true">/</span> Quản lý chiến dịch{' '}
-        <span aria-hidden="true">/</span> {currentId || 'Tạo mới'}
-      </p>
-      <section className="cf-page-intro">
-        <div className="cf-intro-copy">
-          <p className="cf-eyebrow">QUẢN LÝ CHIẾN DỊCH</p>
-          <h1>
-            {currentId
-              ? 'Chỉnh sửa chiến dịch'
-              : 'Tạo chiến dịch tuyển thành viên'}
-          </h1>
-          <p className="cf-lead">
-            Soạn nội dung, thêm ban và vị trí, xem trước rồi lưu bản nháp hoặc
-            công bố.
-          </p>
-        </div>
-        <span
-          className={
-            status === 'Published' ? 'cf-status-pill' : 'cf-draft-pill'
-          }
-        >
-          {status === 'Published'
-            ? 'Đã công bố'
-            : currentId
-              ? 'Bản nháp'
-              : 'Chưa lưu'}
-        </span>
-      </section>
+    <main className="app-page app-stack app-stack--page" id="main-content">
+      <PageHeader
+        title={
+          currentId ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch tuyển thành viên'
+        }
+        aside={
+          <span
+            className={`app-badge app-badge--${published ? 'published' : 'draft'}`}
+          >
+            {published ? 'Đã công bố' : currentId ? 'Bản nháp' : 'Chưa lưu'}
+          </span>
+        }
+      >
+        <p>
+          Soạn nội dung, thêm ban và vị trí, xem trước rồi lưu bản nháp hoặc
+          công bố.
+        </p>
+      </PageHeader>
 
       <form
-        className="cf-form"
+        className="app-form"
         onSubmit={(event) => {
           event.preventDefault();
           saveCampaign(false);
@@ -1390,7 +1456,7 @@ export function CampaignEditorPage({
         <div className="cf-editor-layout">
           <div className="cf-editor-column">
             {scheduleConfirmed ? (
-              <p className="cf-readonly-banner" role="status">
+              <p className="app-notice" role="status">
                 Lịch phỏng vấn đã xác nhận. Nội dung và thiết lập chiến dịch
                 hiện chỉ xem được.
               </p>
@@ -1406,134 +1472,76 @@ export function CampaignEditorPage({
                 currentCampaignId={currentId}
               />
             </fieldset>
-            <section
-              className="cf-panel cf-publish-panel"
-              aria-labelledby="publish-heading"
-            >
-              <div className="cf-section-heading">
-                <div>
-                  <p className="cf-section-index">04</p>
-                  <h2 id="publish-heading">Kiểm tra trước khi công bố</h2>
-                </div>
-                <p>Ngày phỏng vấn được lưu cùng khung giờ và thời lượng.</p>
-              </div>
-              <ul className="cf-check-list">
-                <li>
-                  Thông tin chiến dịch và hướng dẫn ứng tuyển cần có nội dung.
-                </li>
-                <li>
-                  Ngày mở đơn không sau ngày đóng đơn; ngày phỏng vấn sau ngày
-                  đóng đơn.
-                </li>
-                <li>
-                  Mỗi ban có ít nhất một vị trí với chỉ tiêu dương, mô tả và yêu
-                  cầu.
-                </li>
-              </ul>
+            <div className="app-savebar">
               {message ? (
                 <p
                   ref={messageRef}
                   tabIndex={-1}
-                  className={`cf-notice ${message.kind === 'success' ? 'cf-notice-success' : message.kind === 'warning' ? 'cf-notice-warning' : 'cf-notice-error'}`}
+                  className={`app-notice app-notice--${message.kind}`}
                   role={message.kind === 'error' ? 'alert' : 'status'}
                 >
                   {message.text}
                 </p>
               ) : null}
-              <div className="cf-action-row">
+              <div className="app-savebar__row">
+                <p className={isDirty ? undefined : 'app-savebar__idle'}>
+                  {isDirty ? 'Có thay đổi chưa lưu.' : 'Không có thay đổi mới.'}
+                </p>
+                {savedId && !campaignId && getCampaignPath?.(savedId) ? (
+                  <Link to={getCampaignPath(savedId)}>
+                    Mở chiến dịch vừa lưu
+                  </Link>
+                ) : null}
                 <button
-                  className="cf-button cf-button-secondary"
+                  className={`app-button${published ? '' : ' app-button--secondary'}`}
                   type="submit"
                   disabled={busy || scheduleConfirmed}
                 >
                   {busy
                     ? 'Đang lưu…'
-                    : status === 'Published'
+                    : published
                       ? 'Lưu thay đổi'
                       : 'Lưu bản nháp'}
                 </button>
-                <button
-                  className="cf-button cf-button-primary"
-                  type="button"
-                  disabled={busy || scheduleConfirmed}
-                  onClick={() => saveCampaign(true)}
-                >
-                  {busy ? 'Đang xử lý…' : 'Công bố chiến dịch'}
-                </button>
+                {published ? null : (
+                  <button
+                    className="app-button"
+                    type="button"
+                    disabled={busy || scheduleConfirmed}
+                    onClick={() => saveCampaign(true)}
+                  >
+                    {busy ? 'Đang xử lý…' : 'Công bố chiến dịch'}
+                  </button>
+                )}
               </div>
-              {savedId && !campaignId && getCampaignPath?.(savedId) ? (
-                <Link className="cf-saved-link" to={getCampaignPath(savedId)}>
-                  Mở chiến dịch vừa lưu <span aria-hidden="true">→</span>
-                </Link>
-              ) : null}
-            </section>
+            </div>
           </div>
           <aside
             className="cf-side-column"
             aria-label="Tổng quan và bản xem trước"
           >
-            <section className="cf-panel cf-overview-panel">
-              <p className="cf-eyebrow">TỔNG QUAN</p>
-              <h2>Hành trình tuyển thành viên</h2>
-              <ol className="cf-steps">
-                <li className="cf-step-active">
-                  <span className="cf-step-dot">1</span>
-                  <div>
-                    <strong aria-current="step">Tạo chiến dịch</strong>
-                    <p>Thiết lập nội dung và vị trí</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="cf-step-dot">2</span>
-                  <div>
-                    {reviewPath ? (
-                      <Link className="cf-journey-link" to={reviewPath}>
-                        Duyệt đơn ứng tuyển
-                      </Link>
-                    ) : (
-                      <strong>Duyệt đơn ứng tuyển</strong>
-                    )}
-                    <p>Xem và quyết định từng đơn</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="cf-step-dot">3</span>
-                  <div>
-                    {schedulePath ? (
-                      <Link className="cf-journey-link" to={schedulePath}>
-                        Xếp lịch phỏng vấn
-                      </Link>
-                    ) : (
-                      <strong>Xếp lịch phỏng vấn</strong>
-                    )}
-                    <p>Tạo và kiểm tra lịch nháp</p>
-                  </div>
-                </li>
-              </ol>
-              <dl className="cf-summary-facts">
+            {published ? null : <PublishChecklist form={form} setup={setup} />}
+            <section
+              className="app-card app-stack"
+              aria-labelledby="campaign-summary-heading"
+            >
+              <h2 id="campaign-summary-heading">Tóm tắt</h2>
+              <dl className="cf-dates">
                 <div>
                   <dt>Số vị trí</dt>
-                  <dd>
-                    {form.departments.reduce(
-                      (total, department) =>
-                        total + department.positions.length,
-                      0,
-                    )}
-                  </dd>
+                  <dd>{positions.length}</dd>
                 </div>
                 <div>
-                  <dt>Tổng chỉ tiêu đã nhập</dt>
+                  <dt>Tổng chỉ tiêu</dt>
                   <dd>
-                    {form.departments
-                      .flatMap((department) => department.positions)
-                      .reduce(
-                        (total, position) =>
-                          total +
-                          (Number.isInteger(Number(position.quota))
-                            ? Number(position.quota)
-                            : 0),
-                        0,
-                      )}
+                    {positions.reduce(
+                      (total, position) =>
+                        total +
+                        (Number.isInteger(Number(position.quota))
+                          ? Number(position.quota)
+                          : 0),
+                      0,
+                    )}
                   </dd>
                 </div>
                 <div>
@@ -1541,24 +1549,24 @@ export function CampaignEditorPage({
                   <dd>{formatDate(form.closesOn)}</dd>
                 </div>
               </dl>
+              <button
+                className="app-button app-button--secondary"
+                type="button"
+                aria-expanded={previewOpen}
+                onClick={() => setPreviewOpen((value) => !value)}
+              >
+                {previewOpen ? 'Ẩn bản xem trước' : 'Xem trước chiến dịch'}
+              </button>
+              {interviewSetupPath ? (
+                <Link
+                  className="app-button app-button--secondary"
+                  to={interviewSetupPath}
+                >
+                  Thiết lập phỏng vấn
+                </Link>
+              ) : null}
             </section>
-            <button
-              className="cf-button cf-button-link"
-              type="button"
-              aria-expanded={previewOpen}
-              onClick={() => setPreviewOpen((value) => !value)}
-            >
-              {previewOpen ? 'Ẩn bản xem trước' : 'Xem trước chiến dịch'}{' '}
-              <span aria-hidden="true">↗</span>
-            </button>
             {previewOpen ? <PreviewCampaign form={form} /> : null}
-            {interviewSetupPath ? (
-              <Link className="cf-next-card" to={interviewSetupPath}>
-                <span className="cf-eyebrow">THIẾT LẬP RIÊNG</span>
-                <strong>Thiết lập phỏng vấn</strong>
-                <span>Chọn ngày, khung giờ, người phỏng vấn và phòng.</span>
-              </Link>
-            ) : null}
           </aside>
         </div>
         <UnsavedChangesPrompt blocker={blocker} />
@@ -1574,19 +1582,17 @@ function AvailabilityEditor({
   errors,
 }) {
   return (
-    <section className="cf-interviewer-card">
-      <div className="cf-interviewer-heading">
-        <div>
-          <h3>{interviewer.name}</h3>
-          <p>Mã: {interviewer.id}</p>
-        </div>
-        <span>{interviewer.positionIds.length} vị trí được phân công</span>
+    <section className="cf-interviewer">
+      <div className="cf-interviewer__heading">
+        <h3>{interviewer.name}</h3>
+        <p className="app-muted">
+          {interviewer.positionIds.length
+            ? `${interviewer.positionIds.length} vị trí được phân công`
+            : 'Chưa phân công vị trí'}
+        </p>
       </div>
-      <fieldset className="cf-qualification-fieldset">
+      <fieldset className="cf-interviewer__positions">
         <legend>Vị trí đủ chuyên môn</legend>
-        {interviewer.positionIds.length === 0 ? (
-          <p className="cf-muted">Chưa chọn vị trí.</p>
-        ) : null}
         <div className="cf-checkbox-list">
           {interviewer._positions.map((position, positionIndex) => {
             const selectedPositionIndex = interviewer.positionIds.indexOf(
@@ -1600,7 +1606,7 @@ function AvailabilityEditor({
             const positionError = errors[positionPath];
             const positionErrorId = `interviewer-${interviewerIndex}-position-${selectedPositionIndex}-error`;
             return (
-              <label className="cf-checkbox-option" key={position.id}>
+              <label className="app-choice" key={position.id}>
                 <input
                   type="checkbox"
                   data-field-path={positionPath}
@@ -1635,7 +1641,7 @@ function AvailabilityEditor({
                 <span>
                   {position.title}
                   {positionError ? (
-                    <span className="cf-field-error" id={positionErrorId}>
+                    <span className="app-field__error" id={positionErrorId}>
                       {' '}
                       — {positionError}
                     </span>
@@ -1647,7 +1653,7 @@ function AvailabilityEditor({
         </div>
         {errors[`interviewers.${interviewerIndex}.positionIds`] ? (
           <p
-            className="cf-field-error"
+            className="app-field__error"
             id={`interviewer-${interviewerIndex}-positions-error`}
             role="alert"
           >
@@ -1655,120 +1661,119 @@ function AvailabilityEditor({
           </p>
         ) : null}
         {interviewer._positions.length === 0 ? (
-          <p className="cf-empty-inline">
-            Chiến dịch chưa có vị trí để phân công.
-          </p>
+          <p className="cf-empty">Chiến dịch chưa có vị trí để phân công.</p>
         ) : null}
       </fieldset>
-      <div className="cf-subsection-heading">
-        <div>
+      <div className="cf-interviewer__times">
+        <div className="app-section-heading">
           <h4>Thời gian sẵn sàng</h4>
-          <p>Có thể thêm nhiều khoảng; các khoảng không được chồng lấn.</p>
+          <button
+            className="app-button app-button--secondary"
+            type="button"
+            data-field-path={`interviewers.${interviewerIndex}.availability`}
+            aria-describedby={
+              errors[`interviewers.${interviewerIndex}.availability`]
+                ? `interviewer-${interviewerIndex}-availability-error`
+                : undefined
+            }
+            onClick={() =>
+              onChange({
+                ...interviewer,
+                availability: [
+                  ...interviewer.availability,
+                  { start: '', end: '' },
+                ],
+              })
+            }
+          >
+            Thêm khoảng giờ
+          </button>
         </div>
-        <button
-          className="cf-button cf-button-secondary"
-          type="button"
-          data-field-path={`interviewers.${interviewerIndex}.availability`}
-          aria-describedby={
-            errors[`interviewers.${interviewerIndex}.availability`]
-              ? `interviewer-${interviewerIndex}-availability-error`
-              : undefined
-          }
-          onClick={() =>
-            onChange({
-              ...interviewer,
-              availability: [
-                ...interviewer.availability,
-                { start: '', end: '' },
-              ],
-            })
-          }
-        >
-          Thêm khoảng giờ
-        </button>
-      </div>
-      {interviewer.availability.length ? (
-        interviewer.availability.map((range, rangeIndex) => {
-          const startPath = `interviewers.${interviewerIndex}.availability.${rangeIndex}.start`;
-          const endPath = `interviewers.${interviewerIndex}.availability.${rangeIndex}.end`;
-          const rangePath = `interviewers.${interviewerIndex}.availability.${rangeIndex}`;
-          return (
-            <div
-              className="cf-range-row"
-              key={`${interviewer.id}-${rangeIndex}`}
-            >
-              <div className="cf-field-grid cf-time-grid">
-                <Field
-                  id={`interviewer-${interviewerIndex}-range-${rangeIndex}-start`}
-                  fieldPath={startPath}
-                  label="Bắt đầu"
-                  type="time"
-                  value={range.start}
-                  onChange={(value) =>
-                    onChange({
-                      ...interviewer,
-                      availability: interviewer.availability.map(
-                        (item, index) =>
-                          index === rangeIndex
-                            ? { ...item, start: value }
-                            : item,
-                      ),
-                    })
-                  }
-                  error={errors[startPath] ?? errors[rangePath]}
-                />
-                <Field
-                  id={`interviewer-${interviewerIndex}-range-${rangeIndex}-end`}
-                  fieldPath={endPath}
-                  label="Kết thúc"
-                  type="time"
-                  value={range.end}
-                  onChange={(value) =>
-                    onChange({
-                      ...interviewer,
-                      availability: interviewer.availability.map(
-                        (item, index) =>
-                          index === rangeIndex ? { ...item, end: value } : item,
-                      ),
-                    })
-                  }
-                  error={errors[endPath]}
-                />
-                {errors[rangePath] ? (
-                  <p className="cf-field-error" role="alert">
-                    {errors[rangePath]}
-                  </p>
-                ) : null}
-              </div>
-              <button
-                className="cf-button cf-button-danger"
-                type="button"
-                onClick={() =>
-                  onChange({
-                    ...interviewer,
-                    availability: interviewer.availability.filter(
-                      (_, index) => index !== rangeIndex,
-                    ),
-                  })
-                }
+        {interviewer.availability.length ? (
+          interviewer.availability.map((range, rangeIndex) => {
+            const startPath = `interviewers.${interviewerIndex}.availability.${rangeIndex}.start`;
+            const endPath = `interviewers.${interviewerIndex}.availability.${rangeIndex}.end`;
+            const rangePath = `interviewers.${interviewerIndex}.availability.${rangeIndex}`;
+            return (
+              <div
+                className="cf-range-row"
+                key={`${interviewer.id}-${rangeIndex}`}
               >
-                Xóa khoảng giờ
-              </button>
-            </div>
-          );
-        })
-      ) : (
-        <p className="cf-empty-inline">Chưa khai báo thời gian sẵn sàng.</p>
-      )}
-      {errors[`interviewers.${interviewerIndex}.availability`] ? (
-        <p
-          className="cf-field-error"
-          id={`interviewer-${interviewerIndex}-availability-error`}
-          role="alert"
-        >
-          {errors[`interviewers.${interviewerIndex}.availability`]}
-        </p>
-      ) : null}
+                <div className="cf-field-grid cf-field-grid--times">
+                  <Field
+                    id={`interviewer-${interviewerIndex}-range-${rangeIndex}-start`}
+                    fieldPath={startPath}
+                    label="Bắt đầu"
+                    type="time"
+                    value={range.start}
+                    onChange={(value) =>
+                      onChange({
+                        ...interviewer,
+                        availability: interviewer.availability.map(
+                          (item, index) =>
+                            index === rangeIndex
+                              ? { ...item, start: value }
+                              : item,
+                        ),
+                      })
+                    }
+                    error={errors[startPath] ?? errors[rangePath]}
+                  />
+                  <Field
+                    id={`interviewer-${interviewerIndex}-range-${rangeIndex}-end`}
+                    fieldPath={endPath}
+                    label="Kết thúc"
+                    type="time"
+                    value={range.end}
+                    onChange={(value) =>
+                      onChange({
+                        ...interviewer,
+                        availability: interviewer.availability.map(
+                          (item, index) =>
+                            index === rangeIndex
+                              ? { ...item, end: value }
+                              : item,
+                        ),
+                      })
+                    }
+                    error={errors[endPath]}
+                  />
+                  {errors[rangePath] ? (
+                    <p className="app-field__error" role="alert">
+                      {errors[rangePath]}
+                    </p>
+                  ) : null}
+                </div>
+                <button
+                  className="app-button app-button--danger"
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...interviewer,
+                      availability: interviewer.availability.filter(
+                        (_, index) => index !== rangeIndex,
+                      ),
+                    })
+                  }
+                >
+                  Xóa khoảng giờ
+                </button>
+              </div>
+            );
+          })
+        ) : (
+          <p className="cf-empty">Chưa khai báo thời gian sẵn sàng.</p>
+        )}
+        {errors[`interviewers.${interviewerIndex}.availability`] ? (
+          <p
+            className="app-field__error"
+            id={`interviewer-${interviewerIndex}-availability-error`}
+            role="alert"
+          >
+            {errors[`interviewers.${interviewerIndex}.availability`]}
+          </p>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -1777,7 +1782,6 @@ export function InterviewSetupPage({
   api,
   campaignId,
   initialInterviewDate = '',
-  campaignPath,
 }) {
   const [setup, setSetup] = useState(null);
   const [baselineSetup, setBaselineSetup] = useState(null);
@@ -1925,7 +1929,7 @@ export function InterviewSetupPage({
 
   if (status === 'loading')
     return (
-      <main className="cf-shell cf-page" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Đang tải thiết lập"
           message="Đang lấy danh sách người phỏng vấn, vị trí và phòng."
@@ -1935,7 +1939,7 @@ export function InterviewSetupPage({
     );
   if (status === 'error')
     return (
-      <main className="cf-shell cf-page" id="main-content">
+      <main className="app-page app-stack app-stack--page" id="main-content">
         <StatePanel
           title="Không tải được thiết lập"
           message={error.message}
@@ -1952,38 +1956,23 @@ export function InterviewSetupPage({
   const interviewers = setup.interviewers ?? [];
 
   return (
-    <main className="cf-shell cf-page" id="main-content">
-      <p className="cf-breadcrumb">
-        {campaignPath ? (
-          <Link to={campaignPath}>Chiến dịch</Link>
-        ) : (
-          <span>Chiến dịch</span>
-        )}{' '}
-        <span aria-hidden="true">/</span> Thiết lập phỏng vấn
-      </p>
-      <section className="cf-page-intro">
-        <div className="cf-intro-copy">
-          <p className="cf-eyebrow">THIẾT LẬP CHIẾN DỊCH</p>
-          <h1>Thiết lập phỏng vấn</h1>
-          <p className="cf-lead">
-            Chọn một ngày và thời lượng chung; phân công chuyên môn, thời gian
-            rảnh và phòng từ danh mục hiện có.
-          </p>
-        </div>
-        <span className="cf-campaign-id-pill">
-          Mã chiến dịch: {setup.campaignId}
-        </span>
-      </section>
+    <main className="app-page app-stack app-stack--page" id="main-content">
+      <PageHeader title="Thiết lập phỏng vấn">
+        <p>
+          Chọn ngày, thời lượng và phòng, rồi phân công vị trí và giờ rảnh cho
+          từng người phỏng vấn.
+        </p>
+      </PageHeader>
 
       <form
-        className="cf-form"
+        className="app-form"
         onSubmit={(event) => {
           event.preventDefault();
           saveSetup();
         }}
       >
         {scheduleConfirmed ? (
-          <p className="cf-readonly-banner" role="status">
+          <p className="app-notice" role="status">
             Lịch phỏng vấn đã xác nhận. Thiết lập hiện chỉ xem được.
           </p>
         ) : null}
@@ -1993,17 +1982,15 @@ export function InterviewSetupPage({
         >
           <div className="cf-setup-layout">
             <section
-              className="cf-panel"
+              className="app-card app-stack"
               aria-labelledby="interview-window-heading"
             >
-              <div className="cf-section-heading">
+              <div className="app-section-heading">
                 <div>
-                  <p className="cf-section-index">01</p>
                   <h2 id="interview-window-heading">Ngày và khung giờ</h2>
                 </div>
-                <p>Mọi cuộc phỏng vấn dùng cùng thời lượng.</p>
               </div>
-              <div className="cf-field-grid cf-field-grid-dates">
+              <div className="cf-field-grid">
                 <Field
                   id="setup-interview-date"
                   fieldPath="interviewDate"
@@ -2013,6 +2000,31 @@ export function InterviewSetupPage({
                   onChange={(value) => updateSetup('interviewDate', value)}
                   error={errors.interviewDate}
                 />
+                <div className="app-field">
+                  <label htmlFor="setup-duration">Thời lượng mỗi lượt</label>
+                  <select
+                    id="setup-duration"
+                    data-field-path="durationMinutes"
+                    value={setup.durationMinutes}
+                    onChange={(event) =>
+                      updateSetup('durationMinutes', Number(event.target.value))
+                    }
+                    aria-describedby={
+                      errors.durationMinutes
+                        ? 'setup-duration-error'
+                        : undefined
+                    }
+                    aria-invalid={errors.durationMinutes ? 'true' : undefined}
+                  >
+                    <option value={15}>15 phút</option>
+                    <option value={20}>20 phút</option>
+                    <option value={30}>30 phút</option>
+                  </select>
+                  <FieldError
+                    id="setup-duration"
+                    message={errors.durationMinutes}
+                  />
+                </div>
                 <Field
                   id="setup-window-start"
                   fieldPath="interviewWindow.start"
@@ -2041,41 +2053,17 @@ export function InterviewSetupPage({
                   }
                   error={errors['interviewWindow.end']}
                 />
-                <div className="cf-field">
-                  <label htmlFor="setup-duration">Thời lượng mỗi lượt</label>
-                  <select
-                    id="setup-duration"
-                    data-field-path="durationMinutes"
-                    value={setup.durationMinutes}
-                    onChange={(event) =>
-                      updateSetup('durationMinutes', Number(event.target.value))
-                    }
-                    aria-describedby={
-                      errors.durationMinutes
-                        ? 'setup-duration-error'
-                        : undefined
-                    }
-                    aria-invalid={errors.durationMinutes ? 'true' : undefined}
-                  >
-                    <option value={15}>15 phút</option>
-                    <option value={20}>20 phút</option>
-                    <option value={30}>30 phút</option>
-                  </select>
-                  <FieldError
-                    id="setup-duration"
-                    message={errors.durationMinutes}
-                  />
-                </div>
               </div>
             </section>
 
-            <section className="cf-panel" aria-labelledby="rooms-heading">
-              <div className="cf-section-heading">
+            <section
+              className="app-card app-stack"
+              aria-labelledby="rooms-heading"
+            >
+              <div className="app-section-heading">
                 <div>
-                  <p className="cf-section-index">02</p>
                   <h2 id="rooms-heading">Phòng phỏng vấn</h2>
                 </div>
-                <p>Chọn trong danh mục phòng hiện có.</p>
               </div>
               {rooms.length ? (
                 <div className="cf-room-list">
@@ -2092,10 +2080,7 @@ export function InterviewSetupPage({
                         ? `roomIds.${selectedRoomIndex}`
                         : `roomIds.choices.${roomIndex}`;
                     return (
-                      <label
-                        className={`cf-room-card${checked ? ' is-selected' : ''}`}
-                        key={room.id}
-                      >
+                      <label className="app-choice" key={room.id}>
                         <input
                           type="checkbox"
                           data-field-path={roomFieldPath}
@@ -2120,7 +2105,7 @@ export function InterviewSetupPage({
                             )
                           }
                         />
-                        <span className="cf-room-copy">
+                        <span className="cf-room">
                           <strong>{room.name}</strong>
                           <span>
                             {room.availability?.length
@@ -2130,7 +2115,7 @@ export function InterviewSetupPage({
                               : 'Chưa khai báo thời gian sẵn sàng'}
                           </span>
                           {roomError ? (
-                            <span className="cf-field-error" id={roomErrorId}>
+                            <span className="app-field__error" id={roomErrorId}>
                               {roomError}
                             </span>
                           ) : null}
@@ -2140,14 +2125,14 @@ export function InterviewSetupPage({
                   })}
                 </div>
               ) : (
-                <p className="cf-empty-inline">
+                <p className="cf-empty">
                   Danh mục phòng hiện trống. Có thể lưu bản nháp với lựa chọn
                   phòng rỗng.
                 </p>
               )}
               {errors.roomIds ? (
                 <p
-                  className="cf-field-error"
+                  className="app-field__error"
                   id="setup-room-ids-error"
                   role="alert"
                 >
@@ -2157,12 +2142,11 @@ export function InterviewSetupPage({
             </section>
 
             <section
-              className="cf-panel"
+              className="app-card app-stack"
               aria-labelledby="interviewers-heading"
             >
-              <div className="cf-section-heading">
+              <div className="app-section-heading">
                 <div>
-                  <p className="cf-section-index">03</p>
                   <h2
                     id="interviewers-heading"
                     aria-describedby={
@@ -2172,10 +2156,9 @@ export function InterviewSetupPage({
                     Người phỏng vấn và chuyên môn
                   </h2>
                 </div>
-                <p>Chỉ chọn các vị trí thuộc chiến dịch này.</p>
               </div>
               {positions.length === 0 ? (
-                <p className="cf-empty-inline">
+                <p className="cf-empty">
                   Chiến dịch chưa có vị trí. Thêm vị trí trong phần nội dung
                   chiến dịch trước khi phân công.
                 </p>
@@ -2193,14 +2176,14 @@ export function InterviewSetupPage({
                   ))}
                 </div>
               ) : (
-                <p className="cf-empty-inline">
+                <p className="cf-empty">
                   Danh mục người phỏng vấn hiện trống. Không thể thêm người mới
                   từ thiết lập chiến dịch.
                 </p>
               )}
               {errors.interviewers ? (
                 <p
-                  className="cf-field-error"
+                  className="app-field__error"
                   id="interviewers-error"
                   role="alert"
                 >
@@ -2211,53 +2194,36 @@ export function InterviewSetupPage({
           </div>
         </fieldset>
 
-        <section
-          className="cf-panel cf-save-panel"
-          aria-labelledby="save-setup-heading"
-        >
-          <div className="cf-section-heading">
-            <div>
-              <p className="cf-section-index">04</p>
-              <h2 id="save-setup-heading">Lưu thiết lập</h2>
-            </div>
-            <p>
-              Lưu thay đổi chỉ cập nhật cấu hình và kiểm tra lại lịch nháp hiện
-              có.
-            </p>
-          </div>
+        <div className="app-savebar">
           {message ? (
             <p
               ref={messageRef}
               tabIndex={-1}
-              className={`cf-notice ${message.kind === 'success' ? 'cf-notice-success' : message.kind === 'warning' ? 'cf-notice-warning' : 'cf-notice-error'}`}
+              className={`app-notice app-notice--${message.kind}`}
               role={message.kind === 'error' ? 'alert' : 'status'}
             >
               {message.text}
             </p>
           ) : null}
-          <div className="cf-action-row">
-            {campaignPath ? (
-              <Link className="cf-button cf-button-secondary" to={campaignPath}>
-                Quay lại chiến dịch
-              </Link>
-            ) : (
-              <span className="cf-muted">Mã chiến dịch: {campaignId}</span>
-            )}
+          <div className="app-savebar__row">
+            <p className={isDirty ? undefined : 'app-savebar__idle'}>
+              {isDirty ? 'Có thay đổi chưa lưu.' : 'Không có thay đổi mới.'}
+            </p>
             <Link
-              className="cf-button cf-button-secondary"
+              className="app-button app-button--secondary app-savebar__extra"
               to={campaignUiRoutes.schedule(campaignId)}
             >
               Mở lịch phỏng vấn
             </Link>
             <button
-              className="cf-button cf-button-primary"
+              className="app-button"
               type="submit"
               disabled={busy || scheduleConfirmed || !isDirty}
             >
               {busy ? 'Đang lưu…' : 'Lưu thiết lập'}
             </button>
           </div>
-        </section>
+        </div>
         <UnsavedChangesPrompt blocker={blocker} />
       </form>
     </main>

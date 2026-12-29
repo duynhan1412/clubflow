@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../auth/AuthContext.jsx';
 import { AsyncState, useApiResource } from '../../components/AsyncState.jsx';
 import { PageHeader } from '../../components/PageHeader.jsx';
 import {
@@ -9,8 +8,11 @@ import {
   statusBadgeClass,
 } from '../../components/format.js';
 import { applicantRoutes, publicRoutes } from '../../routes.js';
+import { ApplicationProgress } from './ApplicationProgress.jsx';
 import './applicant.css';
 
+const newestFirst = (applications = []) =>
+  applications.toSorted((a, b) => b.submittedAt.localeCompare(a.submittedAt));
 const hasNoApplications = (data) => !data?.applications?.length;
 
 function CurrentCampaignLinks() {
@@ -63,15 +65,18 @@ function ApplicationCard({ application }) {
   const interview = formatInterview(application.interview);
   return (
     <li className="app-card applicant-card">
-      <div className="applicant-card__heading">
-        <p className="app-muted">
-          Đơn {application.id} · {application.campaignName}
-        </p>
-        <h3>{application.positionTitle}</h3>
+      <div className="app-section-heading">
+        <div>
+          <h3>{application.positionTitle}</h3>
+          <p className="app-muted">
+            Đơn {application.id} của {application.campaignName}
+          </p>
+        </div>
         <span className={statusBadgeClass(application.status)}>
           {application.status}
         </span>
       </div>
+      <ApplicationProgress application={application} />
       <dl className="app-facts">
         <div>
           <dt>Ngày nộp</dt>
@@ -92,32 +97,30 @@ function ApplicationCard({ application }) {
           </div>
         ) : null}
       </dl>
-      <Link
-        className="app-button app-button--secondary"
-        to={applicantRoutes.application(application.id)}
-      >
-        Xem chi tiết
-        <span className="app-visually-hidden"> đơn {application.id}</span>
-      </Link>
+      <p>
+        <Link
+          className="app-button app-button--secondary"
+          to={applicantRoutes.application(application.id)}
+        >
+          Xem chi tiết
+          <span className="app-visually-hidden"> đơn {application.id}</span>
+        </Link>
+      </p>
     </li>
   );
 }
 
 export function ApplicantHomePage() {
-  const { user } = useAuth();
   const applications = useApiResource('/api/me/applications', {
     isEmpty: hasNoApplications,
   });
 
   return (
-    <div className="app-stack">
-      <PageHeader title="Đơn ứng tuyển của tôi" eyebrow={user?.name}>
+    <div className="app-stack app-stack--page">
+      <PageHeader title="Đơn ứng tuyển của tôi">
         <p>
           Theo dõi trạng thái, lịch phỏng vấn đã xác nhận và kết quả của từng
           đơn.
-        </p>
-        <p>
-          <Link to={applicantRoutes.notifications}>Xem thông báo kết quả</Link>
         </p>
       </PageHeader>
       <section className="app-stack" aria-labelledby="applications-heading">
@@ -135,8 +138,8 @@ export function ApplicantHomePage() {
             </Link>
           }
         >
-          <ul className="app-list applicant-list">
-            {applications.data?.applications?.map((application) => (
+          <ul className="app-list">
+            {newestFirst(applications.data?.applications).map((application) => (
               <ApplicationCard key={application.id} application={application} />
             ))}
           </ul>
