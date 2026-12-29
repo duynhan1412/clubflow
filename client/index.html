@@ -7,7 +7,14 @@
       name="description"
       content="ClubFlow — tuyển thành viên câu lạc bộ: ứng tuyển, duyệt đơn, xếp lịch và công bố kết quả."
     />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ClubFlow</title>
+    <script>
+      // Before first paint, so the page never flashes in the other theme.
+      document.documentElement.dataset.theme =
+        localStorage.getItem('clubflow.theme') ??
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
   </head>
   <body>
     <div id="root"></div>

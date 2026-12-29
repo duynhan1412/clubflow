@@ -61,6 +61,7 @@ Each row is one full method and path. The status column distinguishes initial do
 | POST   | `/api/session`                                             | Public                                               | `01-session.md`         | C2      | Initial contract |
 | GET    | `/api/session`                                             | Signed in                                            | `01-session.md`         | C2      | Initial contract |
 | DELETE | `/api/session`                                             | Signed in                                            | `01-session.md`         | C2      | Initial contract |
+| GET    | `/api/executive/campaigns`                                 | Executive                                            | `02-campaigns.md`       | C3      | Added 2026-12-29 |
 | POST   | `/api/executive/campaigns`                                 | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
 | GET    | `/api/executive/campaigns/:campaignId`                     | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |
 | PATCH  | `/api/executive/campaigns/:campaignId`                     | Executive                                            | `02-campaigns.md`       | C3      | Initial contract |

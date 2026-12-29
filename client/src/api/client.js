@@ -1,5 +1,8 @@
 // Shared API client: relative /api requests, Bearer token, shared error envelope.
 
+/** Fired on window after a successful write, so shared views (campaign steps) can refresh. */
+export const API_CHANGED_EVENT = 'clubflow:api-changed';
+
 export class ApiError extends Error {
   constructor({
     status = 0,
@@ -124,7 +127,9 @@ export function createApiClient({ getToken, onUnauthorized } = {}) {
       throw error;
     }
 
-    return readSuccessBody(response, responseType);
+    const result = await readSuccessBody(response, responseType);
+    if (method !== 'GET') window.dispatchEvent(new Event(API_CHANGED_EVENT));
+    return result;
   }
 
   api.request = api;

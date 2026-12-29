@@ -37,9 +37,14 @@ export function formatCalendarDate(value) {
   return calendarDateFormat.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+/** Calendar date "YYYY-MM-DD" -> "10/11/2026". */
+export function formatShortDate(value) {
+  return value.split('-').reverse().join('/');
+}
+
 export function formatInterview(interview) {
   if (!interview) return null;
-  return `${formatCalendarDate(interview.date)}, ${interview.start}–${interview.end} · ${interview.roomName}`;
+  return `${formatCalendarDate(interview.date)}, ${interview.start}\u2060–\u2060${interview.end}, ${interview.roomName}`;
 }
 
 export const RESULT_LABELS = {

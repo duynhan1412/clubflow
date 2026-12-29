@@ -1359,3 +1359,49 @@ Asked for: Dũng said Nhân had agreed, and asked the assistant to upload the vi
 Changed: The assistant uploaded the recording as an unlisted YouTube video, shared `SELF_ASSESSMENT_REPORT.pdf` from the school Drive with anyone who has the link, submitted the team form (shares 50/50, total 98) and turned in the slides, recording and self-assessment on Classroom at 21:08. Dũng authorized these steps; they are not a `Tool: none` task.
 
 Checks: The video and the PDF opened without signing in, and the downloaded PDF was identical to the local file. Every form answer was compared with the self-assessment before submission. After a reload, Classroom showed “Turned in” with the three files.
+
+### 2026-12-29 - redesigning the interface (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Research UI skills and comparable products, choose the style with the best UX and apply it ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-redesign-the-interface)).
+
+Changed: The assistant read three sets of UI guidance (a local `beautiful-ui` skill, Anthropic's `frontend-design`, Vercel's Web Interface Guidelines), a comparison of Ashby, Greenhouse and Lever, and Linear's account of its redesign. The Executive now works in a sidebar that lists the campaign's five steps with their real status, and the overview states the next action (`client/src/campaignProgress.js`). Applicants see a four-step progress line on each application. Three separate style sheets now share one set of tokens, buttons, fields and messages. The schedule shows each interview as a compact row with the confirmation conditions beside it; editors keep Save on screen; Shortlist and Reject stay visible beside the application. The public page has its Apply button at the top and one per position. These changes include Nhân's C1, C3, C4 and C8/C9 screens. No API, contract, server or test file changed.
+
+Rejected: The first render still cut off “Xem chi tiết” beside an open application, let text show through under the decision panel, and squeezed the quota error into four lines. While fixing these, the assistant removed a null check in `campaignProgress.js` and every Executive page crashed; the browser run of the demo flow caught it.
+
+Checks: On the production build and a freshly seeded database, the 18-step demo flow passed in a browser, from a refused publication to the published results and both notifications. Fourteen pages had no horizontal overflow at 360, 768 and 1280 px and no axe WCAG A/AA violation at 360 and 1280 px. At 360 px no control was under 44 px and no text under 16 px. `format:check` and `lint` passed. The server tests were not run locally because no server file changed.
+
+### 2026-12-29 - checking the colours and adding a dark theme (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Dũng asked whether the colours were the best choice and where the light and dark modes were ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-colours-and-dark-theme)).
+
+Changed: The redesign had no dark theme, so the assistant added one with its own palette and a button in the header. The first visit follows the system setting and the choice is saved in `localStorage`. Colours that were written directly in the style sheets became tokens. The light palette was kept after its contrast was measured.
+
+Checks: Measured text contrast in the light palette was at least 5.75:1. On the production build, the 18-step demo flow passed in the dark theme, and axe found no WCAG A/AA violation on 14 pages at 360 and 1280 px in either theme. The system default, the button, the keyboard and the saved choice after a reload were each tried in the browser.
+
+### 2026-12-29 - fixing small interface defects (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), headless Chromium, axe-core.
+
+Asked for: Dũng saw that the dropdown arrows touched the border, and asked for a pass over similar small defects and for GitHub skills that help with them ([prompt](brief.md#2026-12-29--tạ-đức-dũng--pa6-small-interface-defects)).
+
+Changed: The assistant read three public skills without installing them: `jakubkrehel/make-interfaces-feel-better`, `aictrl-dev/skills` (`ui-polish`) and the polish guide of `pbakaus/impeccable`. Following their advice to measure first, it wrote a throwaway script, kept outside the repository, that looks for cut text, misaligned rows, clipped focus rings, crowded controls and layout jumps. Fixed: dropdown arrows, checkbox and radio colours in the dark theme, the file button, status badges that sat below their sentence, separators left at line ends, single words on a last line, names squeezed beside an open application, a cut sort label, the save bar's inset and its height on phones, and page jumps while loading. The new-campaign page no longer shows another campaign's steps.
+
+Rejected: The assistant's earlier axe run had covered the results page only while it was locked. With results open, axe reported regions with the same name on that page, so the fix also covers the interviewer page, which has the same structure.
+
+Checks: On the production build, the 18-step demo flow passed again in the light and dark themes. axe found no WCAG A/AA violation on 16 pages at 360 and 1280 px in both themes, now including confirmed schedules and published results. No page overflowed at 360, 768 or 1280 px. On phones, two text inputs hold a value longer than the field and scroll as usual.
+
+### 2026-12-29 - listing Drafts on the Executive home (Tạ Đức Dũng — 24127347)
+
+Tool: Claude Code (Claude Opus 5.6), Node test runner, PostgreSQL 17, the Classroom contract checker, headless Chromium.
+
+Asked for: While rehearsing, Dũng could not reach the saved Draft from the interface and asked what to do if the examiner noticed. He then reported that Nhân agreed to the contract change and asked for the fix ([prompts](brief.md#2026-12-29--tạ-đức-dũng--pa6-reopen-a-draft-from-the-home-page)).
+
+Changed: `GET /api/executive/campaigns` returns a summary of every campaign, Drafts first, to Executives only. The contract was committed first, then two failing tests (404 instead of 200), then the server, mock and client. The Executive home lists the campaigns other than the current one with their status. This closes a limitation that the handed-in slides and self-assessment still name.
+
+Rejected: Adding Drafts to the public `GET /api/campaigns`, because anyone can call it. The S4 test checks that it still hides them.
+
+Checks: The two new tests and 17 related campaign, ownership and error-shape tests passed. `02-campaigns.md` matched 14/14 examples on Express and on the mock. In a browser, the Draft opened from the home page starting at another campaign, the 18-step demo flow passed on the production build, and axe found no violation on the home page in either theme.

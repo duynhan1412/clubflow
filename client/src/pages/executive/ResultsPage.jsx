@@ -48,9 +48,9 @@ export function ResultsPage({ campaignId }) {
   const confirmed = schedule.data?.schedule?.status === 'Confirmed';
 
   return (
-    <div className="results-page">
-      <PageHeader title="Kết quả phỏng vấn" eyebrow="Ban điều hành">
-        <p className="results-page__lead">
+    <div className="app-stack app-stack--page">
+      <PageHeader title="Kết quả phỏng vấn">
+        <p>
           Ghi Đạt hoặc Không đạt cho từng đơn Shortlisted sau buổi phỏng vấn,
           rồi công bố cho ứng viên.
         </p>
@@ -75,7 +75,7 @@ export function ResultsPage({ campaignId }) {
           />
         ) : (
           <section
-            className="results-section app-card"
+            className="app-card app-stack"
             aria-labelledby="results-closed-heading"
           >
             <h2 id="results-closed-heading">Chưa thể ghi kết quả</h2>
@@ -146,7 +146,7 @@ function ResultsWorkspace({ campaignId, confirmedAt }) {
   return (
     <>
       <section
-        className="results-section app-card"
+        className="app-card app-stack"
         aria-labelledby="results-rules-heading"
       >
         <h2 id="results-rules-heading">Cách ghi và công bố kết quả</h2>
@@ -170,10 +170,7 @@ function ResultsWorkspace({ campaignId, confirmedAt }) {
         </ul>
       </section>
 
-      <section
-        className="results-section"
-        aria-labelledby="results-list-heading"
-      >
+      <section className="app-stack" aria-labelledby="results-list-heading">
         <h2 id="results-list-heading">Đơn trong vòng phỏng vấn</h2>
         <AsyncState
           status={list.status}
@@ -199,7 +196,7 @@ function ResultsWorkspace({ campaignId, confirmedAt }) {
           </ol>
           {pagination && pagination.totalPages > 1 ? (
             <nav
-              className="results-pager"
+              className="app-actions"
               aria-label="Phân trang đơn Shortlisted"
             >
               {pagination.page > 1 ? (
@@ -210,7 +207,7 @@ function ResultsWorkspace({ campaignId, confirmedAt }) {
                   Trang trước
                 </Link>
               ) : null}
-              <p className="results-pager__current" aria-current="page">
+              <p className="review-pager__current" aria-current="page">
                 Trang {pagination.page}/{pagination.totalPages}
               </p>
               {pagination.page < pagination.totalPages ? (
@@ -308,10 +305,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
         <p className="results-row__position">{row.positionTitle}</p>
       </div>
 
-      <section
-        className="results-row__assessment"
-        aria-labelledby={`${headingId}-assessment`}
-      >
+      <div className="results-row__assessment">
         <h4 id={`${headingId}-assessment`}>Đánh giá phỏng vấn</h4>
         <AsyncState
           status={
@@ -331,12 +325,9 @@ function ResultRow({ api, row, onRecorded, onStale }) {
             <p>Chưa có đánh giá cho đơn này.</p>
           )}
         </AsyncState>
-      </section>
+      </div>
 
-      <section
-        className="results-row__result"
-        aria-labelledby={`${headingId}-result`}
-      >
+      <div className="results-row__result">
         <h4 id={`${headingId}-result`}>Kết quả</h4>
         <p className="results-row__state">
           {row.result ? (
@@ -352,7 +343,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
         </p>
 
         {published ? (
-          <p className="results-row__hint">
+          <p className="app-muted">
             Kết quả đã công bố nên chỉ xem, không thể thay đổi.
           </p>
         ) : (
@@ -373,7 +364,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
               >
                 <legend>Kết quả cho đơn {row.id}</legend>
                 {RESULT_VALUES.map((value, index) => (
-                  <div className="results-form__choice" key={value}>
+                  <label className="app-choice" key={value}>
                     <input
                       id={
                         index === 0
@@ -394,16 +385,8 @@ function ResultRow({ api, row, onRecorded, onStale }) {
                           });
                       }}
                     />
-                    <label
-                      htmlFor={
-                        index === 0
-                          ? fieldId
-                          : `${fieldId}-${value.toLowerCase()}`
-                      }
-                    >
-                      {RESULT_LABELS[value]}
-                    </label>
-                  </div>
+                    {RESULT_LABELS[value]}
+                  </label>
                 ))}
                 <FieldError name={fieldKey} message={fieldError} />
               </fieldset>
@@ -417,7 +400,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
             </form>
           </>
         )}
-        <p className="results-row__hint" role="status" aria-live="polite">
+        <p className="app-muted" role="status" aria-live="polite">
           {state.status === 'saved'
             ? `Đã lưu kết quả đơn ${row.id}. Kết quả chưa hiển thị cho ứng viên đến khi công bố.`
             : ''}
@@ -432,7 +415,7 @@ function ResultRow({ api, row, onRecorded, onStale }) {
             {describeError(state.error, RESULT_ERROR_MESSAGES)}
           </p>
         ) : null}
-      </section>
+      </div>
     </article>
   );
 }
@@ -486,7 +469,7 @@ function PublishPanel({ api, campaignId, waiting, onPublished }) {
 
   return (
     <section
-      className="results-section app-card"
+      className="app-card app-stack"
       aria-labelledby="results-publish-heading"
     >
       <h2 id="results-publish-heading">Công bố kết quả</h2>
@@ -557,7 +540,7 @@ function PublishPanel({ api, campaignId, waiting, onPublished }) {
       {outcome ? (
         <div
           id="results-publish-outcome"
-          className="results-outcome"
+          className="app-notice app-notice--success"
           role="status"
           tabIndex={-1}
         >

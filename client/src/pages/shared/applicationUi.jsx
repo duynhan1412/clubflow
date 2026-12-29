@@ -182,10 +182,6 @@ export function AssessmentView({ assessment }) {
             assessment.recommendation}
         </dd>
       </div>
-      <div className="assessment-view__wide">
-        <dt>Nhận xét</dt>
-        <dd className="assessment-view__comments">{assessment.comments}</dd>
-      </div>
       <div>
         <dt>Gửi lúc</dt>
         <dd>
@@ -193,6 +189,10 @@ export function AssessmentView({ assessment }) {
             {formatDateTime(assessment.submittedAt)}
           </time>
         </dd>
+      </div>
+      <div className="assessment-view__wide">
+        <dt>Nhận xét</dt>
+        <dd className="assessment-view__comments">{assessment.comments}</dd>
       </div>
     </dl>
   );

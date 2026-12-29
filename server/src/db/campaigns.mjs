@@ -50,6 +50,17 @@ export async function selectPublicCampaign(date) {
   return rows[0] ?? null;
 }
 
+/** Every campaign for the Executive home, Drafts first. */
+export async function listCampaignSummaries() {
+  const { rows } = await query(
+    `SELECT id, name, host_club AS "hostClub", status,
+            opens_on AS "opensOn", closes_on AS "closesOn"
+     FROM campaigns
+     ORDER BY status = 'Draft' DESC, opens_on DESC NULLS FIRST, id COLLATE "C"`,
+  );
+  return rows;
+}
+
 export async function lockCampaign(client, id) {
   const { rowCount } = await client.query(
     'SELECT id FROM campaigns WHERE id = $1 FOR UPDATE',

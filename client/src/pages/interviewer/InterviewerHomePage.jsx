@@ -71,9 +71,9 @@ export function InterviewerHomePage() {
   const list = interviews.data?.interviews ?? [];
 
   return (
-    <div className="interviewer-page">
-      <PageHeader title="Lịch phỏng vấn của tôi" eyebrow="Người phỏng vấn">
-        <p className="interviewer-page__lead">
+    <div className="app-stack app-stack--page">
+      <PageHeader title="Lịch phỏng vấn của tôi">
+        <p>
           Danh sách chỉ gồm các buổi phỏng vấn đã được Ban điều hành xác nhận và
           phân công cho bạn. Mỗi buổi nhận một đánh giá; sau khi gửi, đánh giá
           không thể sửa.
@@ -91,11 +91,11 @@ export function InterviewerHomePage() {
         {groupByDate(list).map(([date, items]) => (
           <section
             key={date}
-            className="interviewer-day"
+            className="app-stack"
             aria-labelledby={`interview-day-${date}`}
           >
             <h2 id={`interview-day-${date}`}>{formatCalendarDate(date)}</h2>
-            <ol className="interviewer-list">
+            <ol className="app-list interviewer-list">
               {items.map((interview) => (
                 <li key={interview.applicationId}>
                   <InterviewCard
@@ -145,60 +145,59 @@ function InterviewCard({
 
   return (
     <article className="interview-card app-card" aria-labelledby={headingId}>
-      <div className="interview-card__head">
-        <p className="interview-card__time">
-          <time dateTime={`${interview.date}T${interview.start}`}>
-            {interview.start}
-          </time>
-          –
-          <time dateTime={`${interview.date}T${interview.end}`}>
-            {interview.end}
-          </time>
-        </p>
-        <h3 id={headingId}>{interview.applicantName}</h3>
+      <div className="interview-card__info">
+        <div className="interview-card__head">
+          <p className="interview-card__time">
+            <time dateTime={`${interview.date}T${interview.start}`}>
+              {interview.start}
+            </time>
+            –
+            <time dateTime={`${interview.date}T${interview.end}`}>
+              {interview.end}
+            </time>
+          </p>
+          <h3 id={headingId}>{interview.applicantName}</h3>
+        </div>
+        <dl className="app-facts">
+          <div>
+            <dt>Ngày</dt>
+            <dd>{formatCalendarDate(interview.date)}</dd>
+          </div>
+          <div>
+            <dt>Phòng</dt>
+            <dd>{interview.roomName}</dd>
+          </div>
+          <div>
+            <dt>Vị trí</dt>
+            <dd>{interview.positionTitle}</dd>
+          </div>
+          <div>
+            <dt>Mã đơn</dt>
+            <dd>{id}</dd>
+          </div>
+        </dl>
+        <CvButton
+          api={api}
+          applicationId={id}
+          cvFilename={interview.cvFilename}
+        />
       </div>
-      <dl className="app-facts">
-        <div>
-          <dt>Ngày</dt>
-          <dd>{formatCalendarDate(interview.date)}</dd>
-        </div>
-        <div>
-          <dt>Phòng</dt>
-          <dd>{interview.roomName}</dd>
-        </div>
-        <div>
-          <dt>Vị trí</dt>
-          <dd>{interview.positionTitle}</dd>
-        </div>
-        <div>
-          <dt>Mã đơn</dt>
-          <dd>{id}</dd>
-        </div>
-      </dl>
-      <CvButton
-        api={api}
-        applicationId={id}
-        cvFilename={interview.cvFilename}
-      />
 
-      <section
-        className="interview-card__assessment"
-        aria-labelledby={`${headingId}-assessment`}
-      >
+      <div className="interview-card__assessment">
         <h4 id={`${headingId}-assessment`} tabIndex={-1}>
           {assessment ? 'Đánh giá đã gửi' : 'Đánh giá buổi phỏng vấn'}
         </h4>
         {assessment ? (
           <>
             {justSubmitted ? (
-              <p className="interview-card__success" role="status">
+              <p className="app-notice app-notice--success" role="status">
                 Đã gửi đánh giá cho đơn {id}.
               </p>
             ) : null}
             {alreadySubmitted && !justSubmitted ? (
               <p
                 id={`interview-${id}-already`}
-                className="interview-card__notice"
+                className="app-notice app-notice--warning"
                 role="status"
                 tabIndex={-1}
               >
@@ -215,7 +214,7 @@ function InterviewCard({
             onAlreadySubmitted={onAlreadySubmitted}
           />
         )}
-      </section>
+      </div>
     </article>
   );
 }
@@ -341,7 +340,7 @@ function AssessmentForm({
                   ? fieldId('rating')
                   : `${fieldId('rating')}-${rating}`;
               return (
-                <div className="assessment-form__option" key={rating}>
+                <label className="app-choice" key={rating}>
                   <input
                     id={inputId}
                     type="radio"
@@ -350,8 +349,8 @@ function AssessmentForm({
                     checked={values.rating === rating}
                     onChange={() => update('rating', rating)}
                   />
-                  <label htmlFor={inputId}>{rating}</label>
-                </div>
+                  {rating}
+                </label>
               );
             })}
           </div>
